@@ -554,13 +554,14 @@ function Invoke-PromptSubmitHandler {
 
     $occurredAt = (Get-Date).ToUniversalTime().ToString('o')
     $eventId = 'EVT-' + $dedupKey
+    # 2026-10-03 owner 拍板跨宿主隔离：索引行只留指纹（哈希）不留原话，
+    # 与契约「eventId + promptHash」口径一致；用户原话不得落入共享检索面。
     $record = [ordered]@{
         ts = $occurredAt
         sessionId = $sessionId
         dedupKey = $dedupKey
         eventId = $eventId
         promptHash = $promptHash
-        promptSnippet = if ($prompt.Length -gt 200) { $prompt.Substring(0, 200) } else { $prompt }
     }
     $line = ($record | ConvertTo-Json -Depth 4 -Compress) + "`n"
     $captured = $false
