@@ -20,11 +20,10 @@
 | `check-routing-session.sh` | `UserPromptSubmit` | 按 session id 记录当前对话是否由用户打开 `vibe-coding-skills`；关闭时给宿主返回 `no-skill` 闸门上下文 | `tools/routing-session-gate.mjs`、`VIBE_ROUTING_STATE_DIR` |
 | `check-evolution.sh` | `SessionStart` | 提醒是否有可处理的 feedback 索引 | `.claude/feedback/FEEDBACK-INDEX.md` |
 | `pre-commit-check.sh` | `PreToolUse Bash` | 从结构化 Hook input 中识别分隔符、环境变量前缀和 `command git ... commit` 等 commit 变体，再把提交前检查交给共享 gate；缺少 Node 时 fail closed | `tools/pre-commit-gate.sh` |
-| `mark-source-change-needed.sh` | `PostToolUse Edit|Write` | 只按当前文件快速写 dirty / T2 check / review / doc-sync marker，并让对应 snapshot 失效；不做全量 Git / doc-sync 覆盖扫描 | `.claude/.source-change-touched`、`.claude/.needs-t2-check`、`.claude/.needs-review`、`.claude/.needs-doc-sync` |
+| `mark-source-change-needed.sh` | `PostToolUse Edit|Write` | 只按当前文件快速写 dirty / T2 check / doc-sync marker，并让对应 snapshot 失效；不做全量 Git / doc-sync 覆盖扫描 | `.claude/.source-change-touched`、`.claude/.needs-t2-check`、`.claude/.needs-doc-sync` |
 | `auto-sync-target-doc-index.sh` | 目标项目 `PostToolUse Edit|Write` | 仅当写入命中 manifest 已登记文档时调用 `auto-sync-target-doc-index.mjs`，事务刷新 metadata / `文档索引.md`；旧 `sourceRevision` 保持不变并由 drift 门禁判过期 | `.vibe-docs.json`、`文档索引.md` |
-| `mark-review-needed.sh` | 兼容入口 | 旧版 review 状态标记入口，保留给既有配置；同样只按当前文件快速写 dirty / review marker | `.claude/.source-change-touched`、`.claude/.needs-review` |
 | `mark-doc-sync-needed.sh` | 兼容入口 | 旧版 doc-sync 状态标记入口，保留给既有配置；同样只按当前文件快速写 dirty / doc-sync marker | `.claude/.source-change-touched`、`.claude/.needs-doc-sync` |
-| `stop-gate.sh` | `Stop` | 每次都从当前 Git 重算 staged / unstaged / untracked source changes，即使没有 dirty marker、state 或 snapshot 也不跳过；阻止 stale T2/review/doc-sync 状态放行，snapshot 绑定 staged diff 内容 | `.claude/.source-change-touched`、`.claude/.needs-t2-check`、`.claude/.t2-check-snapshot`、`.claude/.needs-review`、`.claude/.needs-doc-sync`、`.claude/.review-snapshot` |
+| `stop-gate.sh` | `Stop` | 每次都从当前 Git 重算 staged / unstaged / untracked source changes，即使没有 dirty marker、state 或 snapshot 也不跳过；阻止 stale T2/doc-sync 状态放行，snapshot 绑定 staged diff 内容 | `.claude/.source-change-touched`、`.claude/.needs-t2-check`、`.claude/.t2-check-snapshot`、`.claude/.needs-doc-sync` |
 
 ## 说明
 

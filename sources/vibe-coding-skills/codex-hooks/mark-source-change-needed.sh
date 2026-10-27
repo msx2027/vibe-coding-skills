@@ -2,9 +2,9 @@
 # DocMap:
 # Layer: L3 / 关键 Hook
 # Module: codex-hooks
-# Depends on: tools/doc-sync-helpers.sh, .claude/.needs-review, .claude/.needs-doc-sync
-# Syncs with: hooks/mark-source-change-needed.sh, codex-hooks.json, tools/review-gate.sh, tools/doc-sync-gate.sh
-# Codex PostToolUse hook: 合并 source-change review 和 doc-sync 标记，减少每次编辑后的固定进程成本
+# Depends on: tools/doc-sync-helpers.sh, .claude/.needs-doc-sync
+# Syncs with: hooks/mark-source-change-needed.sh, codex-hooks.json, tools/doc-sync-gate.sh
+# Codex PostToolUse hook: 标记 doc-sync 与 T2 check，减少每次编辑后的固定进程成本
 
 INPUT=$(cat)
 FILE_PATH=$(printf '%s' "$INPUT" | node -e '
@@ -38,12 +38,10 @@ fi
 source "$HELPERS"
 
 REL_PATH=$(doc_sync_relativize_path "$ROOT" "$FILE_PATH")
-REVIEW_STATE_FILE="$ROOT/.claude/.needs-review"
 DOC_SYNC_STATE_FILE="$ROOT/.claude/.needs-doc-sync"
 T2_CHECK_STATE_FILE="$ROOT/.claude/.needs-t2-check"
 T2_CHECK_SNAPSHOT_FILE="$ROOT/.claude/.t2-check-snapshot"
 T2_CHECK_EVIDENCE_FILE="$ROOT/.claude/.t2-check-evidence.json"
-SNAPSHOT_FILE="$ROOT/.claude/.review-snapshot"
 DIRTY_MARKER_FILE="$ROOT/.claude/.source-change-touched"
 
 if [ -z "$REL_PATH" ]; then
@@ -51,12 +49,6 @@ if [ -z "$REL_PATH" ]; then
 fi
 
 mkdir -p "$ROOT/.claude"
-
-if doc_sync_path_requires_review "$REL_PATH"; then
-  rm -f "$SNAPSHOT_FILE"
-  echo "dirty" > "$DIRTY_MARKER_FILE"
-  echo "needs_review" > "$REVIEW_STATE_FILE"
-fi
 
 if doc_sync_path_requires_t2_check "$REL_PATH"; then
   rm -f "$T2_CHECK_SNAPSHOT_FILE" "$T2_CHECK_EVIDENCE_FILE"

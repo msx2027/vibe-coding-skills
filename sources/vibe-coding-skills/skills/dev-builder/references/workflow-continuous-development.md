@@ -96,7 +96,7 @@
             23.2. 执行交付收敛检查：以代码、fresh 验证、需求、开发计划和 Phase/Task 逐项反查；有未计划或未实现缺口时回写既有计划/Phase Task 并重新进入 RED-GREEN-REFACTOR，无缺口才进入 finish checklist
             24. 跑 finish checklist，确认成功标准、fresh evidence、两个必要审查阶段、交付收敛检查、finding ledger、review receipt、doc-sync、状态文件、人工验收状态和残余风险全部闭环；T3+ 额外确认 Hazard Task Packet、rollback、风险专项门禁和 fresh verification 已闭环
             24.1. 如人工验收状态为 `待用户验收`，最终回复必须提醒用户真实点击 / 操作 / 观察，并列出路径；如用户已确认，更新 `验收记录.md`；如本轮影响已确认范围且自动化不能覆盖，标记为 `需回归复验`
-            25. 全部通过 → 主 Agent再次核验真实 diff、验证证据、收敛结论与 ledger 终态，再标记任务 `done`；只有必要 review receipt 与当前 diff hash 一致时，才执行 `tools/mark-review-clean.sh` 刷新 review 状态与快照 → commit
+            25. 全部通过 → 主 Agent再次核验真实 diff、验证证据、收敛结论与 ledger 终态，再标记任务 `done` → commit
             26. 进入下一个 Task
 
             编码过程中始终遵循：

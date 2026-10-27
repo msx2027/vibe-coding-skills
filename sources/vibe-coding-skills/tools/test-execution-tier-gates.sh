@@ -2,8 +2,8 @@
 # DocMap:
 # Layer: L3 / 验证脚本
 # Module: tools
-# Depends on: tools/doc-sync-helpers.sh, tools/review-gate.sh, tools/doc-sync-gate.sh
-# Verifies execution tier behavior for review/doc-sync gates.
+# Depends on: tools/doc-sync-helpers.sh, tools/doc-sync-gate.sh
+# Verifies execution tier behavior for doc-sync gates.
 
 set -euo pipefail
 
@@ -83,9 +83,7 @@ copy_gate_tools() {
   cp "$SOURCE_ROOT/tools/doc-sync-doc-helpers.sh" "$repo/tools/doc-sync-doc-helpers.sh"
   cp "$SOURCE_ROOT/tools/doc-sync-tier-helpers.sh" "$repo/tools/doc-sync-tier-helpers.sh"
   cp "$SOURCE_ROOT/tools/doc-sync-state-helpers.sh" "$repo/tools/doc-sync-state-helpers.sh"
-  cp "$SOURCE_ROOT/tools/review-gate.sh" "$repo/tools/review-gate.sh"
   cp "$SOURCE_ROOT/tools/doc-sync-gate.sh" "$repo/tools/doc-sync-gate.sh"
-  cp "$SOURCE_ROOT/tools/mark-review-clean.sh" "$repo/tools/mark-review-clean.sh"
   cp "$SOURCE_ROOT/tools/mark-t2-check-clean.mjs" "$repo/tools/mark-t2-check-clean.mjs"
   cp "$SOURCE_ROOT/tools/safe-target-fs.mjs" "$repo/tools/safe-target-fs.mjs"
   cp "$SOURCE_ROOT/tools/trusted-git.mjs" "$repo/tools/trusted-git.mjs"
@@ -425,7 +423,7 @@ test_codex_shell_stop_recomputes_without_marker() {
   git -C "$repo" commit -q -m "add auth"
   printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
   stage_all "$repo"
-  rm -f "$repo/.claude/.source-change-touched" "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.source-change-touched" "$repo/.claude/.needs-doc-sync"
   json=$(node -e 'process.stdout.write(JSON.stringify({cwd: process.argv[1]}))' "$repo")
   output=$(printf '%s' "$json" | bash "$repo/codex-hooks/stop-gate.sh")
 
@@ -504,18 +502,16 @@ test_readme_typo_is_t0() {
 
   expect_tier "$repo" README.md M t0
   expect_not_hazard "$repo" README.md M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
-test_agents_rule_change_requires_review_and_doc_sync() {
+test_agents_rule_change_requires_doc_sync() {
   local repo
   repo=$(new_repo agents-rule-change)
   printf '\n[规则]\n    hook 规则变更必须 review 和 doc-sync。\n' >> "$repo/AGENTS.md"
   stage_all "$repo"
 
   expect_tier "$repo" AGENTS.md M t3
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -532,7 +528,6 @@ test_agents_and_claude_counterpart_doc_sync_passes() {
 
   expect_tier "$repo" .claude/CLAUDE.md M t3
   expect_path_tier "$repo" CLAUDE.md t0
-  expect_block "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -552,7 +547,6 @@ test_product_spec_requires_related_doc_sync() {
   git -C "$repo" add DEV-PLAN.md
 
   expect_pass "$repo" doc-sync-gate.sh
-  expect_block "$repo" review-gate.sh
 }
 
 test_skill_change_is_t3() {
@@ -567,7 +561,6 @@ test_skill_change_is_t3() {
 
   expect_tier "$repo" skills/demo/SKILL.md M t3
   expect_hazard "$repo" skills/demo/SKILL.md M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -589,7 +582,6 @@ EOF
 
   expect_tier "$repo" src/App.tsx M t1
   expect_not_hazard "$repo" src/App.tsx M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -609,7 +601,6 @@ EOF
 
   expect_tier "$repo" src/App.tsx M t1
   expect_not_hazard "$repo" src/App.tsx M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -630,7 +621,6 @@ EOF
   expect_path_tier "$repo" src/App.vue t1
   expect_tier "$repo" src/App.vue M t1
   expect_not_hazard "$repo" src/App.vue M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -649,7 +639,6 @@ EOF
   expect_path_tier "$repo" src/App.svelte t1
   expect_tier "$repo" src/App.svelte M t1
   expect_not_hazard "$repo" src/App.svelte M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -668,7 +657,6 @@ EOF
   expect_path_tier "$repo" public/index.html t1
   expect_tier "$repo" public/index.html M t1
   expect_not_hazard "$repo" public/index.html M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -704,7 +692,6 @@ EOF
   expect_tier "$repo" src/theme.scss M t1
   expect_not_hazard "$repo" src/styles.css M
   expect_not_hazard "$repo" src/theme.scss M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -728,7 +715,6 @@ EOF
 
   expect_tier "$repo" src/Form.tsx M t3
   expect_hazard "$repo" src/Form.tsx M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -748,10 +734,8 @@ EOF
 
   expect_tier "$repo" src/Button.tsx M t2
   expect_not_hazard "$repo" src/Button.tsx M
-  expect_block "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
   mark_t2_check_clean "$repo"
-  expect_pass "$repo" review-gate.sh
 }
 
 test_delete_button_copy_is_t3() {
@@ -770,7 +754,6 @@ EOF
 
   expect_tier "$repo" src/DangerPanel.tsx M t3
   expect_hazard "$repo" src/DangerPanel.tsx M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -791,7 +774,6 @@ EOF
   expect_path_tier "$repo" src/auth/Login.tsx t3
   expect_tier "$repo" src/auth/Login.tsx M t3
   expect_hazard "$repo" src/auth/Login.tsx M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -805,10 +787,8 @@ test_protected_source_doc_typo_is_at_least_t2() {
   stage_all "$repo"
 
   expect_tier "$repo" Product-Spec.md M t2
-  expect_block "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
   mark_t2_check_clean "$repo"
-  expect_pass "$repo" review-gate.sh
 }
 
 test_auth_change_is_t3() {
@@ -823,7 +803,6 @@ test_auth_change_is_t3() {
 
   expect_tier "$repo" src/auth.ts M t3
   expect_hazard "$repo" src/auth.ts M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -844,7 +823,6 @@ EOF
   expect_path_tier "$repo" src/auth.tsx t3
   expect_tier "$repo" src/auth.tsx M t3
   expect_hazard "$repo" src/auth.tsx M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -860,7 +838,6 @@ test_database_change_is_hazard_t3() {
 
   expect_tier "$repo" src/db.ts M t3
   expect_hazard "$repo" src/db.ts M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -876,7 +853,6 @@ test_migration_change_is_hazard_t3() {
 
   expect_tier "$repo" migrations/001_initial.sql M t3
   expect_hazard "$repo" migrations/001_initial.sql M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -892,7 +868,6 @@ test_release_script_is_hazard_t3() {
 
   expect_tier "$repo" scripts/deploy.sh M t3
   expect_hazard "$repo" scripts/deploy.sh M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -911,7 +886,6 @@ test_mixed_batch_uses_highest_tier() {
   expect_tier "$repo" README.md M t0
   expect_tier "$repo" hooks/stop-gate.sh M t3
   expect_hazard "$repo" hooks/stop-gate.sh M
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -927,7 +901,6 @@ test_behavior_delete_is_at_least_t2() {
 
   expect_tier "$repo" src/util.ts D t3
   expect_hazard "$repo" src/util.ts D
-  expect_block "$repo" review-gate.sh
   expect_block "$repo" doc-sync-gate.sh
 }
 
@@ -940,7 +913,6 @@ test_runtime_mirror_is_ignored() {
 
   expect_tier "$repo" .agents/skills/demo/SKILL.md M t0
   expect_not_hazard "$repo" .agents/skills/demo/SKILL.md M
-  expect_pass "$repo" review-gate.sh
   expect_pass "$repo" doc-sync-gate.sh
 }
 
@@ -953,7 +925,7 @@ test_stop_gate_recomputes_without_dirty_marker_or_state() {
   git -C "$repo" commit -q -m "add auth"
   printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
   stage_all "$repo"
-  rm -f "$repo/.claude/.source-change-touched" "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.source-change-touched" "$repo/.claude/.needs-doc-sync"
 
   expect_stop_block "$repo"
 }
@@ -967,75 +939,10 @@ test_stop_gate_blocks_source_change_with_dirty_marker_without_state_file() {
   git -C "$repo" commit -q -m "add auth"
   printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
   stage_all "$repo"
-  rm -f "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.needs-doc-sync"
   mark_dirty "$repo"
 
   expect_stop_block "$repo"
-}
-
-test_stop_gate_blocks_missing_review_snapshot() {
-  local repo
-  repo=$(new_repo stop-missing-snapshot)
-  mkdir -p "$repo/src"
-  printf 'export const authEnabled = false;\n' > "$repo/src/auth.ts"
-  printf '# Product Spec\n\nAuth changed\n' > "$repo/Product-Spec.md"
-  git -C "$repo" add src/auth.ts Product-Spec.md
-  git -C "$repo" commit -q -m "add auth"
-  printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
-  printf '# Product Spec\n\nAuth enabled\n' > "$repo/Product-Spec.md"
-  stage_all "$repo"
-  printf 'clean\n' > "$repo/.claude/.needs-review"
-  rm -f "$repo/.claude/.review-snapshot"
-  mark_dirty "$repo"
-
-  expect_stop_block "$repo"
-}
-
-test_stop_gate_blocks_stale_review_snapshot() {
-  local repo
-  repo=$(new_repo stop-stale-snapshot)
-  mkdir -p "$repo/src"
-  printf 'export const authEnabled = false;\n' > "$repo/src/auth.ts"
-  printf '# Product Spec\n\nAuth changed\n' > "$repo/Product-Spec.md"
-  git -C "$repo" add src/auth.ts Product-Spec.md
-  git -C "$repo" commit -q -m "add auth"
-  printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
-  printf '# Product Spec\n\nAuth enabled\n' > "$repo/Product-Spec.md"
-  stage_all "$repo"
-  bash "$repo/tools/mark-review-clean.sh" "$repo" >/dev/null
-  printf 'export const authEnabled = "strict";\n' > "$repo/src/auth.ts"
-  stage_all "$repo"
-  mark_dirty "$repo"
-
-  expect_stop_block "$repo"
-}
-
-test_review_gate_blocks_same_path_stale_review_snapshot() {
-  local repo before_hash after_hash
-  repo=$(new_repo review-gate-stale-snapshot)
-  mkdir -p "$repo/src"
-  printf 'export const mode = "old";\n' > "$repo/src/logic.ts"
-  printf '# Product Spec\n\nMode changed\n' > "$repo/Product-Spec.md"
-  printf '# Dev Plan\n\nMode changed\n' > "$repo/DEV-PLAN.md"
-  git -C "$repo" add src/logic.ts Product-Spec.md DEV-PLAN.md
-  git -C "$repo" commit -q -m "add logic"
-  printf 'export const mode = "reviewed";\n' > "$repo/src/logic.ts"
-  printf '# Product Spec\n\nMode reviewed\n' > "$repo/Product-Spec.md"
-  printf '# Dev Plan\n\nMode reviewed\n' > "$repo/DEV-PLAN.md"
-  stage_all "$repo"
-  bash "$repo/tools/mark-review-clean.sh" "$repo" >/dev/null
-  source "$repo/tools/doc-sync-helpers.sh"
-  before_hash=$(doc_sync_review_snapshot_hash "$repo")
-  printf 'export const mode = "changed-after-review";\n' > "$repo/src/logic.ts"
-  git -C "$repo" add src/logic.ts
-  after_hash=$(doc_sync_review_snapshot_hash "$repo")
-
-  if [ "$before_hash" = "$after_hash" ]; then
-    echo "expected review snapshot hash to change when staged diff changes" >&2
-    exit 1
-  fi
-
-  expect_block "$repo" review-gate.sh
 }
 
 test_stop_gate_blocks_doc_sync_clean_when_uncovered() {
@@ -1047,7 +954,6 @@ test_stop_gate_blocks_doc_sync_clean_when_uncovered() {
   git -C "$repo" commit -q -m "add auth"
   printf 'export const authEnabled = true;\n' > "$repo/src/auth.ts"
   stage_all "$repo"
-  bash "$repo/tools/mark-review-clean.sh" "$repo" >/dev/null
   printf 'clean\n' > "$repo/.claude/.needs-doc-sync"
   mark_dirty "$repo"
 
@@ -1066,7 +972,7 @@ EOF
   git -C "$repo" add src/Button.tsx
   git -C "$repo" commit -q -m "add button"
   sed -i 's/Save/Save now/' "$repo/src/Button.tsx"
-  rm -f "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.needs-doc-sync"
   mark_dirty "$repo"
 
   expect_stop_block "$repo"
@@ -1146,64 +1052,6 @@ EOF
   expect_codex_stop_pass "$repo"
 }
 
-test_review_snapshot_hash_records_when_root_is_dot() {
-  # 回归：从仓库内部以相对根 "." 调用时，snapshot 必须仍能记录 staged source changes。
-  # 曾有 bug：doc_sync_normalize_path 把 "." 归一为空串并被误用于 root，导致
-  # doc_sync_write_review_snapshot 一进门就 return 1，快照恒为空，review-gate 因此永远判 stale。
-  local repo stored_hash rc
-  repo=$(new_repo review-snapshot-root-dot)
-  mkdir -p "$repo/skills/demo"
-  printf '%s\n' '---' 'name: demo' 'description: demo' '---' '# Demo' > "$repo/skills/demo/SKILL.md"
-  git -C "$repo" add skills/demo/SKILL.md
-  git -C "$repo" commit -q -m "add skill"
-  printf '\n[规则]\n    hook rule requires strict review.\n' >> "$repo/skills/demo/SKILL.md"
-  stage_all "$repo"
-
-  # 关键：进入 repo 目录，用相对根 "." 调用（复现 hook 的真实调用方式）。
-  ( cd "$repo" && bash tools/mark-review-clean.sh . >/dev/null )
-
-  if [ ! -s "$repo/.claude/.review-snapshot" ]; then
-    echo "root='.' 时 review snapshot 为空：staged source changes 未被记录（normalize_path 误用于 root）" >&2
-    exit 1
-  fi
-
-  # 且用 "." 直接算的 hash 必须非空、并与传绝对路径一致。
-  source "$repo/tools/doc-sync-helpers.sh"
-  local dot_hash abs_hash
-  dot_hash=$( cd "$repo" && doc_sync_review_snapshot_hash "." )
-  abs_hash=$(doc_sync_review_snapshot_hash "$repo")
-  if [ -z "$dot_hash" ] || [ "$dot_hash" != "$abs_hash" ]; then
-    echo "root='.' 与绝对路径的 snapshot hash 不一致：dot='$dot_hash' abs='$abs_hash'" >&2
-    exit 1
-  fi
-}
-
-test_review_snapshot_hash_matches_bash_powershell() {
-  local repo repo_ps shared_ps bash_hash stored_hash ps_hash
-  [ -n "$POWERSHELL_BIN" ] || return 0
-  repo=$(new_repo review-snapshot-cross-runtime)
-  mkdir -p "$repo/skills/demo"
-  printf '%s\n' '---' 'name: demo' 'description: demo' '---' '# Demo' > "$repo/skills/demo/SKILL.md"
-  git -C "$repo" add skills/demo/SKILL.md
-  git -C "$repo" commit -q -m "add skill"
-  printf '\n[规则]\n    hook rule requires strict review.\n' >> "$repo/skills/demo/SKILL.md"
-  stage_all "$repo"
-
-  # shellcheck disable=SC1090
-  source "$repo/tools/doc-sync-helpers.sh"
-  bash_hash=$(doc_sync_review_snapshot_hash "$repo")
-  bash "$repo/tools/mark-review-clean.sh" "$repo" >/dev/null
-  stored_hash=$(tr -d '[:space:]' < "$repo/.claude/.review-snapshot")
-  repo_ps=$(to_powershell_path "$repo")
-  shared_ps=$(to_powershell_path "$repo/codex-hooks/shared.ps1")
-  ps_hash=$("$POWERSHELL_BIN" -NoProfile -ExecutionPolicy Bypass -Command ". '$shared_ps'; Get-StagedReviewSnapshotHash -Root '$repo_ps'" | tr -d '\r\n[:space:]')
-
-  if [ "$bash_hash" != "$stored_hash" ] || [ "$bash_hash" != "$ps_hash" ]; then
-    echo "expected review snapshot hash parity, bash=$bash_hash stored=$stored_hash powershell=$ps_hash" >&2
-    exit 1
-  fi
-}
-
 test_codex_stop_accepts_readme_doc_sync_cover() {
   local repo
   repo=$(new_repo codex-stop-readme-cover)
@@ -1213,7 +1061,6 @@ test_codex_stop_accepts_readme_doc_sync_cover() {
   printf '\n[规则]\n    hook rule requires doc sync.\n' >> "$repo/AGENTS.md"
   printf '\nWorkflow rule covered for AGENTS changes.\n' >> "$repo/README.md"
   stage_all "$repo"
-  bash "$repo/tools/mark-review-clean.sh" "$repo" >/dev/null
   mark_dirty "$repo"
 
   expect_pass "$repo" doc-sync-gate.sh
@@ -1248,7 +1095,7 @@ export function NewPanel() {
   return <section>New panel</section>;
 }
 EOF
-  rm -f "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.needs-doc-sync"
   mark_dirty "$repo"
 
   if [ "$(helper_untracked_tier "$repo" src/NewPanel.tsx)" != "t2" ]; then
@@ -1269,7 +1116,7 @@ export function Form() {
   return <form onSubmit={async () => fetch("/api/save")}><button>Save</button></form>;
 }
 EOF
-  rm -f "$repo/.claude/.needs-review" "$repo/.claude/.review-snapshot" "$repo/.claude/.needs-doc-sync"
+  rm -f "$repo/.claude/.needs-doc-sync"
   mark_dirty "$repo"
 
   if [ "$(helper_untracked_tier "$repo" src/Form.tsx)" != "t3" ]; then
@@ -1494,7 +1341,7 @@ test_setup_repo_installs_hooks_after_baseline_commit() {
 }
 
 test_readme_typo_is_t0
-test_agents_rule_change_requires_review_and_doc_sync
+test_agents_rule_change_requires_doc_sync
 test_agents_and_claude_counterpart_doc_sync_passes
 test_product_spec_requires_related_doc_sync
 test_skill_change_is_t3
@@ -1522,16 +1369,11 @@ test_codex_shell_precommit_hook_detects_git_commit_variants
 test_codex_shell_stop_recomputes_without_marker
 test_stop_gate_recomputes_without_dirty_marker_or_state
 test_stop_gate_blocks_source_change_with_dirty_marker_without_state_file
-test_stop_gate_blocks_missing_review_snapshot
-test_stop_gate_blocks_stale_review_snapshot
-test_review_gate_blocks_same_path_stale_review_snapshot
 test_stop_gate_blocks_doc_sync_clean_when_uncovered
 test_stop_gate_blocks_unstaged_event_handler_ui_change
 test_stop_gate_passes_staged_t2_light_with_t2_check
 test_stop_gate_blocks_stale_t2_check_snapshot
 test_t2_snapshot_hash_matches_bash_node_powershell_and_codex_stop
-test_review_snapshot_hash_records_when_root_is_dot
-test_review_snapshot_hash_matches_bash_powershell
 test_codex_stop_accepts_readme_doc_sync_cover
 test_codex_precommit_fallback_accepts_t2_check
 test_codex_precommit_hook_detects_git_commit_variants

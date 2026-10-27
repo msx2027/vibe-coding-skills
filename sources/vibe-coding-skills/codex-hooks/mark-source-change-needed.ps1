@@ -18,20 +18,7 @@ if ([string]::IsNullOrWhiteSpace($relativePath)) {
 }
 
 $dirtyMarkerFile = Join-Path $root ".claude\.source-change-touched"
-$currentPathRequiresReview = Test-RepoPathRequiresReview $relativePath
 $currentPathRequiresT2Check = Test-RepoPathRequiresT2Check $relativePath
-
-if ($currentPathRequiresReview) {
-    $reviewStateFile = Join-Path $root ".claude\.needs-review"
-    $snapshotFile = Join-Path $root ".claude\.review-snapshot"
-
-    if (Test-Path -LiteralPath $snapshotFile) {
-        Remove-Item -LiteralPath $snapshotFile -Force -ErrorAction SilentlyContinue
-    }
-
-    Write-StateValue -Path $dirtyMarkerFile -Value "dirty"
-    Write-StateValue -Path $reviewStateFile -Value "needs_review"
-}
 
 $t2CheckStateFile = Join-Path $root ".claude\.needs-t2-check"
 $t2CheckSnapshotFile = Join-Path $root ".claude\.t2-check-snapshot"
@@ -47,7 +34,7 @@ $docSyncStateFile = Join-Path $root ".claude\.needs-doc-sync"
 $requiresDocSync = Test-RepoPathRequiresDocSync $relativePath
 $isDocPath = Test-DocRepoPath $relativePath
 
-if ($requiresDocSync -or $currentPathRequiresReview) {
+if ($requiresDocSync) {
     Write-StateValue -Path $dirtyMarkerFile -Value "dirty"
     Write-StateValue -Path $docSyncStateFile -Value "needs_doc_sync"
 }

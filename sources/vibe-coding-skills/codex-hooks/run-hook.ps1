@@ -12,7 +12,6 @@ $allowedHooks = @(
     "detect-feedback-signal",
     "check-routing-session",
     "mark-doc-sync-needed",
-    "mark-review-needed",
     "mark-source-change-needed",
     "pre-commit-check",
     "stop-gate"

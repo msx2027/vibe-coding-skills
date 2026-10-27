@@ -755,11 +755,6 @@ case_pre_commit_requires_structural_gate() {
 
   create_repo "$repo_root"
 
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
-
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
 exit 0
@@ -771,7 +766,6 @@ exit 0
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/doc-sync-gate.sh"
 
@@ -789,11 +783,6 @@ case_pre_commit_blocks_when_lint_is_missing() {
 
   create_repo "$repo_root"
 
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
-
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
 exit 0
@@ -809,7 +798,6 @@ EOF
   rm -f "$repo_root/tools/structural-lint.mjs"
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/doc-sync-gate.sh"
 
@@ -826,13 +814,6 @@ case_pre_commit_runs_exact_gate_order() {
   local repo_root="$TMP_ROOT/case_pre_commit_runs_exact_gate_order"
 
   create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-set -u
-printf 'review\n' >> "$1/.gate-order"
-exit 0
-EOF
 
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
@@ -863,7 +844,6 @@ exit 0
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/structural-gate.sh" \
     "$repo_root/tools/terminology-gate.sh" \
@@ -873,78 +853,15 @@ EOF
 
   local expected_order
   local actual_order
-  expected_order=$(printf 'review\nquality\nstructural\nterminology\ndoc-sync')
+  expected_order=$(printf 'quality\nstructural\nterminology\ndoc-sync')
   actual_order=$(cat "$repo_root/.gate-order")
   [ "$actual_order" = "$expected_order" ]
-}
-
-case_pre_commit_stops_on_review_failure() {
-  local repo_root="$TMP_ROOT/case_pre_commit_stops_on_review_failure"
-
-  create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-echo "simulated review failure" >&2
-exit 17
-EOF
-
-  cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
-#!/bin/bash
-set -u
-touch "$1/.quality-ran"
-exit 0
-EOF
-
-  cat > "$repo_root/tools/structural-gate.sh" <<'EOF'
-#!/bin/bash
-set -u
-touch "$1/.structural-ran"
-exit 0
-EOF
-
-  cat > "$repo_root/tools/terminology-gate.sh" <<'EOF'
-#!/bin/bash
-set -u
-touch "$1/.terminology-ran"
-exit 0
-EOF
-
-  cat > "$repo_root/tools/doc-sync-gate.sh" <<'EOF'
-#!/bin/bash
-set -u
-touch "$1/.doc-sync-ran"
-exit 0
-EOF
-
-  chmod +x \
-    "$repo_root/tools/review-gate.sh" \
-    "$repo_root/tools/minimal-quality-gate.sh" \
-    "$repo_root/tools/structural-gate.sh" \
-    "$repo_root/tools/terminology-gate.sh" \
-    "$repo_root/tools/doc-sync-gate.sh"
-
-  if run_pre_commit_gate "$repo_root"; then
-    return 1
-  fi
-
-  [ "$LAST_STATUS" -eq 17 ] &&
-    [ ! -f "$repo_root/.quality-ran" ] &&
-    [ ! -f "$repo_root/.structural-ran" ] &&
-    [ ! -f "$repo_root/.terminology-ran" ] &&
-    [ ! -f "$repo_root/.doc-sync-ran" ] &&
-    [[ "$LAST_OUTPUT" == *"simulated review failure"* ]]
 }
 
 case_pre_commit_stops_on_quality_failure() {
   local repo_root="$TMP_ROOT/case_pre_commit_stops_on_quality_failure"
 
   create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
 
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
@@ -974,7 +891,6 @@ exit 0
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/structural-gate.sh" \
     "$repo_root/tools/terminology-gate.sh" \
@@ -995,11 +911,6 @@ case_pre_commit_returns_structural_exit_code() {
   local repo_root="$TMP_ROOT/case_pre_commit_returns_structural_exit_code"
 
   create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
 
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
@@ -1027,7 +938,6 @@ exit 0
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/structural-gate.sh" \
     "$repo_root/tools/terminology-gate.sh" \
@@ -1047,11 +957,6 @@ case_pre_commit_returns_terminology_exit_code() {
   local repo_root="$TMP_ROOT/case_pre_commit_returns_terminology_exit_code"
 
   create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
 
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
@@ -1082,7 +987,6 @@ exit 0
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/structural-gate.sh" \
     "$repo_root/tools/terminology-gate.sh" \
@@ -1103,11 +1007,6 @@ case_pre_commit_returns_doc_sync_exit_code() {
   local repo_root="$TMP_ROOT/case_pre_commit_returns_doc_sync_exit_code"
 
   create_repo "$repo_root"
-
-  cat > "$repo_root/tools/review-gate.sh" <<'EOF'
-#!/bin/bash
-exit 0
-EOF
 
   cat > "$repo_root/tools/minimal-quality-gate.sh" <<'EOF'
 #!/bin/bash
@@ -1138,7 +1037,6 @@ exit 19
 EOF
 
   chmod +x \
-    "$repo_root/tools/review-gate.sh" \
     "$repo_root/tools/minimal-quality-gate.sh" \
     "$repo_root/tools/structural-gate.sh" \
     "$repo_root/tools/terminology-gate.sh" \
@@ -1184,8 +1082,7 @@ assert_passes "technical layer directories do not count as top-level feature sco
 assert_passes "missing structural lint blocks with exit code 2" case_missing_lint_blocks
 assert_passes "pre-commit blocks when structural lint file is missing" case_pre_commit_blocks_when_lint_is_missing
 assert_passes "pre-commit blocks when structural gate file is missing" case_pre_commit_requires_structural_gate
-assert_passes "pre-commit runs review -> quality -> structural -> terminology -> doc-sync in exact order" case_pre_commit_runs_exact_gate_order
-assert_passes "pre-commit stops immediately when review gate fails" case_pre_commit_stops_on_review_failure
+assert_passes "pre-commit runs quality -> structural -> terminology -> doc-sync in exact order" case_pre_commit_runs_exact_gate_order
 assert_passes "pre-commit preserves minimal-quality exit code and stops structural/terminology/doc-sync" case_pre_commit_stops_on_quality_failure
 assert_passes "pre-commit preserves structural gate exit code and stops terminology/doc-sync" case_pre_commit_returns_structural_exit_code
 assert_passes "pre-commit preserves terminology gate exit code and stops doc-sync" case_pre_commit_returns_terminology_exit_code

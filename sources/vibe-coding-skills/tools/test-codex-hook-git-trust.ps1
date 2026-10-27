@@ -459,7 +459,7 @@ function Invoke-StopGateEnumerationFailureScenario {
 
     $stopGatePath = Join-Path $hooksSourceDir "stop-gate.ps1"
     $entrypointProbePath = Join-Path $ScenarioRoot "$Name-stop-gate-failure-entrypoint.ps1"
-    $markerPath = Join-Path $FixtureRoot ".claude\.needs-review"
+    $markerPath = Join-Path $FixtureRoot ".claude\.needs-doc-sync"
     Write-Utf8File -Path $entrypointProbePath -Content @'
 [CmdletBinding()]
 param(
@@ -471,7 +471,7 @@ $hookInput = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64
 & $HookPath -HookInput $hookInput
 exit $LASTEXITCODE
 '@
-    Write-Utf8File -Path $markerPath -Content "clean`n"
+    Write-Utf8File -Path $markerPath -Content "needs_doc_sync`n"
 
     $previousPath = $env:PATH
     $previousFakeRoot = $env:FAKE_GIT_REPO_ROOT
@@ -500,7 +500,7 @@ exit $LASTEXITCODE
             throw "stop-gate.ps1 did not report a Git recomputation block for injected $FailCommand failure in scenario '$Name': $($stopOutput[0])"
         }
         if (-not (Test-Path -LiteralPath $markerPath)) {
-            throw "stop-gate.ps1 cleared review state after injected $FailCommand failure in scenario '$Name'."
+            throw "stop-gate.ps1 cleared doc-sync state after injected $FailCommand failure in scenario '$Name'."
         }
     }
     finally {

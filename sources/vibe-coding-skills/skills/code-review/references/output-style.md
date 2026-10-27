@@ -18,7 +18,7 @@
     - ✓ 报告固定分成 `## Spec Compliance` 与 `## Code Quality`，即使同一 Agent 执行也不混写
     - ✓ Findings 只使用 Critical / Important / Minor，并输出完整 finding ledger delta 与 review receipt
     - ✓ 无阻断项时明确写 `NO BLOCKING FINDINGS`；不以此替代 fresh evidence
-    - × 不把实现者 DONE、`.needs-review=clean` 或旧 snapshot 当成完成证据
+    - × 不把实现者 DONE 或旧审查快照当成完成证据
 
     **典型表达**：
     - "Spec 要求'用户能删除会话'（第 3.2 节），代码中 session-list.tsx:89 有 deleteSession 调用，API /api/sessions/[id] 支持 DELETE 方法。✅ 完整实现。"

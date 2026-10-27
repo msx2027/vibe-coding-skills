@@ -80,8 +80,6 @@
 | `doc-sync-doc-helpers.sh` | source path 到相关持久化文档的映射，以及 strict doc-sync coverage 判定所需 pattern |
 | `doc-sync-tier-helpers.sh` | behavior source change、execution tier、hazard signal 与 staged / unstaged / untracked diff 风险分类 |
 | `doc-sync-state-helpers.sh` | review / T2 check snapshot、current change record、doc coverage 与状态文件读写辅助 |
-| `review-gate.sh` | review gate；strict source changes 要求 review snapshot 匹配当前 staged diff 内容，普通 T2 staged source changes 可用 T2 check snapshot 放行 |
-| `mark-review-clean.sh` | 双阶段审查完成后写入 `clean` 状态 |
 | `mark-t2-check-clean.mjs` | 普通 T2 完成定向验证与 split-self-review 后，以 `evidence -> snapshot -> clean marker` 顺序写状态；snapshot 不保存 finding ledger / Review Receipt，也不覆盖未闭环 finding |
 | `minimal-quality-gate.sh` | 最小质量 gate |
 | `structural-gate.sh` | 结构门禁入口 |
@@ -123,7 +121,7 @@
 | `test-design-brief-source-contract.mjs` | 设计简报唯一真源契约；禁止根 `.impeccable.md` 和根 `设计简报.md`，并要求关键消费者先从 `.vibe-docs.json.designBrief` 解析 |
 | `test-agent-tool-source-contract.mjs` | Agent 与工具入口契约；固定 `AGENTS.md` / `.claude/CLAUDE.md` 双真入口，并要求 target setup 使用带引号的绝对 skills-root 工具路径 |
 | `test-target-guardrails.mjs` | guardrail fixture；覆盖 good / warning / blocker、strict、运行态 / tracked privacy、Git 不可用 / fake Git、non-regular manifest、mapped junction 和 linked root 入口 fail-closed |
-| `test-execution-tier-gates.sh` | execution tier、review gate、doc-sync gate 分级验证；Codex PowerShell hook JSON 经 UTF-8 payload/config bridge 传递，避免 `-File` 参数改写导致假阳性 |
+| `test-execution-tier-gates.sh` | execution tier、doc-sync gate 分级验证；Codex PowerShell hook JSON 经 UTF-8 payload/config bridge 传递，避免 `-File` 参数改写导致假阳性 |
 | `test-api-contracts.mjs` | 接口契约门禁跨平台验证；覆盖 route / client / event / public entry / raw network 正反例及 linked source root fail-closed；Windows 无 Bash 时首选 |
 | `test-api-contracts.sh` | 接口契约门禁 Bash 兼容包装；内部调用 `test-api-contracts.mjs` |
 | `test-hotspots.mjs` | 核心热区扫描器跨平台验证；覆盖生产文件 300、组件 180、函数 100、测试文件 800、历史只减不增、生成资源排除、目录热区、重复 helper、Shell / PowerShell、大小写扩展名、regex literal、rename、可信 Git、JSON 输出和 strict staged 失败 |

@@ -57,7 +57,6 @@
 
     [最小自动门禁]
         以下检查在 commit 前自动执行，失败则直接阻止提交：
-        - T2/T3 staged source changes 对应的 `.claude/.needs-review` 必须是 `clean`，且 review 快照必须和当前 staged source changes 一致
         - 最小自动门禁由当前 platform profile、language adapter 和项目已有脚本决定；优先运行已有 build / typecheck / lint / test 入口
         - TypeScript 项目才检查本地 `tsc --noEmit`、显式 `any`、`@ts-ignore` 与 `@ts-nocheck`；没有 `tsconfig.json` 或本地 CLI 时不得临时下载，标记未验证
         - 非 TypeScript 项目按目标项目自己登记的技术栈 Profile 选验证入口（读取顺序见 `references/development-strategy.md`：platform profile → language adapter → architecture profile）；源项目的 `docs/language-platform-profiles.md` 未随本包分发（只存在于 `sources/` 快照），不得当成必跑依据；目标项目没有该登记项时向用户确认，不把 TypeScript 规则当成通用编译门禁
@@ -66,12 +65,12 @@
 
         说明：
         - 这是给新手的最低兜底，不是完整质量标准
-        - 双阶段审查完成后运行仓库现有的 review-clean 入口刷新快照；若仓库只提供 `tools/mark-review-clean.sh`，Windows PowerShell 先用 `Get-Command bash` 核对 Git Bash，再显式调用。`clean` 早于最新文件改动或快照对不上 staged source changes时仍视为过期
+        - 双阶段审查完成后把结论写进当前任务或审查报告；不再依赖 review 状态文件与会话快照
         - protected source doc 不能用自身覆盖自身；例如只改 `AGENTS.md` 不算已完成 doc-sync，必须同步另一份相关入口 / 真源 / INDEX 文档
         - 这层只管最基础的红线；结构问题由下面的“结构门禁第一版”和 Plan + Review 分工继续处理
 
     [结构门禁第一版]
-        这是 repo-level `pre-commit` 里的单独一层，当前顺序固定是 `review gate → 最小质量 gate → 结构门禁 → terminology gate → doc sync gate`；它只负责 commit 前第一版最稳、最容易统一判断的结构红线；它不是完整架构审查，不替代 Plan、Review 或前后两层 gate。
+        这是 repo-level `pre-commit` 里的单独一层，当前顺序固定是 `最小质量 gate → 结构门禁 → terminology gate → doc sync gate`；它只负责 commit 前第一版最稳、最容易统一判断的结构红线；它不是完整架构审查，不替代 Plan、Review 或前后两层 gate。
 
         默认硬拦 7 类问题：
         - 人工维护生产文件超过 `300` 行，历史超标只减不增；测试文件超过 `800` 行进入同一棘轮

@@ -115,7 +115,7 @@ Reviewer 升级条件与 implementer 门槛彼此独立。implementer 仍只在�
 - 当前完整 finding ledger；复审时标出本轮待 reverify 的 findingId。
 - T3+ 的 Hazard Task Packet、rollback 与风险专项门禁。
 
-实现者 DONE、`DONE_WITH_CONCERNS`、旧 review snapshot、旧 `.needs-review=clean` 或口头“已处理”都只是输入，不是完成证据。主 Agent必须先检查实际 diff 与 fresh evidence，再组装审查包。
+实现者 DONE、`DONE_WITH_CONCERNS`、旧审查快照或口头“已处理”都只是输入，不是完成证据。主 Agent必须先检查实际 diff 与 fresh evidence，再组装审查包。
 
 ## 两个审查阶段
 

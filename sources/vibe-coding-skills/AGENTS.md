@@ -93,7 +93,7 @@
      - review profile 默认映射：T0=`none`、T1=`directed-check`、T2=`split-self-review`、T3=`independent-two-stage`、T3+=`hazard-review`。T0/T1 快车道不得因此加载完整 Spec、派 Reviewer Agent 或运行完整 health。任何 profile 都不默认要求物理隔离；物理只读 Reviewer 仅在用户明确要求时启用。
     - T2+ 分开 Spec Compliance 与 Code Quality；高影响任务 fresh 独立双审。Critical / Important 须 reverify 或用户 accepted-risk，Minor 须裁决；implementer DONE / 旧 snapshot 不是证据。细则见 `skills/code-review/references/review-profiles.md`。
     - `skills/`、`agents/`、`hooks/`、`codex-hooks/`、`tools/`、`settings.json`、`codex-hooks.json` 的源码变更默认 T3。
-    - `AGENTS.md`、`.claude/CLAUDE.md` 和各模块 `INDEX.md` 是 protected source doc，默认至少 T2，不能当普通 typo 绕过门禁；规则口径、高影响或跨模块变更进入 strict review/doc-sync。
+    - `AGENTS.md`、`.claude/CLAUDE.md` 和各模块 `INDEX.md` 是 protected source doc，默认至少 T2，不能当普通 typo 绕过门禁；规则口径、高影响或跨模块变更进入 strict doc-sync。
 
 [前端页面设计主链路]
     - 默认主链路：`product-spec-builder -> design-brief-builder -> design-maker -> dev-planner / dev-builder`

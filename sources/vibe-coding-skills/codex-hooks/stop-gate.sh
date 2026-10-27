@@ -2,9 +2,9 @@
 # DocMap:
 # Layer: L3 / 关键 Hook
 # Module: codex-hooks
-# Depends on: .claude/.needs-review, .claude/.needs-doc-sync, .claude/.review-snapshot, .claude/.needs-t2-check, .claude/.t2-check-snapshot
+# Depends on: .claude/.needs-doc-sync, .claude/.needs-t2-check, .claude/.t2-check-snapshot
 # Syncs with: hooks/stop-gate.sh, codex-hooks.json
-# Codex Stop hook: recompute current source changes before trusting review/doc-sync/T2-check state
+# Codex Stop hook: recompute current source changes before trusting doc-sync/T2-check state
 
 INPUT=$(cat)
 CWD=$(printf '%s' "$INPUT" | node -e '
@@ -36,24 +36,16 @@ if [ -f "$HELPERS" ]; then
   source "$HELPERS"
 fi
 
-REVIEW_STATE_FILE="$ROOT/.claude/.needs-review"
 DOC_SYNC_STATE_FILE="$ROOT/.claude/.needs-doc-sync"
-REVIEW_SNAPSHOT_FILE="$ROOT/.claude/.review-snapshot"
 T2_CHECK_STATE_FILE="$ROOT/.claude/.needs-t2-check"
 T2_CHECK_SNAPSHOT_FILE="$ROOT/.claude/.t2-check-snapshot"
 T2_CHECK_EVIDENCE_FILE="$ROOT/.claude/.t2-check-evidence.json"
 DIRTY_MARKER_FILE="$ROOT/.claude/.source-change-touched"
 
-REVIEW_STATE=$(read_state "$REVIEW_STATE_FILE")
 DOC_SYNC_STATE=$(read_state "$DOC_SYNC_STATE_FILE")
 T2_CHECK_STATE=$(read_state "$T2_CHECK_STATE_FILE")
 
 if [ ! -f "$HELPERS" ] || ! command -v git >/dev/null 2>&1 || ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-  if [ "$REVIEW_STATE" = "needs_review" ]; then
-    echo '{"decision":"block","reason":"review state is needs_review, but current changes could not be recomputed. Run code-review and refresh review state before stopping."}'
-    exit 0
-  fi
-
   if [ "$DOC_SYNC_STATE" = "needs_doc_sync" ]; then
     echo '{"decision":"block","reason":"doc-sync state is needs_doc_sync, but current changes could not be recomputed. Run doc-sync-guardian or clear the state after verifying docs."}'
     exit 0
@@ -67,19 +59,9 @@ if [ ! -f "$HELPERS" ] || ! command -v git >/dev/null 2>&1 || ! git -C "$ROOT" r
   exit 0
 fi
 
-STAGED_STRICT_REQUIRED=1
-UNSTAGED_STRICT_REQUIRED=1
 STAGED_T2_CHECK_REQUIRED=1
 UNSTAGED_T2_CHECK_REQUIRED=1
 CURRENT_SOURCE_REQUIRED=1
-
-if doc_sync_current_has_strict_source_changes "$ROOT" cached; then
-  STAGED_STRICT_REQUIRED=0
-fi
-
-if doc_sync_current_has_strict_source_changes "$ROOT" unstaged || doc_sync_current_has_strict_source_changes "$ROOT" untracked; then
-  UNSTAGED_STRICT_REQUIRED=0
-fi
 
 if doc_sync_current_has_t2_light_changes "$ROOT" cached; then
   STAGED_T2_CHECK_REQUIRED=0
@@ -89,28 +71,8 @@ if doc_sync_current_has_t2_light_changes "$ROOT" unstaged || doc_sync_current_ha
   UNSTAGED_T2_CHECK_REQUIRED=0
 fi
 
-if [ $STAGED_STRICT_REQUIRED -eq 0 ] || [ $UNSTAGED_STRICT_REQUIRED -eq 0 ] || [ $STAGED_T2_CHECK_REQUIRED -eq 0 ] || [ $UNSTAGED_T2_CHECK_REQUIRED -eq 0 ]; then
+if [ $STAGED_T2_CHECK_REQUIRED -eq 0 ] || [ $UNSTAGED_T2_CHECK_REQUIRED -eq 0 ]; then
   CURRENT_SOURCE_REQUIRED=0
-fi
-
-if { [ $STAGED_STRICT_REQUIRED -eq 0 ] || [ $UNSTAGED_STRICT_REQUIRED -eq 0 ]; } && [ "$REVIEW_STATE" != "clean" ]; then
-  echo '{"decision":"block","reason":"Current strict source changes require review. Run code-review, then tools/mark-review-clean.sh to refresh the staged source snapshot."}'
-  exit 0
-fi
-
-if [ $STAGED_STRICT_REQUIRED -eq 0 ]; then
-  STORED_SNAPSHOT_HASH=$(read_state "$REVIEW_SNAPSHOT_FILE")
-  CURRENT_SNAPSHOT_HASH=$(doc_sync_review_snapshot_hash "$ROOT" 2>/dev/null || printf '\n')
-
-  if [ -z "$STORED_SNAPSHOT_HASH" ] || [ -z "$CURRENT_SNAPSHOT_HASH" ] || [ "$STORED_SNAPSHOT_HASH" != "$CURRENT_SNAPSHOT_HASH" ]; then
-    echo '{"decision":"block","reason":".claude/.needs-review is clean, but the review snapshot is missing or stale. Re-run code-review and tools/mark-review-clean.sh."}'
-    exit 0
-  fi
-fi
-
-if [ $UNSTAGED_STRICT_REQUIRED -eq 0 ]; then
-  echo '{"decision":"block","reason":"Unstaged strict source changes cannot produce a stable review snapshot. Stage or close the changes, then complete review."}'
-  exit 0
 fi
 
 if [ $UNSTAGED_T2_CHECK_REQUIRED -eq 0 ]; then
@@ -118,7 +80,7 @@ if [ $UNSTAGED_T2_CHECK_REQUIRED -eq 0 ]; then
   exit 0
 fi
 
-if [ $STAGED_T2_CHECK_REQUIRED -eq 0 ] && [ $STAGED_STRICT_REQUIRED -ne 0 ]; then
+if [ $STAGED_T2_CHECK_REQUIRED -eq 0 ]; then
   STORED_T2_SNAPSHOT_HASH=$(read_state "$T2_CHECK_SNAPSHOT_FILE")
   CURRENT_T2_SNAPSHOT_HASH=$(doc_sync_t2_check_snapshot_hash "$ROOT" 2>/dev/null || printf '\n')
 
@@ -135,8 +97,6 @@ fi
 
 if [ $CURRENT_SOURCE_REQUIRED -ne 0 ]; then
   rm -f "$DIRTY_MARKER_FILE"
-  rm -f "$REVIEW_SNAPSHOT_FILE"
-  rm -f "$REVIEW_STATE_FILE"
   rm -f "$DOC_SYNC_STATE_FILE"
   rm -f "$T2_CHECK_STATE_FILE"
   rm -f "$T2_CHECK_SNAPSHOT_FILE"

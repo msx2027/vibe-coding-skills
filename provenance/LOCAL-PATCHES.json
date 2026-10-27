@@ -196,8 +196,8 @@
           "path": "skills/product/doc-sync-guardian/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/doc-sync-guardian/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
-          "originalSha256": "5bd7272fa432f93ca2bc23a57795fc1896d1dbbf962fded79239fac0f860f53c",
-          "patchedSha256": "9c3afab48684385eee7135a4dedc2a84b89dd1358d91eeb47eb03f6b7b70156d",
+          "originalSha256": "170db79d2d33f9c00a4836c156fb6c9f37495ee2adfee02599f1b4980ea3eace",
+          "patchedSha256": "492babaa67467ce936e039610e3bc6a5d4372b54a58a64dec8e3ee1863b4cf07",
           "linesChanged": 42
         },
         {
@@ -306,8 +306,8 @@
           "path": "skills/product/dev-builder/references/development-rules.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/development-rules.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
-          "originalSha256": "28288240f6ac111000d761e46d4110b65ce0918ec17cb63c019acf136e3c69ec",
-          "patchedSha256": "7c527389ca7e19296a70b2a56ff32df35b80987428ad40b0765bb5c41db550ff",
+          "originalSha256": "573007da3d3721e9bc58d8248516732ecaafbf91fab458d98d5a6f9dc0ea27f1",
+          "patchedSha256": "01cfca5fc32b23d49726564fc23b8c1f819fa6f9828c2b7f1a5849dc822e4de3",
           "linesChanged": 7
         }
       ]
@@ -827,8 +827,8 @@
           "path": "skills/product/dev-builder/references/workflow-continuous-development.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/workflow-continuous-development.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
-          "originalSha256": "4396f92bd224bb60fd0fa14c2f633fcf6edf47fb82f100b582e299eec0fbcc55",
-          "patchedSha256": "93034d342c513a63f7b2a66d05756b30375fd82091b64acd1fe4520642dac5b5",
+          "originalSha256": "5cb7f3a16178623b05870c992d39f8e9295d9d18345f6e9e88e9ed7f06a42bdd",
+          "patchedSha256": "56f91c1da9a3e3a0b54700f818505be50bdb137aab1af1df5747ae500b91f272",
           "linesChanged": 2
         },
         {

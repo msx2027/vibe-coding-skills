@@ -142,7 +142,7 @@ disable-model-invocation: true
     - 检查 target runtime managed block 是否通过 `node <skills仓库>/tools/init-target-runtime.mjs <目标项目根目录> --skills-root <skills仓库> --check`
     - 检查 UI / token / 组件变更是否同步目标项目设计令牌、组件盘点、复审报告、UI 治理报告和 UI 包 README；如执行 UI root 决策或迁移删除，确认已记录候选、取舍、unused 证明和 rollback；如目标项目有 `tools/check-ui-reuse.mjs` 或设计系统复用门禁，运行对应脚本
     - 如新增门禁或脚本，运行对应验证脚本
-    - 如改了术语门禁顺序，确认口径为 `review -> minimal-quality -> structural -> terminology -> doc-sync`
+    - 如改了术语门禁顺序，确认口径为 `minimal-quality -> structural -> terminology -> doc-sync`
     - 如本次改动涉及术语、口径、命名规则或一致性校验，跑口径账本：`node <skills仓库>/scripts/check-caliber-ledger.mjs --root <目标项目根> --report` 看全貌，`--staged` 口径由目标项目的提交门禁执行（未接线的项目用 `node <skills仓库>/scripts/init-caliber-ledger.mjs <目标项目根>` 接线）；目标项目若另有术语一致性脚本，按其自己的路径跑
     - 记录本次已同步的文档面和残余限制
 

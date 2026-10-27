@@ -37,8 +37,6 @@ copy_gate_files() {
   cp "$SOURCE_ROOT/tools/doc-sync-doc-helpers.sh" "$repo_root/tools/doc-sync-doc-helpers.sh"
   cp "$SOURCE_ROOT/tools/doc-sync-tier-helpers.sh" "$repo_root/tools/doc-sync-tier-helpers.sh"
   cp "$SOURCE_ROOT/tools/doc-sync-state-helpers.sh" "$repo_root/tools/doc-sync-state-helpers.sh"
-  cp "$SOURCE_ROOT/tools/review-gate.sh" "$repo_root/tools/review-gate.sh"
-  cp "$SOURCE_ROOT/tools/mark-review-clean.sh" "$repo_root/tools/mark-review-clean.sh"
   cp "$SOURCE_ROOT/tools/mark-t2-check-clean.mjs" "$repo_root/tools/mark-t2-check-clean.mjs"
   cp "$SOURCE_ROOT/tools/safe-target-fs.mjs" "$repo_root/tools/safe-target-fs.mjs"
   cp "$SOURCE_ROOT/tools/trusted-git.mjs" "$repo_root/tools/trusted-git.mjs"
@@ -213,8 +211,6 @@ run_pre_commit_gate_capture() {
 
 TERMINOLOGY_BLOCK_MESSAGE='[terminology-gate] blocked:'
 DOC_SYNC_BLOCK_MESSAGE='related docs:'
-REVIEW_NOT_CLEAN_MESSAGE='检测到需要 review 的 staged source changes，但 `.claude/.needs-review` 不是 `clean`。'
-T2_CHECK_NOT_CLEAN_MESSAGE='检测到普通 T2 staged source changes，但缺少有效的轻量 T2 检查快照。'
 
 output_must_contain() {
   local output_file="$1"
@@ -250,11 +246,6 @@ run_repo_terminology_check_capture() {
   return 1
 }
 
-mark_review_clean() {
-  local repo_root="$1"
-  bash "$repo_root/tools/mark-review-clean.sh" "$repo_root" >/dev/null
-}
-
 mark_t2_check_clean() {
   local repo_root="$1"
   node "$repo_root/tools/mark-t2-check-clean.mjs" "$repo_root" --evidence "terminology gate regression passed" >/dev/null
@@ -285,8 +276,8 @@ assert_fails() {
   echo "[PASS] $name"
 }
 
-case_pre_commit_passes_with_review_docs_and_terminology_clean() {
-  local repo_root="$TMP_ROOT/case_pre_commit_passes_with_review_docs_and_terminology_clean"
+case_pre_commit_passes_with_docs_and_terminology_clean() {
+  local repo_root="$TMP_ROOT/case_pre_commit_passes_with_docs_and_terminology_clean"
   create_repo "$repo_root"
 
   cat > "$repo_root/src/features/work-item/index.ts" <<'EOF'
@@ -295,7 +286,6 @@ EOF
   printf '\n\n同步备注：work-item 模块已更新。\n' >> "$repo_root/DEV-PLAN.md"
   printf '\n\n同步备注：work-item 模块已更新。\n' >> "$repo_root/Product-Spec.md"
   git -C "$repo_root" add src/features/work-item/index.ts DEV-PLAN.md Product-Spec.md
-  mark_review_clean "$repo_root"
   run_pre_commit_gate "$repo_root"
 }
 
@@ -314,7 +304,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -344,7 +333,6 @@ EOF
 EOF
 
   git -C "$repo_root" add skills/ui-styling/canvas-fonts/alias-license.txt README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -370,7 +358,6 @@ job_item should still block when this is the only staged text asset.
 EOF
 
   git -C "$repo_root" add skills/ui-styling/canvas-fonts/alias-license.txt
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -383,7 +370,6 @@ EOF
   output_must_contain "$output_file" 'skills/ui-styling/canvas-fonts/alias-license.txt' || return 0
   output_must_contain "$output_file" 'job_item' || return 0
   output_must_not_contain "$output_file" "$DOC_SYNC_BLOCK_MESSAGE" || return 0
-  output_must_not_contain "$output_file" "$REVIEW_NOT_CLEAN_MESSAGE" || return 0
   return 1
 }
 
@@ -406,7 +392,6 @@ EOF
 EOF
 
   git -C "$repo_root" add .editorconfig .gitattributes skills/demo-skill/assets/owned.svg README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -442,7 +427,6 @@ EOF
 EOF
 
   git -C "$repo_root" add Product-Spec.md src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -469,37 +453,6 @@ EOF
   run_pre_commit_gate_capture "$repo_root" "$output_file"
   output_must_not_contain "$output_file" "$DOC_SYNC_BLOCK_MESSAGE"
   output_must_not_contain "$output_file" "$TERMINOLOGY_BLOCK_MESSAGE"
-  output_must_not_contain "$output_file" "$REVIEW_NOT_CLEAN_MESSAGE"
-}
-
-case_t2_check_gate_blocks_first_when_not_clean() {
-  local repo_root="$TMP_ROOT/case_t2_check_gate_blocks_first_when_not_clean"
-  local output_file="$TMP_ROOT/case_t2_check_gate_blocks_first_when_not_clean.log"
-  create_repo "$repo_root"
-
-  cat > "$repo_root/src/features/work-item/index.ts" <<'EOF'
-export const job_item = "changed";
-EOF
-  cat > "$repo_root/README.md" <<'EOF'
-# demo
-
-文档有同步。
-EOF
-
-  git -C "$repo_root" add src/features/work-item/index.ts README.md
-  local status=0
-  set +e
-  run_pre_commit_gate_capture "$repo_root" "$output_file"
-  status=$?
-  set -e
-  if [ $status -eq 0 ]; then
-    return 0
-  fi
-  output_must_contain "$output_file" "$T2_CHECK_NOT_CLEAN_MESSAGE" || return 0
-  output_must_not_contain "$output_file" "$TERMINOLOGY_BLOCK_MESSAGE" || return 0
-  output_must_not_contain "$output_file" "$DOC_SYNC_BLOCK_MESSAGE" || return 0
-  output_must_not_contain "$output_file" "$REVIEW_NOT_CLEAN_MESSAGE" || return 0
-  return 1
 }
 
 case_docs_only_clean_terms_pass() {
@@ -554,7 +507,6 @@ case_docs_only_invalid_registry_still_blocks() {
 EOF
 
   git -C "$repo_root" add Product-Spec.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -580,7 +532,6 @@ EOF
   printf '\n\n同步备注：work-item 模块已更新。\n' >> "$repo_root/DEV-PLAN.md"
   printf '\n\n同步备注：work-item 模块已更新。\n' >> "$repo_root/Product-Spec.md"
   git -C "$repo_root" add src/features/work-item/index.ts DEV-PLAN.md Product-Spec.md
-  mark_review_clean "$repo_root"
 
   mkdir -p "$repo_root/docs"
   cat > "$repo_root/docs/history-example.md" <<'EOF'
@@ -652,7 +603,6 @@ case_docs_only_alias_in_terminology_source_still_blocks() {
 EOF
 
   git -C "$repo_root" add TERMINOLOGY-AND-NAMING.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -683,7 +633,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/job-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -713,7 +662,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -745,7 +693,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -770,7 +717,6 @@ EOF
   printf '\n\n同步备注：private helper 已新增。\n' >> "$repo_root/DEV-PLAN.md"
   printf '\n\n同步备注：private helper 已新增。\n' >> "$repo_root/Product-Spec.md"
   git -C "$repo_root" add src/features/work-item/helpers/surprise.ts DEV-PLAN.md Product-Spec.md
-  mark_review_clean "$repo_root"
   run_pre_commit_gate "$repo_root"
 }
 
@@ -796,7 +742,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/work-item/public-api.ts src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -840,7 +785,6 @@ EOF
 EOF
 
   git -C "$repo_root" add src/features/work-item/index.ts README.md
-  mark_review_clean "$repo_root"
   local status=0
   set +e
   run_pre_commit_gate_capture "$repo_root" "$output_file"
@@ -881,11 +825,10 @@ EOF
   fi
 }
 
-assert_passes "behavior + docs + review clean + terminology clean 时 pre-commit 通过" case_pre_commit_passes_with_review_docs_and_terminology_clean
-assert_fails "behavior + docs + review clean + forbidden alias 被 terminology gate 拦住" case_terminology_gate_blocks_forbidden_alias
-assert_fails "behavior + docs + review clean + 缺严格注册表时被 terminology gate 拦住" case_terminology_gate_blocks_missing_registry_or_change_list
+assert_passes "behavior + docs clean + terminology clean 时 pre-commit 通过" case_pre_commit_passes_with_docs_and_terminology_clean
+assert_fails "behavior + docs clean + forbidden alias 被 terminology gate 拦住" case_terminology_gate_blocks_forbidden_alias
+assert_fails "behavior + docs clean + 缺严格注册表时被 terminology gate 拦住" case_terminology_gate_blocks_missing_registry_or_change_list
 assert_passes "普通 T2 behavior + no docs + 定向验证快照时 pre-commit 通过" case_ordinary_t2_behavior_without_docs_passes_after_targeted_check
-assert_fails "普通 T2 behavior + no T2 check + 同时存在术语问题时仍由 T2 check gate 最先拦住，后续 gate 不继续输出" case_t2_check_gate_blocks_first_when_not_clean
 assert_passes "docs only 且术语干净时仍可通过" case_docs_only_clean_terms_pass
 assert_fails "docs only 写入禁用别名时仍被 terminology gate 拦住" case_docs_only_alias_in_doc_still_blocks
 assert_fails "docs only 改坏 TERMINOLOGY-AND-NAMING 时仍被 terminology gate 拦住" case_docs_only_alias_in_terminology_source_still_blocks
@@ -894,12 +837,12 @@ assert_passes "历史非 staged 漂移不再拖慢 staged gate，但 repo baseli
 assert_passes "历史未 staged 的主控术语文档不会混入 immutable staged gate，repo baseline 负责报告" case_non_staged_invalid_main_doc_is_not_visible_to_staged_gate
 assert_passes "staged 模式允许主控术语表里的合法禁用别名定义" case_staged_mode_allows_registry_alias_rows_in_main_docs
 assert_passes "staged 模式允许 TERMINOLOGY 主控术语表里的合法禁用别名定义" case_staged_mode_allows_alias_rows_in_terminology_main_table
-assert_fails "behavior + docs + review clean + 未登记模块 basename 被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_module_basename
-assert_fails "behavior + docs + review clean + 未登记公开导出名被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_public_export_name
-assert_fails "behavior + docs + review clean + 未登记 hook 导出名被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_hook_export_name
-assert_passes "behavior + docs + review clean + 私有 helper 文件名不会被 terminology gate 误拦" case_terminology_gate_allows_private_helper_filename
-assert_fails "behavior + docs + review clean + 多行公开导出名漂移仍被 terminology gate 拦住" case_terminology_gate_blocks_multiline_public_export_name
-assert_fails "behavior + docs + review clean + 已有多行公开导出里新增导出仍被 terminology gate 拦住" case_terminology_gate_blocks_existing_multiline_public_export_addition
+assert_fails "behavior + docs clean + 未登记模块 basename 被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_module_basename
+assert_fails "behavior + docs clean + 未登记公开导出名被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_public_export_name
+assert_fails "behavior + docs clean + 未登记 hook 导出名被 terminology gate 拦住" case_terminology_gate_blocks_unregistered_hook_export_name
+assert_passes "behavior + docs clean + 私有 helper 文件名不会被 terminology gate 误拦" case_terminology_gate_allows_private_helper_filename
+assert_fails "behavior + docs clean + 多行公开导出名漂移仍被 terminology gate 拦住" case_terminology_gate_blocks_multiline_public_export_name
+assert_fails "behavior + docs clean + 已有多行公开导出里新增导出仍被 terminology gate 拦住" case_terminology_gate_blocks_existing_multiline_public_export_addition
 
 assert_fails "staged asset text with forbidden alias is still blocked" case_terminology_gate_still_blocks_staged_asset_text
 assert_fails "asset-only staged text still trips terminology gate before doc-sync, and later gates stay silent" case_terminology_gate_blocks_asset_only_staged_text_before_doc_sync

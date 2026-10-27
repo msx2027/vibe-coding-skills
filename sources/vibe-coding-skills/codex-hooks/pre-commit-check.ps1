@@ -49,29 +49,11 @@ if (-not [string]::IsNullOrWhiteSpace($bashPath) -and (Test-Path -LiteralPath $g
     }
 }
 
-$reviewState = Read-StateValue (Join-Path $root ".claude\.needs-review")
-$snapshotState = Read-StateValue (Join-Path $root ".claude\.review-snapshot")
 $t2CheckState = Read-StateValue (Join-Path $root ".claude\.needs-t2-check")
 $t2CheckSnapshotState = Read-StateValue (Join-Path $root ".claude\.t2-check-snapshot")
-$strictReviewRequired = @(Get-CurrentStrictSourceChangeRecords -Root $root -Scope "cached").Count -gt 0
 $t2CheckRequired = @(Get-CurrentT2LightChangeRecords -Root $root -Scope "cached").Count -gt 0
 
-if ($strictReviewRequired -and $reviewState -ne "clean") {
-    [Console]::Error.WriteLine("Staged strict source changes require review. Run code-review, then tools/mark-review-clean.sh after approval.")
-    exit 2
-}
-
-if ($strictReviewRequired) {
-    $currentSnapshot = Get-StagedReviewSnapshotHash -Root $root
-    if ([string]::IsNullOrWhiteSpace($snapshotState) -or
-        [string]::IsNullOrWhiteSpace($currentSnapshot) -or
-        $snapshotState -ne $currentSnapshot) {
-        [Console]::Error.WriteLine("Staged strict source changes require a current review snapshot. Re-run code-review and tools/mark-review-clean.sh.")
-        exit 2
-    }
-}
-
-if ($t2CheckRequired -and -not $strictReviewRequired) {
+if ($t2CheckRequired) {
     if ($t2CheckState -ne "clean") {
         [Console]::Error.WriteLine("Staged ordinary T2 source changes require targeted validation. Run node tools/mark-t2-check-clean.mjs . --evidence ""<validation command or note>"".")
         exit 2
