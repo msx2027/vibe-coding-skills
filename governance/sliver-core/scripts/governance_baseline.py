@@ -31,6 +31,10 @@ CONTRACT_FILES = {
     "VERSION",
     "packaging/runtime-manifest.json",
 }
+# 登记态：基线 Git 对象在本仓库历史中从未存在（源项目已删除、归档已由 owner 裁决删除，
+# AGENTS.md 禁止从任何外部副本恢复），manifest 以这两个字段**显式声明**该事实。
+# 只有显式声明时才允许把「不可得」降级为 UNVERIFIED（exit 2）；未声明的不可得仍是硬红（exit 1）。
+BASELINE_STATE_DECLARED_UNAVAILABLE = "unavailable-declared"
 
 
 class BaselineError(ValueError):
@@ -281,6 +285,8 @@ def load_baseline(path: Path) -> dict[str, Any]:
             "schema",
             "source_commit",
             "source_state",
+            "baseline_object_state",
+            "baseline_object_unavailable_reason",
             "runtime_manifest_sha256",
             "runtime_digests",
             "runtime_file_counts",
@@ -295,6 +301,24 @@ def load_baseline(path: Path) -> dict[str, Any]:
     )
     if data.get("schema") != SCHEMA:
         raise BaselineError("baseline manifest schema is unsupported")
+    state = data.get("baseline_object_state")
+    if state not in {"available", BASELINE_STATE_DECLARED_UNAVAILABLE}:
+        raise BaselineError(
+            "baseline_object_state must be 'available' or "
+            f"'{BASELINE_STATE_DECLARED_UNAVAILABLE}'"
+        )
+    reason = data.get("baseline_object_unavailable_reason")
+    if state == BASELINE_STATE_DECLARED_UNAVAILABLE:
+        if not isinstance(reason, str) or len(reason.strip()) < 20:
+            raise BaselineError(
+                "a declared-unavailable baseline requires a substantive "
+                "baseline_object_unavailable_reason"
+            )
+    elif reason is not None:
+        raise BaselineError(
+            "baseline_object_unavailable_reason is only valid when "
+            "baseline_object_state is declared unavailable"
+        )
     return data
 
 
@@ -354,12 +378,65 @@ def validate_shape(data: dict[str, Any]) -> None:
         raise BaselineError("baseline contract gate reason drifted")
 
 
-def verify_baseline(root: Path, path: Path) -> None:
+def declared_unavailable(supplied: dict[str, Any]) -> bool:
+    return supplied.get("baseline_object_state") == BASELINE_STATE_DECLARED_UNAVAILABLE
+
+
+def git_object_present(root: Path, revision: str) -> bool:
+    try:
+        subprocess.run(
+            ["git", "-C", str(root), "cat-file", "-e", f"{revision}^{{commit}}"],
+            check=True,
+            capture_output=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    return True
+
+
+def assertion_unavailable(root: Path, revision: str, declared: bool) -> bool:
+    """True only when the manifest declares the object unavailable AND it really is.
+
+    这是「声明不可得」这条通道的唯一入口，且 fail-closed：声明只有在绑定对象**确实**
+    在本仓库对象库里取不到时才被采信。对象可取却声明不可得 = 拿声明绕开验证，直接判红。
+    因此本通道不可能被用来把一条本可求值的断言变成免检。
+    """
+
+    if not declared:
+        return False
+    if git_object_present(root, revision):
+        raise BaselineError(
+            "manifest declares baseline_object_state=unavailable-declared but the "
+            f"bound Git object is present: {revision}"
+        )
+    return True
+
+
+def verify_baseline(root: Path, path: Path) -> bool:
+    """Verify one manifest; return False when the bound Git object is unavailable.
+
+    False 只由「manifest 显式声明 baseline_object_state=unavailable-declared 且对象确实取不到」
+    产生，不是放水：其余任何偏差仍然抛 BaselineError。调用方据此把该次验证记为一等、
+    可见的 UNVERIFIED（exit 2），而不是「通过」。
+    """
+
     supplied = load_baseline(path)
     validate_shape(supplied)
     revision = supplied.get("source_commit")
     if not is_full_lowercase_git_commit(revision):
         raise BaselineError("baseline source_commit is invalid")
+    if assertion_unavailable(root, revision, declared_unavailable(supplied)):
+        print(
+            "UNVERIFIED: baseline object unavailable "
+            f"({revision}); the manifest declares "
+            'baseline_object_state="unavailable-declared", so no assertion '
+            "in this gate is satisfied or weakened; checks skipped: "
+            "contract_inputs/fixture/runtime digests"
+        )
+        # 不可得时后面每一条都要读同一个绑定对象，逐条重试只会把同一条事实刷 30 遍；
+        # 故整个 --verify 记一次 UNVERIFIED。这不是跳过断言：未被求值的断言记为
+        # 「未验证」，绝不记为通过。
+        return False
     tree_paths = git_paths(root, revision)
     expected_gate = contract_gate_claim(root, revision)
     if supplied["contract_gate"] != expected_gate:
@@ -400,6 +477,7 @@ def verify_baseline(root: Path, path: Path) -> None:
         digest = canonical_pairs_digest(b"sliver-source-runtime/v1", entries)
         if supplied["runtime_digests"][target] != digest:
             raise BaselineError(f"baseline {target} runtime digest does not match Git object")
+    return True
 
 
 def main() -> int:
@@ -420,10 +498,14 @@ def main() -> int:
             )
             return 0
         assert args.verify is not None
-        verify_baseline(ROOT, args.verify)
+        verified = verify_baseline(ROOT, args.verify)
     except BaselineError as exc:
         print(f"FAIL: {exc}")
         return 1
+    if not verified:
+        # 本仓既有约定：exit 2 = UNVERIFIED（见 validate_release_candidate.py:266,326,364）。
+        # 与 exit 0 严格区分：调用方不得把 2 读成通过。
+        return 2
     print("OK: governance baseline verified from immutable Git object")
     return 0
 

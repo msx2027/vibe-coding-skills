@@ -12,18 +12,28 @@ import json
 from pathlib import Path
 from typing import Any, Collection
 
-from governance_baseline import bundle_entries, git_paths
+from governance_baseline import (
+    BASELINE_STATE_DECLARED_UNAVAILABLE,
+    bundle_entries,
+    git_paths,
+)
 from git_revision import is_full_lowercase_git_commit
 
 
 BASELINE_MANIFEST = Path("tests/governance/baseline-29695fe.json")
+
+# 固定可断言串：调用方（validate_runtime_bundle.py）用它把「基线对象不可得」与
+# 「候选包删了资产」两件事分开——前者是环境/登记事实，后者才是候选包缺陷。
+UNAVAILABLE_MARKER = "UNVERIFIED: trusted runtime baseline object unavailable"
 
 
 class RuntimeRequiredAssetsError(ValueError):
     """Raised when a runtime candidate omits an immutable baseline asset."""
 
 
-def baseline_revision(trusted_base_root: Path) -> str:
+def load_baseline_manifest(trusted_base_root: Path) -> tuple[str, bool]:
+    """Return (revision, declared_unavailable) for the trusted runtime baseline."""
+
     path = trusted_base_root / BASELINE_MANIFEST
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -31,15 +41,22 @@ def baseline_revision(trusted_base_root: Path) -> str:
         raise RuntimeRequiredAssetsError(
             f"trusted runtime baseline manifest is unreadable: {path}"
         ) from exc
-    revision = data.get("source_commit") if isinstance(data, dict) else None
+    if not isinstance(data, dict):
+        raise RuntimeRequiredAssetsError("trusted runtime baseline manifest is invalid")
+    revision = data.get("source_commit")
     if not is_full_lowercase_git_commit(revision):
         raise RuntimeRequiredAssetsError("trusted runtime baseline revision is invalid")
+    return revision, data.get("baseline_object_state") == BASELINE_STATE_DECLARED_UNAVAILABLE
+
+
+def baseline_revision(trusted_base_root: Path) -> str:
+    revision, _ = load_baseline_manifest(trusted_base_root)
     return revision
 
 
 def immutable_required_paths(trusted_base_root: Path, target: str) -> set[str]:
     root = trusted_base_root.resolve()
-    revision = baseline_revision(root)
+    revision, declared = load_baseline_manifest(root)
     try:
         entries = bundle_entries(
             root,
@@ -48,6 +65,16 @@ def immutable_required_paths(trusted_base_root: Path, target: str) -> set[str]:
             tree_paths=git_paths(root, revision),
         )
     except (ValueError, OSError) as exc:
+        if declared:
+            # 绝不能说成「候选包删了资产」：绑定对象在本仓库历史中从未存在（源项目
+            # 2026-09-11 删除、归档 2026-09-12 经 owner 裁决删除，AGENTS.md:14-17 禁恢复），
+            # 任何候选包都取不到它。这里给出的是「这条断言没被求值」，不是「资产缺失」。
+            raise RuntimeRequiredAssetsError(
+                f"{UNAVAILABLE_MARKER}: {revision}; the manifest declares "
+                'baseline_object_state="unavailable-declared", so no candidate '
+                "bundle is at fault and no assertion is satisfied; checks skipped: "
+                "immutable required asset set"
+            ) from exc
         raise RuntimeRequiredAssetsError(
             f"trusted runtime baseline Git object is unavailable: {revision}"
         ) from exc

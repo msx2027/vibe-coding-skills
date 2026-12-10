@@ -28,6 +28,9 @@ from validation_support import ContractError, load_json_object, require_string
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ("codex", "claude-code", "gemini-cli")
+# 本仓既有约定：exit 2 = UNVERIFIED（见本文件 266/326/364 行）。子门用 2 表示
+# 「这条断言没被求值」，与 1「断言被求值且为假」是两件事，汇总时必须分开计数。
+UNVERIFIED_EXIT_CODE = 2
 
 
 def fail(message: str, code: int = 1) -> int:
@@ -41,6 +44,56 @@ def run(command: list[str]) -> bool:
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     completed = subprocess.run(command, cwd=ROOT, check=False, env=env)
     return completed.returncode == 0
+
+
+def run_gate(command: list[str]) -> int:
+    """Run one gate and return its raw exit code (0 pass, 2 unverified, else fail).
+
+    收集式总门需要区分三种结果，故不能像 run() 那样把非 0 一律压成 False——
+    本条是「不要早退」改造的唯一支撑点。
+    """
+
+    print("RUN:", " ".join(command))
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    return subprocess.run(command, cwd=ROOT, check=False, env=env).returncode
+
+
+def print_entry(label: str, code: int, index: int) -> None:
+    """逐条打印结果，不缓冲到末尾。
+
+    动机（本批实测）：收集式总门一旦在中间某条上挂住（例如 evaluate_governance_mutations.py:333
+    的 `git fetch` 无超时），缓冲式汇总会把**已经跑完的那些条**一并吞掉，外部只看到「卡住了」，
+    连「跑到第几条」都读不到。逐条输出让进度本身成为证据。
+    """
+
+    if code == 0:
+        verdict = "PASS"
+    elif code == UNVERIFIED_EXIT_CODE:
+        verdict = "UNVERIFIED"
+    else:
+        verdict = f"FAIL(exit={code})"
+    print(f"ENTRY [{index}] {verdict}: {label}", flush=True)
+
+
+def report_gates(gates: list[tuple[str, int]]) -> None:
+    """Print every gate's outcome, then a summary. 汇总只报事实，不改判定。"""
+
+    failed = [label for label, code in gates if code not in (0, UNVERIFIED_EXIT_CODE)]
+    unverified = [
+        label for label, code in gates if code == UNVERIFIED_EXIT_CODE
+    ]
+    print("")
+    print(f"ENTRIES: {len(gates)} checked")
+    if failed:
+        print(f"FAILED ({len(failed)}): {', '.join(failed)}")
+    if unverified:
+        print(f"UNVERIFIED ({len(unverified)}): {', '.join(unverified)}")
+    print(
+        f"SUMMARY: {len(gates) - len(failed) - len(unverified)} verified, "
+        f"{len(unverified)} unverified, {len(failed)} failed, "
+        f"{len(gates)} total"
+    )
 
 
 def python_command(script: str, *args: str) -> list[str]:
@@ -193,12 +246,19 @@ def static_commands() -> list[list[str]]:
     return commands
 
 
-def validate_runtime_bundles() -> bool:
+def validate_runtime_bundles() -> list[tuple[str, int]]:
+    """Build and validate every target bundle; return (label, exit code) for each.
+
+    逐 target 收集而不是首败即返：早退时后面 2 个 target 一条都不跑，
+    「3 个 target 都验过」这个事实就没有证据。
+    """
+
+    results: list[tuple[str, int]] = []
     with tempfile.TemporaryDirectory(prefix="sliver-release-") as raw:
         base = Path(raw)
         for target in TARGETS:
             bundle = base / target / "sliver-vibe-coding"
-            if not run(
+            built = run_gate(
                 [
                     *python_command("scripts/build_runtime_bundle.py"),
                     "--target",
@@ -206,22 +266,28 @@ def validate_runtime_bundles() -> bool:
                     "--output",
                     str(bundle),
                 ]
-            ):
-                return False
-            if not run(
-                [
-                    *python_command("scripts/validate_runtime_bundle.py"),
-                    str(bundle),
-                    "--target",
-                    target,
-                    "--source-root",
-                    str(ROOT),
-                    "--trusted-base-root",
-                    str(ROOT),
-                ]
-            ):
-                return False
-    return True
+            )
+            if built != 0:
+                results.append((f"build:{target}", built))
+                continue
+            results.append(
+                (
+                    f"bundle:{target}",
+                    run_gate(
+                        [
+                            *python_command("scripts/validate_runtime_bundle.py"),
+                            str(bundle),
+                            "--target",
+                            target,
+                            "--source-root",
+                            str(ROOT),
+                            "--trusted-base-root",
+                            str(ROOT),
+                        ]
+                    ),
+                )
+            )
+    return results
 
 
 def main() -> int:
@@ -266,11 +332,18 @@ def main() -> int:
         return 2
 
     before = source_snapshot()
+    gates: list[tuple[str, int]] = []
+    streamed = 0
     for command in static_commands():
-        if not run(command):
-            return fail(f"release prerequisite failed: {' '.join(command)}")
-    if not validate_runtime_bundles():
-        return fail("runtime bundle validation failed")
+        streamed += 1
+        code = run_gate(command)
+        print_entry(" ".join(command), code, streamed)
+        gates.append((" ".join(command), code))
+    for label, code in validate_runtime_bundles():
+        streamed += 1
+        print_entry(label, code, streamed)
+        gates.append((label, code))
+    report_gates(gates)
     after = source_snapshot()
     if after != before:
         changed = sorted(set(before) ^ set(after))
@@ -283,6 +356,22 @@ def main() -> int:
             "aggregate gate changed the source checkout: "
             + ", ".join(changed[:5])
         )
+    failed = [label for label, code in gates if code not in (0, UNVERIFIED_EXIT_CODE)]
+    unverified = [label for label, code in gates if code == UNVERIFIED_EXIT_CODE]
+    if failed:
+        # 跑满再判：先把每一条都跑完并汇总，最后才用汇总结果决定退出码。
+        return fail(
+            f"release prerequisite failed ({len(failed)} of {len(gates)} entries): "
+            + ", ".join(failed[:8])
+        )
+    if unverified:
+        print(
+            f"UNVERIFIED: {len(unverified)} of {len(gates)} package-release entries were "
+            "not evaluated (their bound baseline Git object never existed in this "
+            "repository and cannot be recovered by any permitted means); the rest "
+            "passed. Not a pass: " + ", ".join(unverified[:8])
+        )
+        return 2
 
     if args.contract_only:
         print(

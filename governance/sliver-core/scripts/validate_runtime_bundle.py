@@ -26,6 +26,7 @@ from runtime_manifest_contract import (
     load_runtime_manifest,
 )
 from runtime_required_assets import (
+    UNAVAILABLE_MARKER,
     RuntimeRequiredAssetsError,
     validate_required_runtime_assets,
 )
@@ -183,7 +184,13 @@ def main() -> None:
             trusted_base_root=trusted_base_root,
         )
     except RuntimeRequiredAssetsError as exc:
-        fail(str(exc))
+        text = str(exc)
+        if text.startswith(UNAVAILABLE_MARKER):
+            # 候选包不该为不可得的基线对象背锅：这是「这条断言没被求值」，
+            # 用 exit 2（UNVERIFIED）与本仓既有约定一致，与「候选包删了资产」的 FAIL/exit 1 区分。
+            print(text)
+            raise SystemExit(2)
+        fail(text)
     missing = sorted(set(expected) - set(actual))
     extra = sorted(set(actual) - set(expected))
     if missing:

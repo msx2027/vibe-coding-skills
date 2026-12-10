@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:eb5b88faafcbc563e89ba2263fe01dcbc5ac3b612e58079ff70fbd1dfe3150ed",
+      "treeHash": "sha256:217d4bf6245e04925afe66995611672b4994bb9b63a95a95e2dcc69d34001e3e",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -117,10 +117,58 @@
           "patchId": "sliver-question-bank-ask-medium"
         },
         {
+          "path": "scripts/governance_baseline.py",
+          "patchedSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
+          "originalSha256": "657c1c16c02951a2c2ce3e3d8c6d05f30aa341767e79ec43b08df545b6514aa5",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "scripts/runtime_required_assets.py",
+          "patchedSha256": "758cde8ea056b1013ea35083e048cc72418209aa85d10f0826e4ce3de9220e61",
+          "originalSha256": "4bff07164b5e7548da402818971edc4efa12b5f09e179e57c14089cb937b89a4",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "scripts/test_governance_baseline_contracts.py",
+          "patchedSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
+          "originalSha256": "87ac4344eb31c585172879e12db23a70ba87f76df2c4a3b53dd17a8a07081f4b",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "scripts/test_runtime_bundle_safety.py",
+          "patchedSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
+          "originalSha256": "84d94ef4b364ef2c9a5175647a0a8a7bb5182916dc6bccbd583d9b6e56deda82",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "scripts/validate_release_candidate.py",
+          "patchedSha256": "d005dfa501bc08924ad6088720692af490ae6c29b1fd90ac43417472c50c73b8",
+          "originalSha256": "1939cff9021cca9f889dffb68b4ed0a74313f103bc0d3106dd283ee467d6dc24",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "scripts/validate_runtime_bundle.py",
+          "patchedSha256": "84d269d452c4c5d931e68fe19b4fe7b5558439562d5fb57ea7b211e71f3edfe2",
+          "originalSha256": "ca133c882b3a14eeb9cf92ad5ec02cda6c5dce3841c6f3df08cd84b026409a4d",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
           "path": "tests/execution-backbone-cases.json",
           "patchedSha256": "3e1377d7a041db9191dc354d2c4ac5a4d775d0e67a68a3652d3ab98d857c6084",
           "originalSha256": "a00d313f4caff1029ef42a4aefce673bc6dce8c6cf8f4901322a3a5d7f44b3f8",
           "patchId": "sliver-execution-loading-budget-raise"
+        },
+        {
+          "path": "tests/governance/baseline-1.0.0.json",
+          "patchedSha256": "3aae229be70841ed923e42cec642c93b02df39a0fcb65f7f9bb043b881a88723",
+          "originalSha256": "ed77cd88c2b316c74851a9f6eb088b8905a72feefe741aa068d5780841f7fefc",
+          "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "tests/governance/baseline-29695fe.json",
+          "patchedSha256": "85d98244755308f2d4b56a1f09c42de833b23aaa99bfed5c5f6c59e30280b391",
+          "originalSha256": "9356f80060a9ffcf0b76d4d3b9b6616004ee2f3a3d534cd349494f63e7e446ca",
+          "patchId": "sliver-baseline-object-unavailable-declared"
         }
       ],
       "importRecord": "provenance/SLIVER-IMPORT.json"
@@ -174,6 +222,12 @@
       "scope": "snapshots[vibe-coding-skills].fileCount + treeHash",
       "change": "补登 7951af2「refactor(skills): 退役 review 门禁」一笔对只读保真快照的改动（owner 2026-12-10 拍板方案 A＝修这笔旧账；依据链见下）。事实：该笔在 sources/vibe-coding-skills/ 内删除 7 个文件（.claude/hooks/mark-review-needed.sh、codex-hooks/mark-review-needed.ps1、codex-hooks/mark-review-needed.sh、hooks/mark-review-needed.sh、tools/mark-review-clean.sh、tools/review-gate.sh、tools/test-review-policy.mjs）并改写 25 个文件（4 个 INDEX.md、快照自己的 AGENTS.md、hooks 与 codex-hooks 的 stop-gate/mark-source-change/pre-commit-check/run-hook、tools/pre-commit-gate.sh 与 3 个测试脚本、skills/code-review/references/output-style.md 与 review-profiles.md、skills/doc-sync-guardian/SKILL.md、skills/dev-builder/references/development-rules.md 与 workflow-continuous-development.md），fileCount 553→546，树摘要 73462289…→7e96f684…（与本仓门禁算法 Get-SnapshotTreeHash 对活树实算逐字吻合，该值亦即 verify.ps1 第 3 步长期打印的「实际」值）。凭什么认为是有意的、不是误改（三条独立凭据）：①该笔 commit message 自述改动清单与验证读数，并公开记下欠账——「verify.ps1 28/32；剩余 4 项为 provenance 基线：vibe 快照 553→546、3 个 skill 文档 sha 需上游源 F:/skiils工具/vibe-coding-skills 恢复后跑 record-provenance-integrity.ps1 重登记」，即改动有意、欠账自知、补登路径被点名；②同一笔已同步更新 provenance/LOCAL-PATCHES.json 的 3 条 runtime-import 条目（skills/product/doc-sync-guardian/SKILL.md originalSha256 5bd7272f→170db79d、patchedSha256 9c3afab4→492babaa；skills/product/dev-builder/references/development-rules.md 与 workflow-continuous-development.md 同形），说明快照改动与一等副本改动、登记更新是成对落地的，不是漂移；③verify.ps1 第 1c 步「导入副本与快照一致性」今日实测 PASS（318 文件，含 70 个已登记本地补丁），即快照与一等副本对全部导入项互证一致。同步动作：provenance/SKILL-INVENTORY.json 的 skills/doc-sync-guardian/SKILL.md 行 sha256 由 5bd7272f…（import 期历史值，保留于此以免失落）同步为快照实算 170db79d…——该文件是 scripts/build-skill-inventory.ps1 的生成物，而该脚本按设计 fail-closed（第 102-104 行：来源目录不存在即 throw），三源目录均已删除，故按「生成物只能再生、来源不可得时以现存活快照为唯一内容真源」（AGENTS.md）同步这一行；全量扫描（python -B 逐行对快照文件实算，81 行 source-side 行、0 缺失）确认过期行**仅此 1 行**，matt 侧 0 行、sliver 行与其注册 originalSha256 一致。残余口径缺口如实留报、不静默重写：provenance/VIBE-IMPORT.json 的 fileSha256 仍是 import 期的 553 行逐文件清单（其中 7 个路径已不存在、25 个哈希已变），它记录的是 import 时事实、当前无任何门禁消费它，是否把它也沿革为历史件属 owner 决策。**未**改动 snapshots[mattpocock-skills]／snapshots[sliver-core] 与 corroboration／recordedAt 等录制期字段。同批后续（另行实跑并登记于 verify 读数）：重生成 provenance/CANONICAL-CATALOG.json 使 catalog 追上活树。本批**未**改动任何门禁、校验器、白名单、预算或跳过表。",
       "evidence": "依据链：commit 7951af2 自身 message（改动清单＋欠账自述）、该笔对 provenance/LOCAL-PATCHES.json 的 3 条同批更新、docs/20261210-simplification-plan.md §S-1 第 ④ 项（「对 7951af2 的 7 文件删除补登 PROVENANCE-INTEGRITY.json（走既有 annotations 通道…）」）、docs/20261210-external-audit-claim-ledger.md §9.1-9.2（独立审计：该笔改动了只读保真快照且未重录完整性登记、catalog 未重跑）；owner 2026-12-10 拍板补登。可复算命令：git show --name-status --format='' 7951af2 -- sources/vibe-coding-skills、git show 7951af2 -- provenance/LOCAL-PATCHES.json、Get-SnapshotFileRecords + Get-SnapshotTreeHash on sources/vibe-coding-skills"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "基线不可得成为一等登记态（方案 D）后重录：本批改动治理树 8 个文件（scripts/governance_baseline.py、scripts/runtime_required_assets.py、scripts/validate_release_candidate.py、scripts/validate_runtime_bundle.py、scripts/test_runtime_bundle_safety.py、scripts/test_governance_baseline_contracts.py、tests/governance/baseline-29695fe.json、tests/governance/baseline-1.0.0.json），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:eb5b88faafcbc563… 更新为 sha256:217d4bf6245e0492…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合。locallyPatchedPaths 新增 8 行（patchId `sliver-baseline-object-unavailable-declared`），每行 originalSha256 = 本批改动前实算、patchedSha256 = 改动后实算，与该命名空间既有 5 条先例同形；既有 5 条一字未动（其中 SKILL.md 的 originalSha256 86a54779… 与 references/engineering-execution.md 的 79071c1d… 可在本仓库历史 blob 中逐字节反查）。两个 manifest 只**新增** baseline_object_state／baseline_object_unavailable_reason 两个字段，历史字段（source_commit／source_state／contract_inputs／fixture_tree_digest／contract_gate 等）逐字未改——留档即证据。采信该声明的唯一通道 fail-closed：若对象其实取得到，声明本身即判红（governance_baseline.py 的 assertion_unavailable）。来源项目目录已不存在、record-provenance-integrity.ps1 第 72-75 行按设计 fail-closed 拒绝写基线，故沿用 2026-09-12 起的 annotation 修订通道，并与 LOCAL-PATCHES.json 及实际文件 sha256 三方对账。另记：本批未改动 snapshots[vibe-coding-skills]／snapshots[mattpocock-skills]，也未改动 corroboration／recordedAt 等录制期字段。",
+      "evidence": "evidence/20261210-baseline-object-boundary.md"
     }
   ]
 }

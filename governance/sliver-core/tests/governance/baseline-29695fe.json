@@ -1,4 +1,6 @@
 {
+  "baseline_object_state": "unavailable-declared",
+  "baseline_object_unavailable_reason": "Git object 29695fe099c6b38c9b5c470abbb2e065fc1ff936 never existed in this repository's history (git cat-file -t exits 128) and is therefore unrecoverable-not-deleted. The three sliver source projects were snapshotted and fully verified on 2026-09-11 and their local source directories deleted; the archive zips were deleted by owner decision on 2026-09-12 (provenance/SOURCE-INVENTORY.json deletedAt/zipDisposition). AGENTS.md:14-17 forbids restoring them from any external copy, cache or backup and forbids migrating on top of them, so this baseline cannot be re-bound to its Git object by any permitted means. Every assertion that requires reading that object is UNVERIFIED, not passed: contract_inputs, fixture tree and runtime digests are skipped and reported as skipped.",
   "contract_gate": {
     "reason": "no contract-run evidence is present in the bound Git object",
     "source_commit": "29695fe099c6b38c9b5c470abbb2e065fc1ff936",

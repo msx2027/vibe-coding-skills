@@ -324,6 +324,11 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                     "codex",
                     "--source-root",
                     str(SOURCE_ROOT),
+                    # 漏传时 trusted_base_root 会退回 source-root，而本用例的 source 是拷贝，
+                    # 其 tests/governance/baseline-29695fe.json 的绑定对象在本仓库历史中从未存在，
+                    # 校验器会因「基线对象不可得」而非被测的 guardrail 行为退出——断言便失去分辨力。
+                    "--trusted-base-root",
+                    str(SOURCE_ROOT),
                 ],
                 cwd=project,
                 text=True,
