@@ -48,7 +48,10 @@ Set-StrictMode -Version Latest
 #   - 发布 NOTICE 门禁
 #   - Vibe Hook 适配器安全契约（v2：纠错信号采集两事件启用 + Digest 消化标记）
 #   - collector 路径归属单测（宿主证据归属逻辑回归门；会向 gitignore 的 _smoke/ 追加测试日志）
-#   - 提交关卡清单自检（scripts/githooks/pre-commit 检查清单「声明 == 实现」，2026-09-25 接线）
+#   - 提交关卡清单自检（scripts/githooks/pre-commit 检查清单「声明 == 实现」，2026-09-25 接线；
+#     2026-12-10 起同一步并含「部署自证」与「README 项数对账」两条断言，见 pre-commit.test.mjs ⑤⑥）
+#   - 密钥面全仓扫描（CI 侧兜底：本地提交关卡可被 --no-verify 绕过，2026-12-10 接线）
+#   - 治理单测（文档治理 + 经验治理 4 套共 154 例，此前零执行引用，2026-12-10 接线）
 #   - 口径账本执行器单测（scripts/check-caliber-ledger.mjs 四类断言行为契约，2026-10-01 接线）
 #   - 口径账本断言（本包自食：tools/caliber-ledger.json 禁出／镜像同步／真源锚点全量跑）
 #   - 技能正文死引用棘轮（scripts/check-skill-references.mjs：正文指向本包不存在的工具，新增即阻断）
@@ -710,6 +713,40 @@ try {
         Add-Result -Step '提交关卡清单自检' -Passed $true
     } catch {
         Add-Result -Step '提交关卡清单自检' -Passed $false -Detail $_.Exception.Message
+    }
+
+    # 5d-1) 密钥面全仓扫描（2026-12-10 接线）
+    #        为什么需要它：本地提交关卡可被 `git commit --no-verify` 绕过，而 CI 此前只跑
+    #        verify.ps1、三步里不含任何密钥扫描。AGENTS.md:31-36 把 secret-scan 称作本仓
+    #        唯一的机器化隐私防线，而这条防线此前只在本地那一侧、且那一侧还没接线。
+    #        判据：退出码非零即红（高置信类目命中）；基线存量与「新增疑似」由扫描器照常打印。
+    try {
+        $global:LASTEXITCODE = 0
+        $scanOut = & node (Join-Path $repoRoot 'skills/product/hotspot-governor/tools/secret-scan.mjs') $repoRoot
+        if ($LASTEXITCODE -ne 0) { throw ('密钥面扫描失败（exit ' + $LASTEXITCODE + '）：' + ($scanOut -join '; ')) }
+        Add-Result -Step '密钥面全仓扫描' -Passed $true
+    } catch {
+        Add-Result -Step '密钥面全仓扫描' -Passed $false -Detail $_.Exception.Message
+    }
+
+    # 5d-2) 治理单测（文档治理 + 经验治理 4 套，2026-12-10 接线）
+    #        接线前的实测事实：这 4 套共 154 例在 verify.ps1 / CI / pre-commit 三处 grep 全 0，
+    #        逐条实跑却全部 exit 0——属「救活了没接线」的活代码，能力退步不会有人发现。
+    #        同批被接线的还有它们的修复史（长期全红 → 修到全绿），不接线等于那笔修复白做。
+    try {
+        foreach ($t in @(
+            'tests/test-check-doc-governance.mjs',
+            'tests/test-experience-governance-anchor.mjs',
+            'tests/test-experience-ledger-core.mjs',
+            'tests/test-experience-governance-closure.mjs'
+        )) {
+            $global:LASTEXITCODE = 0
+            $suiteOut = & node (Join-Path $repoRoot $t)
+            if ($LASTEXITCODE -ne 0) { throw ($t + ' 失败（exit ' + $LASTEXITCODE + '）：' + ($suiteOut -join '; ')) }
+        }
+        Add-Result -Step '治理单测（文档治理 + 经验治理 4 套）' -Passed $true
+    } catch {
+        Add-Result -Step '治理单测（文档治理 + 经验治理 4 套）' -Passed $false -Detail $_.Exception.Message
     }
 
     # 5e) 口径账本执行器单测（scripts/check-caliber-ledger.mjs 的行为契约回归门，2026-10-01 接线）
