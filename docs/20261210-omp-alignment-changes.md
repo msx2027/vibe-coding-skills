@@ -2,7 +2,9 @@
 
 **一句话**：把入口从「任何项目请求先读 178KB 编排协议」改成「先取事实 → 一句话判活 → 高风险才加载控制面」；退役 3 条白造技能、瘦身 4 条、清掉约 10 MB 死重；并让 OMP 真正加载到主入口（此前一个技能都加载不到）。
 
-**本批次的可测判据**：`scripts/verify.ps1` 默认档 **32/32 all gates passed**（本批开始前实测 21/32）。控制面 D0 加载体积 **66,839 B ≤ 67,000 B 预算**。OMP 技能面 **0 → 70 条**。
+**本批次的可测判据（2026-12-10 当日口径）**：`scripts/verify.ps1` 默认档 **32/32 all gates passed**（本批开始前实测 21/32）。控制面 D0 加载体积 **66,839 B ≤ 67,000 B 预算**。OMP 技能面 **0 → 70 条**。
+
+> **2026-12-10 后续更新（同日稍晚的接线修复批）**：默认档已增至 **35/35**（新增「密钥面全仓扫描」与「治理单测 4 套共 154 例」两步，并把本地提交关卡接上并加部署自证）。本行 32/32 保留为**本批当时的时点读数**，不是现状；D0 与 OMP 技能面两项未变。
 
 ---
 
@@ -66,7 +68,7 @@
 
 ## 七、未做 / 待决（如实留报）
 
-1. **全开档剩 1 盏红**：宿主证据门（`-IncludeHostEvidence`）所依据的 `provenance/HOST-DISCOVERY-EVIDENCE.json` 采于 2026-09-29、已超 7 天。刷新需连活体宿主重采；且本机主力宿主已从 Codex 转向 OMP，**证据该以哪个宿主为准是一次口径变更**，未擅自改。
-2. **`adapters/omp/**` 已冗余**（主入口在 OMP 实测可用，不再需要第二条投影线），但属未提交在途工作（`?? adapters/omp/`、`?? scripts/build-omp-runtime-projection.ps1`、`?? tests/test-omp-runtime-projection.mjs`），**删除不可逆，未动**。
+1. ~~**全开档剩 1 盏红**：宿主证据门（`-IncludeHostEvidence`）所依据的 `provenance/HOST-DISCOVERY-EVIDENCE.json` 采于 2026-09-29、已超 7 天。~~ **2026-12-10 已闭合**：该文件已由 `scripts/collect-host-skill-evidence.ps1` 重采，实测 `capturedAt = 2026-12-10T07:01:28Z`、新鲜度 **0.51 天**（阈值 7 天），且重采口径已覆盖 OMP 宿主；原「证据以哪个宿主为准」的口径问题随之落地。
+2. **`adapters/omp/**` 已冗余**（主入口在 OMP 实测可用，不再需要第二条投影线）。**2026-12-10 更新**：本条原先记的「未提交在途」**已不成立**——`git ls-files` 实测三者**均已入库**：`adapters/omp/**` 3 个文件、`scripts/build-omp-runtime-projection.ps1`、`tests/test-omp-runtime-projection.mjs` 各 1 个。接线审计另实测**它的产物无人消费**：其声明的安装根 `F:\skiils\_adapters\omp\skills\` **不存在**（2026-11-24 已退役），而 `verify.ps1` 每次仍跑这个 builder、单测也仍盯着它。故本条由「未动」升级为**明确的退役候选**，按审计的退役批统一处理（删除不可逆，仍不擅动）。
 3. `provenance/VIBE-IMPORT.json` 仍是导入期记录（7 个路径已不存在、25 个哈希已变），当前无门禁消费，按历史件保留并在 `PROVENANCE-INTEGRITY.json` annotation 中记明残余。
 4. `docs/20261210-{simplification-plan,external-audit-claim-ledger,ai-governance-benchmark-and-audit}.md`（合计约 148 KB）已移入 `docs/archive/`，作为本批次的输入与过程记录。

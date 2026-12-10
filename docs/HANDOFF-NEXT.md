@@ -1,7 +1,7 @@
 # HANDOFF-NEXT — 交接必读：vibe-coding-skills 目标准完成手册
 
 > 这是**唯一**的交接入口（取代并覆盖本文件的历史版本）。`docs/archive/HANDOFF.md` 是历史留档（2026-09-12 移入 docs/archive/），冲突时以本文为准。
-> 本文自包含：新会话读完即可接手，不需要任何对话历史。请用 goal 模式按第 9 节推进到第 8 节定义的「完成」。
+> 本文自包含：新会话读完即可接手，不需要任何对话历史。**「完成」的定义在第 1 节；第 9 节是已收口的历史任务清单（9.1–9.10 全部【已完成】或【已被超越】，不要再按它推进）；第 8 节是未验证清单，读它是为了不越界声明，不是待办。** 接手请从第 2 节的一分钟现状与第 13 节的起点检查清单开始。
 > 2026-09-18 路径同步：磁盘根目录 `F:\skiils工具` 已改名 `F:\skiils`（同批 `Agent项目`→`Agent`）；本文全部路径已批量替换为新根，历史批次记录中的旧路径以当时磁盘实况为准，不必回改。
 
 ---
@@ -40,7 +40,7 @@
 - 路由：22 条主路由 / 31 个 operation / **8 个 lens**（`lens-catalog` 实测）
 - 路由绑定：**38/38**（每条已接入技能在路由 owner 里唯一命中，门禁步骤 `3b)` 强制）
 - 控制面包：**75 文件**（9 core_files + 44 references + 22 assets）
-- 宿主（本机）：共享根 `F:\skiils\_adapters\shared\skills`（`~/.claude/skills` 与 `~/.agents/skills` 都是它的 junction）**143 条**（2026-10-01 实测；112 条是 2026-09-11 定编批的历史时点，指退役 29+35=64 个源仓库链接后的状态，此后新增技能未回写该数）。**本机宿主不是投影安装位**：共享根里的 `vibe-coding-skills` 实测是**一条回指仓库根 `F:\skiils\vibe-coding-skills` 的 junction**（无 `shared-projection-manifest.json`，穿透见 1882 个文件＝仓库工作树本体），所以宿主读到的永远是仓库现状，「等重装投影才生效」这类待办在本机不成立。投影形态本身另测：把安装根指向一个实体目录跑 `install-runtime-projection.ps1 -Force`，得到 `vibe-coding-skills` **449 文件**（DRY-RUN 与 INSTALLED 双跑均 `validated=true`；装后 `doc-sync-guardian/SKILL.md` 哈希与仓内全等、`references/caliber-ledger.md` 在场、被删的那条死依赖不在场——即内容已是最新，此前挂在交接文档里的「宿主内容待再刷」是误判，已作废）。同一次核查还暴露一条真实危险：拿默认根 `-InstallRoot ~/.claude/skills` 跑 `-Force`，安装位正是那条回指仓库的 junction，原脚本的下一步就是 `Remove-Item -Recurse`——放行等于删掉仓库本体连同未提交工作树；当场拦住它的是「目标必须带本仓库投影 manifest 标记」这道既有门，同批另补一道重解析点门（`Assert-PhysicalDirectory`，判 `Attributes -band ReparsePoint`，安装与卸载两路都过），使这类位置在任何 manifest 状态下都 fail-closed。口径说明：**447** = catalog 登记的 runtime bundle 文件数（逐文件 sha256 门禁对象）；**449** = 部署态 = 447 + 根入口 `SKILL.md` + `shared-projection-manifest.json`（仅存在于安装位）。两数并存不是漂移；自 2026-09-28 起这两个数连同投影实测总数由「文档数字与实测一致」步重算强制，历史值 420/422（2026-09-12 口径）与 README 历史值 432（2026-09-18 口径）已作废
+- 宿主（本机）：共享根 `F:\skiils\_adapters\shared\skills`（`~/.claude/skills`、`~/.agents/skills`、`~/.omp/agent/skills` **三处都是它的 junction**）**70 项**（2026-12-10 实测：69 个链接 + 1 个实体目录；143 条为 2026-10-01 口径、112 条为 2026-09-11 定编批口径，均已作废）。**本机宿主是真正的投影安装位**：共享根里的 `vibe-coding-skills` 实测是**实体目录，449 文件、带 `shared-projection-manifest.json`**，顶层仅 `governance/` · `skills/` · `SKILL.md` · manifest——**不是**回指仓库根的 junction（2026-12-10 之前是那种形态，当日改为精选投影，并实测自查 `upToDate=true`、448/448 零差异；旧口径「穿透 1882 个文件＝仓库工作树本体」随之作废）。故「改完仓库要重装投影才在宿主生效」这条**在本机成立**，自查命令见第 12 节。投影形态复核：把安装根指向一个实体目录跑 `install-runtime-projection.ps1 -Force`，得到 `vibe-coding-skills` **449 文件**（DRY-RUN 与 INSTALLED 双跑均 `validated=true`；装后 `doc-sync-guardian/SKILL.md` 哈希与仓内全等、`references/caliber-ledger.md` 在场、被删的那条死依赖不在场——即内容已是最新，此前挂在交接文档里的「宿主内容待再刷」是误判，已作废）。同一次核查还暴露一条真实危险：拿默认根 `-InstallRoot ~/.claude/skills` 跑 `-Force`，安装位正是那条回指仓库的 junction，原脚本的下一步就是 `Remove-Item -Recurse`——放行等于删掉仓库本体连同未提交工作树；当场拦住它的是「目标必须带本仓库投影 manifest 标记」这道既有门，同批另补一道重解析点门（`Assert-PhysicalDirectory`，判 `Attributes -band ReparsePoint`，安装与卸载两路都过），使这类位置在任何 manifest 状态下都 fail-closed。口径说明：**447** = catalog 登记的 runtime bundle 文件数（逐文件 sha256 门禁对象）；**449** = 部署态 = 447 + 根入口 `SKILL.md` + `shared-projection-manifest.json`（仅存在于安装位）。两数并存不是漂移；自 2026-09-28 起这两个数连同投影实测总数由「文档数字与实测一致」步重算强制，历史值 420/422（2026-09-12 口径）与 README 历史值 432（2026-09-18 口径）已作废
 - 宿主触发实测（2026-09-11）：纯中文需求首动作即调用入口；「立项」路由全链路冒烟通过（问题库/模板接管新手访谈）；Codex 注入含根入口 + 控制面 + 38 个技能嵌套条目
 - Hook 状态（2026-09-11 治理对齐批口径）：**纠错信号采集面已启用**（SessionStart 只读待消化提醒 / UserPromptSubmit 纠错采集 / runner `-Mode Digest` 消化标记）；沉淀消费技能（三件套）未接入，不声称完整沉淀闭环；治理门禁事件（PreToolUse/PostToolUse/Stop）保持禁用归控制面；宿主 fresh-session 冒烟无仓库内留痕物，维持 `UNVERIFIED`
 - 存量：`evidence/` 93、`tasks/` 43、`scripts/` 40（另有 1 个子目录）、`tests/` 14（2026-10-01 逐个 `find -maxdepth 1 -type f` 实测，本行三个旧数 44／38／24 全为过期值；2026-10-02 受管块自扫批按同一口径复测得 90／42／38／9——新增 1 份证据文、1 个自扫门与 2 个测试文件；同日 D4 批再增 1 份证据文使 `evidence/` 到 91；同日下游登记批增 1 份证据文（`evidence/20261002-template-face-and-downstream-registry.md`）、1 个登记门（`scripts/check-downstream-registry.mjs`）与 1 个单测文件（`tests/test-check-downstream-registry.mjs`），`tasks/` 不变。**这一行自 2026-10-01 收口批起已进「文档数字与实测一致」步的锚点集**（owner 第 ④ 项：自称实测的数字一律进对账，不再靠人记），该步共 49 条锚点、82 个预期数字位，重算来源是 **34 个不同量**：catalog 记录数、runtime 已接入数、bundle 文件数、退役数、排除/兼容数、宿主中性投影实测总数、三方来源快照实测文件数×3、三方来源登记数×3、三方来源已接入数×3、控制面来源的 bundle 文件数、Codex 投影实测数、Claude 投影实测数（中英双份锚点；本行早先写的「七类」是按话题合并的粗描述，不是可复算枚举，已作废）、口径账本执行器单测例数、死引用棘轮单测例数、受管块自扫单测例数、受管块降级契约测试例数、下游登记门单测例数、下游登记根数与排除前缀数（五套单测各由 `node --test` 汇总行的 `tests N` 现取，根数与排除前缀数由结构档读数行现取，取不到一律抛——把「没跑到」写成「实测 0」是第二类假数）、四个存量目录各自的文件数、`scripts/` 的子目录数、本步自身的锚点数／预期数字位数／不同量数／变量名去重数（后四条把「本步有几条锚点」这**第四个副本**也收进对账：口径改为读本脚本 `$PSCommandPath` 的 `$docNumberRules` 现算，此后加一条锚点不必再追改文档，命中形状与预期不符即抛）。**「34」与「30」都要带去重键**：按 `Expect` 里的来源表达式去重得 34，按 PowerShell 变量名去重得 30——两组差 4 的真因是一个变量名挂多份实测数：`$projectionTotals` 一个变量挂 Codex／Claude 两份（−1）、`$docDirCounts` 一个哈希表挂四个目录的文件数（−3），故取表达式口径作「不同量」的正解、变量名口径只作对账的第二组数；两组数都可复算，见 evidence §4c 末条与本批 §8）
@@ -236,7 +236,7 @@ model-visible（`visibleVia=unified-bundle`）；顶层目录态另记录遗留�
   `codex debug prompt-input` 完整输出显示包内 53 条技能描述逐条进入模型可见输入（YAML 引号转义归一后 53/53 全等；
   根入口 description 674 字符未被截断）。证据：`evidence/20260911-codex-skill-description-context.md`
 - ~~发布 CI **从未在真实 GitHub runner 跑过**（本地已等价复现 fresh clone 情形）~~ **已转绿（2026-09-11）**：
-  仓库已挂远端 `msx2027/vibe-coding-skills`（private），`.github/workflows/release-gate.yml` 已真实运行；
+  仓库已挂远端 `msx2027/vibe-coding-skills`（**public**，2026-12-10 用 `gh repo view` 复核实测），`.github/workflows/release-gate.yml` 已真实运行；
   运行链接与结论见 `evidence/20260911-source-archive-and-ci.md`。CI 按设计**不带 `-IncludeHostEvidence`**（无宿主环境）
 - 宿主侧对 `assets/` 模板的实际使用 —— 未验证（`agents/openai.yaml` 只属宿主专属投影，共享根已不含）
 
@@ -334,14 +334,19 @@ owner 批准的五个优先级修复，全部完成并通过 `verify.ps1 -Includ
   gh repo create <owner>/<name> --private --source . --remote origin --push
   # push 后 .github/workflows/release-gate.yml 即在每次 push/PR 自动跑 verify.ps1（注意 CI 无宿主环境，勿加 -IncludeHostEvidence）
   ```
+  > **2026-12-10 复核注**：上面这条命令是**当时拟用的形态**——实际落地时创建的是 **public** 仓库
+  > （`msx2027/vibe-coding-skills`，2026-12-10 用 `gh repo view` 复核实测，见第 2 节 :33 与本表第 3 项）。
+  > **可见性由 owner 决定，本行不作断言**；写这条注是因为接手者必须知道实际状态是 public——
+  > 本仓 `evidence/` 与部分文档含内部项目名与真实密钥形态字面量（后者由密钥扫描按行号指纹断言，
+  > 见第 12 节），**public 与 private 下的暴露面不同**，相关决定不能默认沿用旧口径。
 
 GA 批后遗留（按优先级）：
 
 | # | 遗留项 | 状态 | 证据/追踪 |
 |---|---|---|---|
-| 1 | 沉淀消费三技能迁移批次 | ⏸️ 未动 | 需许可证族决策 + statusPolicy + 绑定变更 |
+| 1 | 沉淀消费三技能迁移批次 | ✅ **已完成** | 三条已入 runtime 且分类账实测 `accepted-event`（`experience-elevator` / `evolution-engine` / `feedback-writer`）；2026-12-10 复核纠正——此前记「⏸️ 未动」是过期口径（§9 至此全部收口） |
 | 2 | 64 个源仓库链接退役口径 | ✅ **已完成** | 三源链接清零（回滚记录 `evidence/20260911-retire-{29,35}-rollback.json`） |
-| 3 | 挂远端让 CI 真跑 | ✅ **已完成** | `msx2027/vibe-coding-skills`（private），运行链接见 `evidence/20260911-source-archive-and-ci.md` |
+| 3 | 挂远端让 CI 真跑 | ✅ **已完成** | `msx2027/vibe-coding-skills`（**public**，2026-12-10 复核实测），运行链接见 `evidence/20260911-source-archive-and-ci.md` |
 | 4a | OWNER-LEDGER 结构性议题 | ✅ **已对齐** | Sliver 实体已登记、裁决 owner 落点已补、skill-catalog path 已指向 `SKILL-CLASSIFICATION.json` |
 | 4b | SOURCE-INVENTORY 状态停格 | ✅ **已对齐** | 补「归档终态」记录，与 AGENTS.md 口径一致 |
 | 4c | LOCAL-PATCHES owner 字段悬空 | ✅ **已对齐** | owner 字段改为 "provenance-integrity"（ledger 已含） |
@@ -591,7 +596,7 @@ git log --oneline -3                      # 终态收尾批（2026-09-11）之�
 git status --porcelain                    # 应为空
 pwsh -NoProfile -File 'scripts/verify.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -IncludeHostEvidence -IncludeDownstreamDisk -IncludePackage
                                           # 应为 38/38（默认 35 步 + 宿主证据 + 下游盘上对账 + 包装配；2026-10-02 口径，15/17 与 12/13、29/31 均为历史口径）
-ls 'F:/skiils/_adapters/shared/skills' | wc -l     # 应为 143（2026-09-28 实测；141 为 2026-09-18 口径、112 为 2026-09-11 定编批口径，后续新增技能未回写本清单）
+ls 'F:/skiils/_adapters/shared/skills' | wc -l     # 应为 70（2026-12-10 实测：69 个链接 + 1 个实体目录〔本仓投影〕；143 为 2026-10-01 口径、141 为 2026-09-18 口径、112 为 2026-09-11 定编批口径，均已作废）
 ls -d 'F:/skiils/sliver-vibe-coding' 'F:/skiils/vibe-coding-skills' 'F:/skiils/mattpocock-skills'
                                           # 应全部 not found（源项目已归档删除）
 ls 'F:/skiils/_archive'               # 【已作废】归档 zip 由 owner 于 2026-09-12 裁决删除，不再检查；来源唯一对账副本 = 仓库内快照 + PROVENANCE-INTEGRITY.json
