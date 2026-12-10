@@ -1,0 +1,7 @@
+{
+  "docsDir": "docs",
+  "archive": {
+    "dir": "docs/archive",
+    "facade": "docs/archive.md"
+  }
+}
