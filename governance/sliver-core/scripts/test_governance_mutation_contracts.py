@@ -3,14 +3,19 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
+import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
+import evaluate_governance_meta_mutations
 import evaluate_governance_mutations
 from evaluate_governance_mutations import (
     MutationError,
@@ -204,6 +209,157 @@ class GovernanceMutationContractsTest(unittest.TestCase):
         self.assertIn(
             "fetch_bound_revision(destination, source_root, capability_revision, env=env)",
             source,
+        )
+
+
+class NestedGateProgressContractsTest(unittest.TestCase):
+    """嵌套跑批必须逐段出声：启动行/结束行固定可断言，秒数是数字。
+
+    红/绿方向（本批实跑）：把两个实现文件换回 HEAD 字节后，本类的格式与超时用例以
+    AttributeError 判红（HEAD 里没有 nested_run_line／nested_exit_line，copy_source 也不按
+    fetch 分派超时），改后全绿；同批其余用例零改动。
+    """
+
+    NESTED_COMMAND = (
+        [sys.executable, "scripts/validate_release_candidate.py", "--contract-only"]
+    )
+
+    def expected_run_line(self, index: int, total: int) -> str:
+        # 逐字契约：格式一旦漂移，这里先红，而不是让静默段悄悄回来。
+        return (
+            f"NESTED [{index}/{total}] RUN: {' '.join(self.NESTED_COMMAND)} "
+            "(expected duration: up to 600s; "
+            "the nested gate prints nothing until it exits)"
+        )
+
+    def test_nested_run_line_is_verbatim_assertable(self) -> None:
+        line = evaluate_governance_meta_mutations.nested_run_line(
+            1, 6, self.NESTED_COMMAND
+        )
+        self.assertEqual(line, self.expected_run_line(1, 6))
+        self.assertIn(
+            "scripts/validate_release_candidate.py --contract-only", line
+        )
+        self.assertIn(
+            f"up to {evaluate_governance_meta_mutations.NESTED_GATE_TIMEOUT_SECONDS}s",
+            line,
+        )
+        self.assertIn("expected duration", line)
+
+    def test_nested_exit_line_carries_a_real_number_of_seconds(self) -> None:
+        line = evaluate_governance_meta_mutations.nested_exit_line(2, 6, 1, 68.4321)
+        self.assertEqual(line, "NESTED [2/6] EXIT 1 in 68.432s")
+        match = re.fullmatch(r"NESTED \[2/6\] EXIT 1 in (\d+\.\d{3})s", line)
+        self.assertIsNotNone(match)
+        self.assertAlmostEqual(float(match.group(1)), 68.432, places=3)
+        for placeholder in ("{", "}", "%", "?"):
+            self.assertNotIn(placeholder, line)
+        self.assertEqual(
+            evaluate_governance_meta_mutations.nested_exit_line(1, 6, 0, 0.0),
+            "NESTED [1/6] EXIT 0 in 0.000s",
+        )
+
+    def test_every_nested_run_is_announced_before_and_after_it(self) -> None:
+        cases = (
+            ("case_one", lambda source: None, "DIAGNOSTIC-ONE"),
+            ("case_two", lambda source: None, "DIAGNOSTIC-TWO"),
+        )
+        completed = mock.Mock(
+            returncode=1, stdout="DIAGNOSTIC-ONE DIAGNOSTIC-TWO", stderr=""
+        )
+        buffer = io.StringIO()
+        # 本用例也会在嵌套总门里被拉起（那时环境里带着 SLIVER_META_MUTATION_CHILD=1，
+        # main() 会走早退分支）：显式摘掉早退哨兵，让契约测试始终真的跑主循环。
+        with mock.patch.dict(
+            os.environ, {"SLIVER_META_MUTATION_CHILD": "0"}
+        ), mock.patch.object(
+            evaluate_governance_meta_mutations, "CASES", cases
+        ), mock.patch.object(
+            evaluate_governance_meta_mutations, "copy_source", lambda destination: None
+        ), mock.patch.object(
+            evaluate_governance_meta_mutations.subprocess, "run", return_value=completed
+        ) as spawned, contextlib.redirect_stdout(buffer):
+            code = evaluate_governance_meta_mutations.main()
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            spawned.call_args.kwargs["timeout"],
+            evaluate_governance_meta_mutations.NESTED_GATE_TIMEOUT_SECONDS,
+        )
+        lines = buffer.getvalue().splitlines()
+        # 顺序即契约：启动行 → 结束行（耗时只含这次嵌套跑批）→ 该 case 的判定行。
+        self.assertEqual(lines[0], self.expected_run_line(1, 2))
+        self.assertRegex(lines[1], r"^NESTED \[1/2\] EXIT 1 in \d+\.\d{3}s$")
+        self.assertEqual(lines[2], "KILLED_EXPECTED: case_one")
+        self.assertEqual(lines[3], self.expected_run_line(2, 2))
+        self.assertRegex(lines[4], r"^NESTED \[2/2\] EXIT 1 in \d+\.\d{3}s$")
+        self.assertEqual(lines[5], "KILLED_EXPECTED: case_two")
+        self.assertEqual(lines[6], "OK: 2/2 coordinated governance mutants killed")
+        self.assertEqual(len(lines), 7)
+        for line in (lines[1], lines[4]):
+            seconds = float(line.rsplit(" in ", 1)[1][:-1])
+            self.assertGreaterEqual(seconds, 0.0)
+
+    def test_copy_source_baseline_fetch_is_bounded_and_times_out_closed(self) -> None:
+        """copy_source 里那个 fetch 也必须带超时：超时判红，文案含秒数与目标。
+
+        红/绿方向：HEAD 字节下该调用点没有 timeout=，喂同一个 TimeoutExpired 抛出的是裸
+        subprocess.TimeoutExpired（无秒数、无目标），assertRaisesRegex(MutationError, ...)
+        即红；改后是 MutationError，含 60 秒与完整命令。同批断言「不加超时的范围没扩大」：
+        git init/add/commit 三条本地命令收到的仍是 timeout=None。
+        """
+
+        self.assertEqual(REMOTE_FETCH_TIMEOUT_SECONDS, 60)
+        with tempfile.TemporaryDirectory() as raw:
+            root = Path(raw) / "source"
+            (root / "tests/governance").mkdir(parents=True)
+            (root / "tests/governance/baseline-29695fe.json").write_text(
+                json.dumps({"source_commit": "a" * 40}), encoding="utf-8"
+            )
+            destination = Path(raw) / "checkout"
+            commands: list[list[str]] = []
+
+            def fake_run(command, **kwargs):
+                parts = [str(part) for part in command]
+                commands.append(parts)
+                if parts[:2] == ["git", "fetch"]:
+                    self.assertEqual(kwargs["timeout"], REMOTE_FETCH_TIMEOUT_SECONDS)
+                    raise subprocess.TimeoutExpired(parts, REMOTE_FETCH_TIMEOUT_SECONDS)
+                self.assertIsNone(kwargs["timeout"])
+                return mock.Mock(returncode=0, stdout="", stderr="")
+
+            with mock.patch.object(
+                evaluate_governance_mutations.subprocess, "run", side_effect=fake_run
+            ):
+                with self.assertRaisesRegex(
+                    MutationError, "timed out after 60 seconds"
+                ) as caught:
+                    evaluate_governance_mutations.copy_source(
+                        root, destination, env={}
+                    )
+            message = str(caught.exception)
+            self.assertIn("git fetch --quiet --no-tags", message)
+            self.assertIn(str(root), message)
+            self.assertIn("a" * 40, message)
+            self.assertEqual(len(commands), 2, "git init 之后紧接着就该是那一次 fetch")
+
+    def test_progress_and_timeout_are_wired_into_the_real_call_sites(self) -> None:
+        """回归锚：格式函数与常量只写在辅助里不算修好，调用点必须真的走它们。"""
+
+        meta_source = (ROOT / "scripts/evaluate_governance_meta_mutations.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("print(nested_run_line(index, total, command), flush=True)", meta_source)
+        self.assertIn("nested_exit_line(", meta_source)
+        self.assertIn("timeout=NESTED_GATE_TIMEOUT_SECONDS", meta_source)
+        mutations_source = (
+            ROOT / "scripts/evaluate_governance_mutations.py"
+        ).read_text(encoding="utf-8")
+        self.assertIn(
+            'is_remote_fetch = command[:2] == ["git", "fetch"]', mutations_source
+        )
+        self.assertIn(
+            "timeout=REMOTE_FETCH_TIMEOUT_SECONDS if is_remote_fetch else None",
+            mutations_source,
         )
 
 

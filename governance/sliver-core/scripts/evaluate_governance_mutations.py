@@ -350,14 +350,26 @@ def copy_source(source_root: Path, destination: Path, *, env: dict[str, str]) ->
             "mutation baseline",
         ],
     ):
-        result = subprocess.run(
-            command,
-            cwd=destination,
-            text=True,
-            capture_output=True,
-            check=False,
-            env=env,
-        )
+        # 这四条里只有 fetch 会走出本机（其余是 init/add/commit，纯本地）：只给它写死预算，
+        # 与 fetch_bound_revision 同一口径、同一常量，本地命令保持原样（不加超时＝不扩范围）。
+        # 无超时的远端调用会把整条发布校验链无限期挂住；超时转成含秒数与目标的 MutationError，
+        # 由 main() 打成 FAIL 判红——判红，但不是挂起。
+        is_remote_fetch = command[:2] == ["git", "fetch"]
+        try:
+            result = subprocess.run(
+                command,
+                cwd=destination,
+                text=True,
+                capture_output=True,
+                check=False,
+                env=env,
+                timeout=REMOTE_FETCH_TIMEOUT_SECONDS if is_remote_fetch else None,
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise MutationError(
+                f"remote fetch timed out after {REMOTE_FETCH_TIMEOUT_SECONDS} seconds: "
+                + " ".join(command)
+            ) from exc
         if result.returncode != 0:
             raise MutationError(
                 "failed to initialize isolated mutation checkout: "
