@@ -1,0 +1,103 @@
+# 控制面发布候选总门（contract-only 档）
+#
+# 为什么需要这个文件（2026-12-10 接线审计根因 ②，本仓最大的单点收益）：
+#   控制面 governance/sliver-core/ 自带一整套校验器与契约测试，唯一总编排器是
+#   scripts/validate_release_candidate.py。它的调用者此前只有
+#   governance/sliver-core/.github/workflows/{validate,release-validate}.yml ——
+#   而 **GitHub Actions 只读仓库根的 .github/workflows/**，那两个文件位于子目录，
+#   于是一直没被触发过。实测后果：124 个校验器 + 110 条契约测试集体休眠，
+#   路由/镜头/派发的定义被改坏也没有任何机器会发现。
+#
+# 与 release-gate.yml 的分工：
+#   release-gate.yml      推送/PR 必跑，只跑快档静态门禁（verify.ps1 默认档，约 2 分钟）。
+#   本工作流              不进必跑档：整轮约 20 分钟（其中约 13.6 分钟是总门第 12 条拉起
+#                         的嵌套跑批），塞进每次推送会让反馈环变慢一个数量级。
+#                         故走「定时 + 手动 + 控制面改动触发」。
+#
+# 关于「这个工作流现在是不是红的」——**它会是红的，而且那是对的**：
+#   总门现状为 23 PASS / 5 FAIL / 11 UNVERIFIED（2026-12-10 本机实测）。那 5 条 FAIL 是
+#   真实存在的失败（Windows 平台项 fcntl、跨平台语料写死 POSIX 路径、基线对象不可得等），
+#   不是本工作流的配置问题。本仓法条明令禁止「为了变绿而放水」，故此处不设白名单、
+#   不 continue-on-error：让真红显示为红，是这条链接线之后应有的样子。
+#   11 条 UNVERIFIED 同理——它们是「本机/本环境无法验证」的显式登记，不是通过。
+#
+# 本工作流不做的事：不判定发布授权、不装配发布包、不接触任何宿主环境。
+
+name: control-plane-gate
+
+on:
+  schedule:
+    # 每天 UTC 18:00（北京时间 02:00）跑一次：这条路此前从未被自动触发过，
+    # 用日频先建立「它到底稳不稳」的基线，比一上来就挂到每次推送更省事。
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'governance/sliver-core/**'
+      - '.github/workflows/control-plane-gate.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: control-plane-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-only:
+    name: release-candidate gate (contract-only)
+    runs-on: ubuntu-latest
+    # 硬上限：一个会无限期挂住的门比没有门更糟。总门自己已给嵌套跑批与远端 fetch
+    # 加了守卫与超时（2026-12-10），这里是第二道保险——超时即判红，不会静默占着 runner。
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Toolchain
+        run: |
+          python3 --version
+          git --version
+
+      - name: Release-candidate gate (contract-only)
+        id: gate
+        working-directory: governance/sliver-core
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          set -o pipefail
+          # 输出落到 RUNNER_TEMP 而不是工作目录：governance/sliver-core/** 是保真树
+          # （逐文件 sha256 登记），在里面落任何未登记字节都会让「来源快照完整性」判红。
+          python3 -B scripts/validate_release_candidate.py --contract-only 2>&1 | tee "$RUNNER_TEMP/gate-output.txt"
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Verdict tally
+        if: always()
+        run: |
+          OUT="$RUNNER_TEMP/gate-output.txt"
+          echo "### 控制面发布候选总门（contract-only）" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "退出码：\`${{ steps.gate.outputs.exit_code }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "PASS / FAIL / UNVERIFIED / SKIPPED 计数：" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          printf 'PASS        %s\n' "$(grep -cE '^ENTRY \[[0-9]+\] PASS' "$OUT" || true)" >> "$GITHUB_STEP_SUMMARY"
+          printf 'FAIL        %s\n' "$(grep -cE '^ENTRY \[[0-9]+\] FAIL' "$OUT" || true)" >> "$GITHUB_STEP_SUMMARY"
+          printf 'UNVERIFIED  %s\n' "$(grep -cE '^ENTRY \[[0-9]+\] UNVERIFIED' "$OUT" || true)" >> "$GITHUB_STEP_SUMMARY"
+          printf 'SKIPPED     %s\n' "$(grep -cE 'SKIPPED \(re-entrancy guard\)' "$OUT" || true)" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "失败与未验证条目原文：" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E '^ENTRY \[[0-9]+\] (FAIL|UNVERIFIED)' "$OUT" >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload gate output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: control-plane-gate-output
+          path: ${{ runner.temp }}/gate-output.txt
+          if-no-files-found: warn
+          retention-days: 30
