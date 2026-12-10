@@ -3,20 +3,50 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import validate_release_candidate
 from live_evidence_isolation import build_allowed_inputs, file_sha256, input_manifest_digest
 from release_live_contract import blocking_live_gap_ids, target_verdicts
 from validation_support import ContractError
-from validate_release_candidate import ROOT, static_commands, validate_live_headers
+from validate_release_candidate import (
+    REENTRANCY_GUARD_ENV,
+    REENTRANCY_GUARD_VALUE,
+    ROOT,
+    print_skipped_entry,
+    reentrancy_guard_engaged,
+    reentrant_entry_script,
+    run_gate,
+    skipped_reentrancy_line,
+    static_commands,
+    validate_live_headers,
+)
 from validate_release_candidate import python_command, source_snapshot
 
 
 SCRIPT = ROOT / "scripts/validate_release_candidate.py"
+META_ENTRY = "scripts/evaluate_governance_meta_mutations.py"
+META_SCRIPT = "evaluate_governance_meta_mutations.py"
+SKIPPED_LINE = (
+    "SKIPPED (re-entrancy guard): evaluate_governance_meta_mutations.py"
+    " — nested gate invocation"
+)
+
+
+def meta_gate_command() -> list[str]:
+    return next(
+        command for command in static_commands() if META_ENTRY in " ".join(command)
+    )
+
 
 
 def isolation_manifest(source_revision: str, runtime_digest: str) -> dict[str, object]:
@@ -369,6 +399,116 @@ class ReleaseCandidateContractsTest(unittest.TestCase):
         commands = [" ".join(command) for command in static_commands()]
         self.assertTrue(
             any("scripts/test_session_continuity.py" in command for command in commands)
+        )
+
+
+class ReleaseGateReentrancyGuardTest(unittest.TestCase):
+    """递归再入守卫：嵌套调用跳过「会回调总门」的那一条，且跳过必须逐字可见。
+
+    红/绿方向（本批实跑）：改前本模块没有守卫常量与函数，本类在 import 阶段即
+    ImportError（red）；改后全绿。顶层调用不受影响——守卫未激活时一条都不跳。
+    """
+
+    def run_one_entry(
+        self,
+        command: list[str],
+        environment: dict[str, str],
+    ) -> tuple[int, str, list[str]]:
+        """跑真的 main()，只喂一条条目：不落盘子进程、不重建 runtime bundle。"""
+
+        recorded: list[str] = []
+
+        def fake_run_gate(candidate: list[str]) -> int:
+            recorded.append(" ".join(candidate))
+            return 0
+
+        buffer = io.StringIO()
+        with mock.patch.dict(os.environ, environment, clear=True), mock.patch.object(
+            validate_release_candidate, "static_commands", return_value=[command]
+        ), mock.patch.object(
+            validate_release_candidate, "validate_runtime_bundles", return_value=[]
+        ), mock.patch.object(
+            validate_release_candidate, "run_gate", side_effect=fake_run_gate
+        ), mock.patch.object(
+            validate_release_candidate, "source_snapshot", return_value={}
+        ), mock.patch.object(
+            sys, "argv", ["validate_release_candidate.py", "--contract-only"]
+        ), contextlib.redirect_stdout(buffer):
+            code = validate_release_candidate.main()
+        return code, buffer.getvalue(), recorded
+
+    def test_nested_gate_skips_the_reentrant_entry_and_prints_the_exact_reason(self) -> None:
+        command = meta_gate_command()
+        code, output, recorded = self.run_one_entry(
+            command, {REENTRANCY_GUARD_ENV: REENTRANCY_GUARD_VALUE}
+        )
+        self.assertEqual(
+            recorded,
+            [],
+            "a nested gate must not run the entry that would invoke the gate again",
+        )
+        self.assertNotIn("ENTRY [1] PASS", output)
+        self.assertIn("ENTRY [1] " + SKIPPED_LINE + "\n", output)
+        self.assertIn("SKIPPED (re-entrancy guard) (1): " + META_SCRIPT, output)
+        self.assertEqual(code, 0)
+
+    def test_top_level_gate_still_runs_the_same_entry(self) -> None:
+        command = meta_gate_command()
+        code, output, recorded = self.run_one_entry(command, {})
+        self.assertEqual(recorded, [" ".join(command)])
+        self.assertIn("ENTRY [1] PASS", output)
+        self.assertNotIn("SKIPPED", output)
+        self.assertEqual(code, 0)
+
+    def test_only_the_agreed_sentinel_value_engages_the_guard(self) -> None:
+        self.assertTrue(
+            reentrancy_guard_engaged({REENTRANCY_GUARD_ENV: REENTRANCY_GUARD_VALUE})
+        )
+        self.assertFalse(reentrancy_guard_engaged({}))
+        for value in ("1", "true", "TRUE", "yes", "enabled", "", " ", "active ", " Active"):
+            with self.subTest(value=value):
+                self.assertFalse(
+                    reentrancy_guard_engaged({REENTRANCY_GUARD_ENV: value}),
+                    f"{value!r} must not engage the guard (fail-closed: run the entry)",
+                )
+
+    def test_out_of_vocabulary_values_do_not_skip_anything_end_to_end(self) -> None:
+        for value in ("1", "true", ""):
+            with self.subTest(value=value):
+                code, output, recorded = self.run_one_entry(
+                    meta_gate_command(), {REENTRANCY_GUARD_ENV: value}
+                )
+                self.assertEqual(recorded, [" ".join(meta_gate_command())])
+                self.assertNotIn("SKIPPED", output)
+                self.assertEqual(code, 0)
+
+    def test_only_the_recursive_entry_is_treated_as_reentrant(self) -> None:
+        self.assertEqual(reentrant_entry_script(meta_gate_command()), META_SCRIPT)
+        for command in static_commands():
+            if META_ENTRY in " ".join(command):
+                continue
+            with self.subTest(command=" ".join(command)):
+                self.assertIsNone(reentrant_entry_script(command))
+
+    def test_gate_hands_the_sentinel_to_every_child_it_spawns(self) -> None:
+        completed = mock.Mock(returncode=0)
+        with mock.patch.object(
+            validate_release_candidate.subprocess, "run", return_value=completed
+        ) as spawned:
+            self.assertEqual(run_gate(python_command("scripts/validate_skill.py")), 0)
+        child_env = spawned.call_args.kwargs["env"]
+        self.assertEqual(child_env[REENTRANCY_GUARD_ENV], REENTRANCY_GUARD_VALUE)
+        self.assertEqual(child_env["PYTHONDONTWRITEBYTECODE"], "1")
+        self.assertEqual(skipped_reentrancy_line(META_SCRIPT), SKIPPED_LINE)
+
+    def test_entry_twelve_skip_line_is_verbatim_assertable(self) -> None:
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            print_skipped_entry(META_SCRIPT, 12)
+        self.assertEqual(
+            buffer.getvalue(),
+            "ENTRY [12] SKIPPED (re-entrancy guard): evaluate_governance_meta_mutations.py"
+            " — nested gate invocation\n",
         )
 
 

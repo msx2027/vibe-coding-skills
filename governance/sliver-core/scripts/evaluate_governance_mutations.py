@@ -28,6 +28,10 @@ ALLOWED_LIVE_EVIDENCE = {
     "producer_isolation_adversarial_test",
     "external_independent_judge_with_bound_raw_artifacts",
 }
+# 这条链上唯一会走出本机的调用是 `git fetch`；无超时的它一旦不可达就会把整条发布校验链
+# 挂住——一个会无限期挂住的门比没有门更糟（本批实测：本地路径形态会以 exit 128 快速失败，
+# 但同一命令在别的环境会走远端，故预算必须写死在这里而不是留给运气）。
+REMOTE_FETCH_TIMEOUT_SECONDS = 60
 
 
 class MutationError(ValueError):
@@ -268,6 +272,43 @@ def validate_source(source_root: Path, data: dict[str, Any]) -> None:
         raise MutationError("static governance invariant failed: " + failures[0])
 
 
+def fetch_bound_revision(
+    destination: Path,
+    source_root: Path,
+    revision: str,
+    *,
+    env: dict[str, str],
+    timeout: int = REMOTE_FETCH_TIMEOUT_SECONDS,
+) -> None:
+    """Bring one bound revision into the isolated checkout, bounded in time.
+
+    超时不是通过：转成含秒数与目标的明确诊断后按 fail-closed 判红（MutationError →
+    main() 打印 FAIL: … 并 exit 1），既不挂在原地，也不静默放行。非 0 退出一律同样判红，
+    诊断里保留 git 自己的最后 500 字节。
+    """
+
+    command = ["git", "fetch", "--quiet", "--no-tags", str(source_root), revision]
+    try:
+        result = subprocess.run(
+            command,
+            cwd=destination,
+            env=env,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise MutationError(
+            f"remote fetch timed out after {timeout} seconds: {' '.join(command)}"
+        ) from exc
+    if result.returncode != 0:
+        raise MutationError(
+            f"remote fetch failed: {' '.join(command)}: "
+            + (result.stdout + result.stderr)[-500:]
+        )
+
+
 def copy_source(source_root: Path, destination: Path, *, env: dict[str, str]) -> None:
     def ignore(directory: str, names: list[str]) -> set[str]:
         ignored = {name for name in names if name in {".git", "dist", "__pycache__", ".DS_Store"}}
@@ -329,10 +370,7 @@ def copy_source(source_root: Path, destination: Path, *, env: dict[str, str]) ->
     if capability_manifest.is_symlink() or not capability_manifest.is_file() or not capability_manifest.resolve().is_relative_to(source_root.resolve()):
         raise MutationError("capability baseline must be a regular file inside the source")
     capability_revision = json.loads(capability_manifest.read_text())["source_commit"]
-    subprocess.run(
-        ["git", "fetch", "--quiet", "--no-tags", str(source_root), capability_revision],
-        cwd=destination, env=env, check=True, capture_output=True,
-    )
+    fetch_bound_revision(destination, source_root, capability_revision, env=env)
 
 
 def apply_mutation(source_root: Path, mutation: dict[str, Any]) -> None:

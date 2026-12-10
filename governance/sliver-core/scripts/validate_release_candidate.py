@@ -32,17 +32,42 @@ TARGETS = ("codex", "claude-code", "gemini-cli")
 # 「这条断言没被求值」，与 1「断言被求值且为假」是两件事，汇总时必须分开计数。
 UNVERIFIED_EXIT_CODE = 2
 
+# ── 递归再入守卫（re-entrancy guard）─────────────────────────────────────────
+# 事实（本批实测，进程树留证）：evaluate_governance_meta_mutations.py:236 会再跑一次本总门
+# （--contract-only），用来验证「协调后的治理变异是否仍被抓」。总门改成「跑满全部条目」
+# 之后这个环才第一次真的闭上：顶层总门 → ENTRY[12] meta-mutations → 嵌套总门 → 又跑到
+# ENTRY[12]。实测嵌套深度被被调脚本自己的 SLIVER_META_MUTATION_CHILD 挡在 1 层（不是无限
+# 套娃；顶层一次运行实测 1229 秒、能终止），代价是第 12 条会串行拉起 6 个完整嵌套总门
+# （每个都重建 3 个 runtime bundle），期间顶层一行进度都不打——外部只看到「挂住」。
+# 本守卫把「已经在总门里」这件事挪到总门自己这一层：显式、逐条、可断言。被调脚本内部的
+# 早退仍然保留，作为第二道（本守卫先命中时它根本不会被拉起）。
+REENTRANCY_GUARD_ENV = "SLIVER_RELEASE_GATE_ACTIVE"
+REENTRANCY_GUARD_VALUE = "active"
+REENTRANT_ENTRY_SCRIPTS = ("scripts/evaluate_governance_meta_mutations.py",)
+
 
 def fail(message: str, code: int = 1) -> int:
     print(f"FAIL: {message}")
     return code
 
 
-def run(command: list[str]) -> bool:
-    print("RUN:", " ".join(command))
+def gate_environment() -> dict[str, str]:
+    """Every gate we spawn runs with bytecode suppression plus the re-entrancy sentinel.
+
+    哨兵必须由总门自己发给每一个子进程：嵌套总门是 evaluate_governance_meta_mutations.py
+    用 os.environ.copy() 拉起来的，只有哨兵在环境里传下去，嵌套调用才认得出「已经在总门里」。
+    顶层调用没有这个值（守卫未激活），故顶层行为不变。
+    """
+
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    completed = subprocess.run(command, cwd=ROOT, check=False, env=env)
+    env[REENTRANCY_GUARD_ENV] = REENTRANCY_GUARD_VALUE
+    return env
+
+
+def run(command: list[str]) -> bool:
+    print("RUN:", " ".join(command))
+    completed = subprocess.run(command, cwd=ROOT, check=False, env=gate_environment())
     return completed.returncode == 0
 
 
@@ -54,9 +79,39 @@ def run_gate(command: list[str]) -> int:
     """
 
     print("RUN:", " ".join(command))
-    env = os.environ.copy()
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    return subprocess.run(command, cwd=ROOT, check=False, env=env).returncode
+    return subprocess.run(command, cwd=ROOT, check=False, env=gate_environment()).returncode
+
+
+def reentrancy_guard_engaged(environ: dict[str, str] | None = None) -> bool:
+    """True only for the single agreed sentinel value.
+
+    fail-closed 方向：激活守卫 = 少跑一条条目，所以「拿不准」一律当未激活、照跑。
+    `1`／`true`／`TRUE`／`yes`／`enabled`／空串／带空白／大小写变体都不得被当成已激活
+    （同先例：governance_baseline.py 的 baseline_object_state 只认一个取值，词表外一律不服役）。
+    """
+
+    source = os.environ if environ is None else environ
+    return source.get(REENTRANCY_GUARD_ENV) == REENTRANCY_GUARD_VALUE
+
+
+def reentrant_entry_script(command: list[str]) -> str | None:
+    """Does this entry call back into this gate? Return its script name, else None."""
+
+    joined = " ".join(command)
+    for script in REENTRANT_ENTRY_SCRIPTS:
+        if script in joined:
+            return script.rsplit("/", 1)[-1]
+    return None
+
+
+def skipped_reentrancy_line(script: str) -> str:
+    return f"SKIPPED (re-entrancy guard): {script} — nested gate invocation"
+
+
+def print_skipped_entry(script: str, index: int) -> None:
+    """Skipping must be visible: one line per entry, fixed enough to assert verbatim."""
+
+    print(f"ENTRY [{index}] {skipped_reentrancy_line(script)}", flush=True)
 
 
 def print_entry(label: str, code: int, index: int) -> None:
@@ -76,7 +131,7 @@ def print_entry(label: str, code: int, index: int) -> None:
     print(f"ENTRY [{index}] {verdict}: {label}", flush=True)
 
 
-def report_gates(gates: list[tuple[str, int]]) -> None:
+def report_gates(gates: list[tuple[str, int]], skipped: list[str] | None = None) -> None:
     """Print every gate's outcome, then a summary. 汇总只报事实，不改判定。"""
 
     failed = [label for label, code in gates if code not in (0, UNVERIFIED_EXIT_CODE)]
@@ -85,6 +140,12 @@ def report_gates(gates: list[tuple[str, int]]) -> None:
     ]
     print("")
     print(f"ENTRIES: {len(gates)} checked")
+    if skipped:
+        # 跳过不是通过：单独一行、不进 verified 计数、也不改退出码（嵌套总门不是发布判定）。
+        print(
+            f"SKIPPED (re-entrancy guard) ({len(skipped)}): "
+            + ", ".join(skipped)
+        )
     if failed:
         print(f"FAILED ({len(failed)}): {', '.join(failed)}")
     if unverified:
@@ -331,11 +392,25 @@ def main() -> int:
         )
         return 2
 
+    guard_engaged = reentrancy_guard_engaged()
+    if guard_engaged:
+        print(
+            f"RE-ENTRANCY GUARD: active ({REENTRANCY_GUARD_ENV}={REENTRANCY_GUARD_VALUE}); "
+            "entries that call back into this gate are skipped, and every skip is reported "
+            "on its own ENTRY line — never silently omitted",
+            flush=True,
+        )
     before = source_snapshot()
     gates: list[tuple[str, int]] = []
+    skipped: list[str] = []
     streamed = 0
     for command in static_commands():
         streamed += 1
+        reentrant = reentrant_entry_script(command) if guard_engaged else None
+        if reentrant is not None:
+            print_skipped_entry(reentrant, streamed)
+            skipped.append(reentrant)
+            continue
         code = run_gate(command)
         print_entry(" ".join(command), code, streamed)
         gates.append((" ".join(command), code))
@@ -343,7 +418,14 @@ def main() -> int:
         streamed += 1
         print_entry(label, code, streamed)
         gates.append((label, code))
-    report_gates(gates)
+    report_gates(gates, skipped)
+    skip_note = ""
+    if skipped:
+        skip_note = (
+            f"; {len(skipped)} re-entrant entr"
+            + ("y" if len(skipped) == 1 else "ies")
+            + " skipped by the re-entrancy guard (not evaluated, not a pass)"
+        )
     after = source_snapshot()
     if after != before:
         changed = sorted(set(before) ^ set(after))
@@ -363,20 +445,21 @@ def main() -> int:
         return fail(
             f"release prerequisite failed ({len(failed)} of {len(gates)} entries): "
             + ", ".join(failed[:8])
+            + skip_note
         )
     if unverified:
         print(
             f"UNVERIFIED: {len(unverified)} of {len(gates)} package-release entries were "
             "not evaluated (their bound baseline Git object never existed in this "
             "repository and cannot be recovered by any permitted means); the rest "
-            "passed. Not a pass: " + ", ".join(unverified[:8])
+            "passed. Not a pass: " + ", ".join(unverified[:8]) + skip_note
         )
         return 2
 
     if args.contract_only:
         print(
             "OK: package-release static contracts and all runtime bundles passed; "
-            "fresh-session behavior remains UNVERIFIED"
+            "fresh-session behavior remains UNVERIFIED" + skip_note
         )
         return 0
 

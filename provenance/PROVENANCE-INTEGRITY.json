@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:217d4bf6245e04925afe66995611672b4994bb9b63a95a95e2dcc69d34001e3e",
+      "treeHash": "sha256:e3d4e0ecb9f57aa6616a209d5e1911f6aa396ff2714c908c7b22ed96ae140a7e",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -117,6 +117,12 @@
           "patchId": "sliver-question-bank-ask-medium"
         },
         {
+          "path": "scripts/evaluate_governance_mutations.py",
+          "patchedSha256": "b9dfc108f885a9e7951759bd3c9f82bda7aaeedc2ea7bca96a7bf70b75c7f5c4",
+          "originalSha256": "dffb9aef12bbf40e8c51d71f2643df06c9e0b366fad28eca5ea7eb7ff778c109",
+          "patchId": "sliver-release-gate-reentrancy-guard"
+        },
+        {
           "path": "scripts/governance_baseline.py",
           "patchedSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
           "originalSha256": "657c1c16c02951a2c2ce3e3d8c6d05f30aa341767e79ec43b08df545b6514aa5",
@@ -135,6 +141,18 @@
           "patchId": "sliver-baseline-object-unavailable-declared"
         },
         {
+          "path": "scripts/test_governance_mutation_contracts.py",
+          "patchedSha256": "8aca86fd9fbc32228c219256b058807514355739bce3bc6cb48bf0cdb4167c8e",
+          "originalSha256": "c5e21d3c6763914ddecdcd59ae9e8f3c2086fdcbe879f2a4a50ff4e3e8ab2a86",
+          "patchId": "sliver-release-gate-reentrancy-guard"
+        },
+        {
+          "path": "scripts/test_release_candidate_contracts.py",
+          "patchedSha256": "c7b2eb50f27483d425fc2076e668435d1688caf99f96b38c3fbe896f5a4b87df",
+          "originalSha256": "d181e918ba949d16362f8b17c51867eb35b073f688f3b64894c54aa5444934ca",
+          "patchId": "sliver-release-gate-reentrancy-guard"
+        },
+        {
           "path": "scripts/test_runtime_bundle_safety.py",
           "patchedSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
           "originalSha256": "84d94ef4b364ef2c9a5175647a0a8a7bb5182916dc6bccbd583d9b6e56deda82",
@@ -142,7 +160,7 @@
         },
         {
           "path": "scripts/validate_release_candidate.py",
-          "patchedSha256": "d005dfa501bc08924ad6088720692af490ae6c29b1fd90ac43417472c50c73b8",
+          "patchedSha256": "1ec571ec027ac70503fe05ad11f65cdcf42975ef572f8e4fc558a9b4346581e9",
           "originalSha256": "1939cff9021cca9f889dffb68b4ed0a74313f103bc0d3106dd283ee467d6dc24",
           "patchId": "sliver-baseline-object-unavailable-declared"
         },
@@ -228,6 +246,12 @@
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "基线不可得成为一等登记态（方案 D）后重录：本批改动治理树 8 个文件（scripts/governance_baseline.py、scripts/runtime_required_assets.py、scripts/validate_release_candidate.py、scripts/validate_runtime_bundle.py、scripts/test_runtime_bundle_safety.py、scripts/test_governance_baseline_contracts.py、tests/governance/baseline-29695fe.json、tests/governance/baseline-1.0.0.json），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:eb5b88faafcbc563… 更新为 sha256:217d4bf6245e0492…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合。locallyPatchedPaths 新增 8 行（patchId `sliver-baseline-object-unavailable-declared`），每行 originalSha256 = 本批改动前实算、patchedSha256 = 改动后实算，与该命名空间既有 5 条先例同形；既有 5 条一字未动（其中 SKILL.md 的 originalSha256 86a54779… 与 references/engineering-execution.md 的 79071c1d… 可在本仓库历史 blob 中逐字节反查）。两个 manifest 只**新增** baseline_object_state／baseline_object_unavailable_reason 两个字段，历史字段（source_commit／source_state／contract_inputs／fixture_tree_digest／contract_gate 等）逐字未改——留档即证据。采信该声明的唯一通道 fail-closed：若对象其实取得到，声明本身即判红（governance_baseline.py 的 assertion_unavailable）。来源项目目录已不存在、record-provenance-integrity.ps1 第 72-75 行按设计 fail-closed 拒绝写基线，故沿用 2026-09-12 起的 annotation 修订通道，并与 LOCAL-PATCHES.json 及实际文件 sha256 三方对账。另记：本批未改动 snapshots[vibe-coding-skills]／snapshots[mattpocock-skills]，也未改动 corroboration／recordedAt 等录制期字段。",
       "evidence": "evidence/20261210-baseline-object-boundary.md"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "递归再入守卫 + 唯一远端调用的超时（补丁 `sliver-release-gate-reentrancy-guard`）后重录：本批改动治理树 4 个文件（scripts/validate_release_candidate.py、scripts/evaluate_governance_mutations.py、scripts/test_release_candidate_contracts.py、scripts/test_governance_mutation_contracts.py），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:217d4bf6245e0492… 更新为 sha256:e3d4e0ecb9f57aa6…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合。locallyPatchedPaths 新增 3 行（patchId `sliver-release-gate-reentrancy-guard`：evaluate_governance_mutations.py、test_governance_mutation_contracts.py、test_release_candidate_contracts.py），并重录 1 行——`scripts/validate_release_candidate.py` 的 patchedSha256 由 d005dfa5… 改为 1ec571ec…：该路径上一批已被 `sliver-baseline-object-unavailable-declared` 登记，活树字节变了就必须重录，否则登记过期；其 originalSha256 保持真实上游 1939cff9… 一字未动。同批在 LOCAL-PATCHES.json 里同步：新条目 4 行的 originalSha256 = 各自改动前实算（= 本仓库 HEAD blob，可逐字节反查）、patchedSha256 = 改动后实算；旧条目 `sliver-baseline-object-unavailable-declared` 的 validate_release_candidate.py 行也重录为 1ec571ec… 并在其 change 末尾加「2026-12-10 追加」说明——因为 Get-LocalPatches 对同一 path 按文件序取**最后一个**条目，不在旧条目上重录就会让机器读到旧字节。事实与判据（先结论后依据）：①被推断为「无限套娃、挂死」的环，实测**嵌套深度为 1**（进程树留证：顶层总门 → evaluate_governance_meta_mutations.py → 嵌套总门，第三层不存在；该脚本第 218 行的 SLIVER_META_MUTATION_CHILD 自跳过是既有挡板），改前顶层一次运行 **1229.09 秒后正常终止**（exit 1；39 条 = 23 verified / 5 unverified / 11 failed），不是挂死；真实缺陷是「第 12 条会串行拉起 6 个完整嵌套总门（每个都重建 3 个 runtime bundle），期间一行进度都不打」＋「唯一会走出本机的 git fetch 没有超时」。②守卫语义 fail-closed：只有 `SLIVER_RELEASE_GATE_ACTIVE=active` 一个取值算已激活，`1`／`true`／`TRUE`／`yes`／空串／带空白／大小写变体一律当未激活、照跑那一条（跳过 = 少跑一条，拿不准就必须跑）。③守卫由总门自己发给每个子进程，故嵌套总门认得出「已经在总门里」，并逐条打印 `ENTRY [n] SKIPPED (re-entrancy guard): evaluate_governance_meta_mutations.py — nested gate invocation`；**顶层读数：同一条命令不带该环境变量时 exit 1、1235.2 秒、39 条 23 verified / 5 unverified / 11 failed、全文 0 处 `SKIPPED (re-entrancy guard)`**，与改前基线（exit 1、1229.1 秒、同样 23/5/11/39）逐条 verdict 完全一致（0 处 DIFF）——即顶层一条都不跳、行为不变；**嵌套读数：exit 1、412.5 秒**、`ENTRIES: 38 checked`、`SKIPPED (re-entrancy guard) (1): evaluate_governance_meta_mutations.py`，其余 38 条 verdict 与顶层逐条相同（只第 12 条由 FAIL 变为 SKIPPED）。④未删除/跳过/白名单化任何既有断言；未给其余 74 个 local subprocess 调用点加超时（含同文件 copy_source 里同样无超时的 git fetch——超出本批范围、不为它扩登记面，已如实留报）；未碰 scripts/verify.ps1、README.md、docs/HANDOFF-NEXT.md、skills/**、sources/**、evidence/**。⑤本批未改动 snapshots[vibe-coding-skills]／snapshots[mattpocock-skills]，也未改动 corroboration／recordedAt 等录制期字段。来源项目目录已不存在，record-provenance-integrity.ps1 按设计 fail-closed（来源不可用即拒绝写基线），故沿用 2026-09-12 起的 annotation 修订通道，并与 LOCAL-PATCHES.json、实际文件 sha256 三方对账。",
+      "evidence": "无独立证据文（本批未新建文件，遵守「不碰 evidence/**」的约束）：证据内联于本 change 与 LOCAL-PATCHES.json 的同名登记。可复算命令：Get-SnapshotFileRecords + Get-SnapshotTreeHash（scripts/provenance-integrity.ps1）、sha256 实算与 `git diff --numstat -- governance/sliver-core/scripts`、`git show HEAD:governance/sliver-core/<path>`、`SLIVER_RELEASE_GATE_ACTIVE=active python -B scripts/validate_release_candidate.py --contract-only`、`python -B scripts/validate_release_candidate.py --contract-only`、`python -B scripts/test_release_candidate_contracts.py`、`python -B scripts/test_governance_mutation_contracts.py`、`Get-ChildItem governance\\sliver-core -Recurse -Force -Directory -Filter __pycache__`"
     }
   ]
 }

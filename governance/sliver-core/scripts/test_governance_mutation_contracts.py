@@ -4,12 +4,18 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
+import evaluate_governance_mutations
 from evaluate_governance_mutations import (
     MutationError,
+    REMOTE_FETCH_TIMEOUT_SECONDS,
+    fetch_bound_revision,
     load_cases,
     load_live_gaps,
     validate_source,
@@ -148,6 +154,57 @@ class GovernanceMutationContractsTest(unittest.TestCase):
             path.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaisesRegex(MutationError, "exactly once"):
                 load_cases(path, source_root=ROOT)
+
+
+    def test_remote_fetch_is_bounded_and_times_out_closed(self) -> None:
+        """唯一会走出本机的调用必须有超时：超时即判红，且文案含秒数与目标。
+
+        红/绿方向（本批实跑）：改前没有 `fetch_bound_revision`（本用例 ImportError，red），
+        且真实 `git fetch` 调用点不带 timeout（不可达时会无限期挂住整条发布校验链）。
+        本用例喂的是**真的会超时**的场景（timeout=0 打真 `git fetch`），不是 mock 出来的。
+        """
+
+        self.assertEqual(REMOTE_FETCH_TIMEOUT_SECONDS, 60)
+        with tempfile.TemporaryDirectory() as raw:
+            with self.assertRaisesRegex(MutationError, "timed out after 0 seconds") as caught:
+                fetch_bound_revision(
+                    Path(raw), ROOT, "b" * 40, env=os.environ.copy(), timeout=0
+                )
+        message = str(caught.exception)
+        self.assertIn("git fetch --quiet --no-tags", message)
+        self.assertIn(str(ROOT), message)
+
+    def test_remote_fetch_timeout_names_the_default_budget(self) -> None:
+        with mock.patch.object(
+            evaluate_governance_mutations.subprocess,
+            "run",
+            side_effect=subprocess.TimeoutExpired(
+                ["git", "fetch"], REMOTE_FETCH_TIMEOUT_SECONDS
+            ),
+        ):
+            with self.assertRaisesRegex(MutationError, "timed out after 60 seconds"):
+                fetch_bound_revision(Path("."), ROOT, "b" * 40, env={})
+
+    def test_remote_fetch_failure_stays_fail_closed(self) -> None:
+        completed = mock.Mock(
+            returncode=128, stdout="", stderr="fatal: not a git repository"
+        )
+        with mock.patch.object(
+            evaluate_governance_mutations.subprocess, "run", return_value=completed
+        ):
+            with self.assertRaisesRegex(MutationError, "remote fetch failed"):
+                fetch_bound_revision(Path("."), ROOT, "b" * 40, env={})
+
+    def test_bounded_fetch_is_wired_into_the_capability_baseline_checkout(self) -> None:
+        """回归锚：超时只写在辅助函数里不算修好，调用点必须真的走它。"""
+
+        source = (ROOT / "scripts/evaluate_governance_mutations.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(
+            "fetch_bound_revision(destination, source_root, capability_revision, env=env)",
+            source,
+        )
 
 
 if __name__ == "__main__":
