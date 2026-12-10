@@ -557,6 +557,14 @@ pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot '
 pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Force
 pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Uninstall
 
+# ⚠ 宿主读的是【已装的精选投影】，不是仓库本体（2026-12-10 起）
+#    改过 SKILL.md / governance/** / skills/** 之后，宿主仍会读到旧副本，而 verify 照样全绿——
+#    必须重跑安装刷新（幂等）：
+#      pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Force
+#    为什么不再直接挂仓库根：那是本机此前的偏差形态，会把 sources/** 三棵保真快照（含源项目原始技能，
+#    其中含已退役条目）一并暴露给宿主，影子入口判据实测判红（2026-12-10 全开档）。
+#    安装形态 = 精选包：SKILL.md + governance/** + 仅已准入记录的 bundle files；无 sources/**。
+
 # 改 vendored 内容（顺序不能反）
 # 1. 改 governance/sliver-core/**  2. 登记 LOCAL-PATCHES.json（originalSha256 + patchedSha256）
 pwsh -NoProfile -File 'scripts/record-provenance-integrity.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills'

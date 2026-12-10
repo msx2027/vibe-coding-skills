@@ -1,2056 +1,1912 @@
-﻿{
-    "schema":  "feisheng-host-discovery-evidence/v1",
-    "owner":  "provenance",
-    "capturedAt":  "2026-09-29T19:28:14.5774648Z",
-    "method":  "codex debug prompt-input (model-visible skill list) + host skill directory presence",
-    "caveat":  "skills with disable-model-invocation are intentionally absent from the model-visible list; they are evidenced by installation instead",
-    "codexSkillRoots":  {
-                            "r3":  "C:/Users/MSX/.codex/plugins/cache/openai-api-curated/hyperframes/1dc19589/skills",
-                            "r5":  "C:/Users/MSX/.codex/plugins/cache/openai-bundled",
-                            "r2":  "C:/Users/MSX/.codex/plugins/cache/basic-memory/codex/0.23.2/skills",
-                            "r7":  "C:/Users/MSX/.codex/plugins/cache/openai-primary-runtime/spreadsheets/26.903.11726/skills",
-                            "r4":  "C:/Users/MSX/.codex/plugins/cache/openai-api-curated/remotion/1dc19589/skills",
-                            "r6":  "C:/Users/MSX/.codex/plugins/cache/openai-primary-runtime",
-                            "r0":  "C:/Users/MSX/.codex/skills",
-                            "r1":  "C:/Users/MSX/.codex/skills/.system"
-                        },
-    "counts":  {
-                   "catalogRecords":  82,
-                   "modelVisible":  51,
-                   "installedUserInvokedOnly":  31,
-                   "notInstalled":  0,
-                   "otherOrUnknown":  0,
-                   "legacyVisible":  0,
-                   "parsedModelVisibleEntries":  240
-               },
-    "records":  [
-                    {
-                        "id":  "adapt",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "adapt",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "adapt",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/adapt/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "animate",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "animate",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "animate",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/animate/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "architecture-foundation",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "architecture-foundation",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "architecture-foundation",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/architecture-foundation/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "ask-matt",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "ask-matt",
-                        "invocation":  "user-invoked",
-                        "readiness":  "compatibility",
-                        "status":  "compatibility-selector",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "audit",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "audit",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "audit",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/checker/audit/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "beginner-flow-guide",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "beginner-flow-guide",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-unreviewed",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "bolder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "bolder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "bolder",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/bolder/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "brand",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "brand",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "brand",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/brand/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "bug-fixer",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "bug-fixer",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "bug-fixer",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/bug-fixer/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "clarify",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "clarify",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "clarify",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/checker/clarify/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "claude-handoff",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "claude-handoff",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "codebase-design",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "codebase-design",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "codebase-design",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/codebase-design/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "codebase-memory-scout",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "codebase-memory-scout",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-product-or-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "code-review",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "code-review",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "code-review",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/code-review/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "colorize",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "colorize",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "colorize",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/colorize/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "critique",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "critique",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "critique",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/checker/critique/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "delight",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "delight",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "delight",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/delight/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "design-brief-builder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "design-brief-builder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "design-brief-builder",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/design-brief-builder/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "design-maker",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "design-maker",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "design-maker",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/design-maker/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "design-system",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "design-system",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "design-system",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/design-system/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "dev-builder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "dev-builder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "dev-builder",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/dev-builder/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "dev-planner",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "dev-planner",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "dev-planner",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/dev-planner/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "diagnosing-bugs",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "diagnosing-bugs",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "diagnosing-bugs",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/diagnosing-bugs/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "distill",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "distill",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "distill",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/distill/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "doc-sync-guardian",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "doc-sync-guardian",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "doc-sync-guardian",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/doc-sync-guardian/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "domain-modeling",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "domain-modeling",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "domain-modeling",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/domain-modeling/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "evolution-engine",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "evolution-engine",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-event",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "evolution-engine",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/event/evolution-engine/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "experience-elevator",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "experience-elevator",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-event",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "experience-elevator",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/event/experience-elevator/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "feedback-writer",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "feedback-writer",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-event",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "feedback-writer",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/event/feedback-writer/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "git-guardrails-claude-code",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "git-guardrails-claude-code",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "grilling",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "grilling",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "grilling",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/grilling/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "grill-me",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "grill-me",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "grill-with-docs",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "grill-with-docs",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "handoff",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "handoff",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "harden",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "harden",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "harden",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/checker/harden/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "hotspot-governor",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "hotspot-governor",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "hotspot-governor",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/hotspot-governor/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "impeccable",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "impeccable",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "impeccable",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/impeccable/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "implement",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "implement",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "improve-codebase-architecture",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "improve-codebase-architecture",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "layout",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "layout",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "layout",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/layout/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "loop-me",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "loop-me",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "migrate-to-shoehorn",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "migrate-to-shoehorn",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "optimize",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "optimize",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "optimize",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/checker/optimize/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "overdrive",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "overdrive",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "overdrive",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/overdrive/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "polish",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "polish",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "polish",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/polish/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "product-spec-builder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "product-spec-builder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "product-spec-builder",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/product-spec-builder/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "prototype",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "prototype",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "prototype",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/prototype/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "quieter",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "quieter",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "quieter",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/quieter/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "release-builder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "release-builder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "release-builder",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/release-builder/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "requirements-test-designer",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "requirements-test-designer",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "requirements-test-designer",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/requirements-test-designer/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "research",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "research",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "research",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/research/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "resolving-merge-conflicts",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "resolving-merge-conflicts",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "resolving-merge-conflicts",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/resolving-merge-conflicts/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "rule-harvester",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "rule-harvester",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "rule-harvester",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/rule-harvester/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "scaffold-exercises",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "scaffold-exercises",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "setup-matt-pocock-skills",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "setup-matt-pocock-skills",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "setup-pre-commit",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "setup-pre-commit",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "setup-pre-commit",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/setup-pre-commit/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "setup-ts-deep-modules",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "setup-ts-deep-modules",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "shape",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "shape",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-unreviewed",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "skill-builder",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "skill-builder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-product-or-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "sliver-vibe-coding",
-                        "source":  "sliver-vibe-coding",
-                        "dirName":  "sliver-vibe-coding",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "runtime",
-                        "status":  "control-plane",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "sliver-vibe-coding",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/governance/sliver-core/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "target-constitution-setup",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "target-constitution-setup",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-product-or-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "target-runtime-setup",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "target-runtime-setup",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-product-or-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "tdd",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "tdd",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "tdd",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/tdd/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "teach",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "teach",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "test-automation",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "test-automation",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "test-automation",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/test-automation/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "to-questionnaire",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "to-questionnaire",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "to-spec",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "to-spec",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "to-tickets",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "to-tickets",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "triage",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "triage",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "typeset",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "typeset",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "typeset",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/typeset/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "ui-styling",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "ui-styling",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "ui-styling",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/ui-styling/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "ui-system-guardian",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "ui-system-guardian",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-product",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "ui-system-guardian",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/product/ui-system-guardian/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "ui-ux-pro-max",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "ui-ux-pro-max",
-                        "invocation":  "user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-ui",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "ui-ux-pro-max",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/ui/ui-ux-pro-max/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "vibe-code-review",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "code-review",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-checker",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "vibe-coding-skills",
-                        "source":  "vibe-coding-skills",
-                        "dirName":  "vibe-coding-skills",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-alias",
-                        "installedInSharedRoot":  true,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  true,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  "unified-bundle",
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "wait-what",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "wait-what",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-user-tool",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "wayfinder",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "wayfinder",
-                        "invocation":  "user-invoked",
-                        "readiness":  "retired",
-                        "status":  "retired-adapter",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "wizard",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "wizard",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "wizard",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/wizard/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "writing-beats",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "writing-beats",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "writing-for-agents",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "writing-for-agents",
-                        "invocation":  "model-invoked-or-user-invoked",
-                        "readiness":  "accepted",
-                        "status":  "accepted-primitive",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  true,
-                        "visibleVia":  [
-                                           "unified-bundle"
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-                                          {
-                                              "entryName":  "writing-for-agents",
-                                              "root":  "r0",
-                                              "rootPath":  "C:/Users/MSX/.codex/skills",
-                                              "path":  "vibe-coding-skills/skills/engineering/writing-for-agents/SKILL.md",
-                                              "via":  "unified-bundle"
-                                          }
-                                      ],
-                        "evidence":  "model-visible"
-                    },
-                    {
-                        "id":  "writing-fragments",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "writing-fragments",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    },
-                    {
-                        "id":  "writing-shape",
-                        "source":  "mattpocock-skills",
-                        "dirName":  "writing-shape",
-                        "invocation":  "user-invoked",
-                        "readiness":  "excluded",
-                        "status":  "excluded-in-progress",
-                        "installedInSharedRoot":  false,
-                        "installedInSharedBundle":  true,
-                        "installedInCodexRoot":  false,
-                        "modelVisibleInCodex":  false,
-                        "visibleVia":  [
-
-                                       ],
-                        "sharedRootEntryKind":  null,
-                        "sharedRootEntryTarget":  null,
-                        "visibleAs":  [
-
-                                      ],
-                        "evidence":  "installed-in-shared-bundle"
-                    }
-                ]
+{
+  "schema": "feisheng-host-discovery-evidence/v1",
+  "owner": "provenance",
+  "capturedAt": "2026-12-10T07:01:28.3170795Z",
+  "method": "codex debug prompt-input (model-visible skill list) + host skill directory presence",
+  "caveat": "skills with disable-model-invocation are intentionally absent from the model-visible list; they are evidenced by installation instead",
+  "codexSkillRoots": {
+    "r4": "C:/Users/MSX/.codex/plugins/cache/openai-api-curated/remotion/981b02c0/skills",
+    "r2": "C:/Users/MSX/.codex/skills/.system",
+    "r1": "F:/skiils/_adapters/shared/skills",
+    "r3": "C:/Users/MSX/.codex/plugins/cache/openai-api-curated/hyperframes/981b02c0/skills",
+    "r0": "C:/Users/MSX/.codex/skills",
+    "r6": "C:/Users/MSX/.codex/plugins/cache/openai-primary-runtime",
+    "r5": "C:/Users/MSX/.codex/plugins/cache/openai-bundled",
+    "r7": "C:/Users/MSX/.codex/plugins/cache/openai-primary-runtime/spreadsheets/26.1209.11012/skills"
+  },
+  "counts": {
+    "catalogRecords": 82,
+    "modelVisible": 49,
+    "installedUserInvokedOnly": 1,
+    "notInstalled": 32,
+    "otherOrUnknown": 0,
+    "legacyVisible": 0,
+    "parsedModelVisibleEntries": 150
+  },
+  "records": [
+    {
+      "id": "adapt",
+      "source": "vibe-coding-skills",
+      "dirName": "adapt",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "adapt",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/adapt/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "animate",
+      "source": "vibe-coding-skills",
+      "dirName": "animate",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "animate",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/animate/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "architecture-foundation",
+      "source": "vibe-coding-skills",
+      "dirName": "architecture-foundation",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "architecture-foundation",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/architecture-foundation/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "ask-matt",
+      "source": "mattpocock-skills",
+      "dirName": "ask-matt",
+      "invocation": "user-invoked",
+      "readiness": "compatibility",
+      "status": "compatibility-selector",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "audit",
+      "source": "vibe-coding-skills",
+      "dirName": "audit",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "audit",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/checker/audit/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "beginner-flow-guide",
+      "source": "vibe-coding-skills",
+      "dirName": "beginner-flow-guide",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-unreviewed",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "bolder",
+      "source": "vibe-coding-skills",
+      "dirName": "bolder",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "bolder",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/bolder/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "brand",
+      "source": "vibe-coding-skills",
+      "dirName": "brand",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "brand",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/brand/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "bug-fixer",
+      "source": "vibe-coding-skills",
+      "dirName": "bug-fixer",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "bug-fixer",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/bug-fixer/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "clarify",
+      "source": "vibe-coding-skills",
+      "dirName": "clarify",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "clarify",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/checker/clarify/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "claude-handoff",
+      "source": "mattpocock-skills",
+      "dirName": "claude-handoff",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "code-review",
+      "source": "mattpocock-skills",
+      "dirName": "code-review",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "code-review",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/code-review/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "codebase-design",
+      "source": "mattpocock-skills",
+      "dirName": "codebase-design",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "codebase-design",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/codebase-design/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "codebase-memory-scout",
+      "source": "vibe-coding-skills",
+      "dirName": "codebase-memory-scout",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-product-or-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "colorize",
+      "source": "vibe-coding-skills",
+      "dirName": "colorize",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "colorize",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/colorize/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "critique",
+      "source": "vibe-coding-skills",
+      "dirName": "critique",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "critique",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/checker/critique/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "delight",
+      "source": "vibe-coding-skills",
+      "dirName": "delight",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "delight",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/delight/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "design-brief-builder",
+      "source": "vibe-coding-skills",
+      "dirName": "design-brief-builder",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "design-brief-builder",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/design-brief-builder/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "design-maker",
+      "source": "vibe-coding-skills",
+      "dirName": "design-maker",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "design-maker",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/design-maker/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "design-system",
+      "source": "vibe-coding-skills",
+      "dirName": "design-system",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "design-system",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/design-system/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "dev-builder",
+      "source": "vibe-coding-skills",
+      "dirName": "dev-builder",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "dev-builder",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/dev-builder/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "dev-planner",
+      "source": "vibe-coding-skills",
+      "dirName": "dev-planner",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "dev-planner",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/dev-planner/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "diagnosing-bugs",
+      "source": "mattpocock-skills",
+      "dirName": "diagnosing-bugs",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "diagnosing-bugs",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/diagnosing-bugs/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "distill",
+      "source": "vibe-coding-skills",
+      "dirName": "distill",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "distill",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/distill/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "doc-sync-guardian",
+      "source": "vibe-coding-skills",
+      "dirName": "doc-sync-guardian",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "doc-sync-guardian",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/doc-sync-guardian/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "domain-modeling",
+      "source": "mattpocock-skills",
+      "dirName": "domain-modeling",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "domain-modeling",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/domain-modeling/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "evolution-engine",
+      "source": "vibe-coding-skills",
+      "dirName": "evolution-engine",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-event",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "evolution-engine",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/event/evolution-engine/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "experience-elevator",
+      "source": "vibe-coding-skills",
+      "dirName": "experience-elevator",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-event",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "experience-elevator",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/event/experience-elevator/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "feedback-writer",
+      "source": "vibe-coding-skills",
+      "dirName": "feedback-writer",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-event",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "feedback-writer",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/event/feedback-writer/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "git-guardrails-claude-code",
+      "source": "mattpocock-skills",
+      "dirName": "git-guardrails-claude-code",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "grill-me",
+      "source": "mattpocock-skills",
+      "dirName": "grill-me",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "grill-with-docs",
+      "source": "mattpocock-skills",
+      "dirName": "grill-with-docs",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "grilling",
+      "source": "mattpocock-skills",
+      "dirName": "grilling",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "grilling",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/grilling/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "handoff",
+      "source": "mattpocock-skills",
+      "dirName": "handoff",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "harden",
+      "source": "vibe-coding-skills",
+      "dirName": "harden",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "harden",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/checker/harden/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "hotspot-governor",
+      "source": "vibe-coding-skills",
+      "dirName": "hotspot-governor",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "hotspot-governor",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/hotspot-governor/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "impeccable",
+      "source": "vibe-coding-skills",
+      "dirName": "impeccable",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "impeccable",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/impeccable/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "implement",
+      "source": "mattpocock-skills",
+      "dirName": "implement",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "improve-codebase-architecture",
+      "source": "mattpocock-skills",
+      "dirName": "improve-codebase-architecture",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "layout",
+      "source": "vibe-coding-skills",
+      "dirName": "layout",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "layout",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/layout/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "loop-me",
+      "source": "mattpocock-skills",
+      "dirName": "loop-me",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "migrate-to-shoehorn",
+      "source": "mattpocock-skills",
+      "dirName": "migrate-to-shoehorn",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "optimize",
+      "source": "vibe-coding-skills",
+      "dirName": "optimize",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "optimize",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/checker/optimize/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "overdrive",
+      "source": "vibe-coding-skills",
+      "dirName": "overdrive",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "overdrive",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/overdrive/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "polish",
+      "source": "vibe-coding-skills",
+      "dirName": "polish",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "polish",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/polish/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "product-spec-builder",
+      "source": "vibe-coding-skills",
+      "dirName": "product-spec-builder",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "product-spec-builder",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/product-spec-builder/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "prototype",
+      "source": "mattpocock-skills",
+      "dirName": "prototype",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "prototype",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/prototype/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "quieter",
+      "source": "vibe-coding-skills",
+      "dirName": "quieter",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "quieter",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/quieter/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "release-builder",
+      "source": "vibe-coding-skills",
+      "dirName": "release-builder",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "release-builder",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/release-builder/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "requirements-test-designer",
+      "source": "vibe-coding-skills",
+      "dirName": "requirements-test-designer",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "requirements-test-designer",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/requirements-test-designer/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "research",
+      "source": "mattpocock-skills",
+      "dirName": "research",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "resolving-merge-conflicts",
+      "source": "mattpocock-skills",
+      "dirName": "resolving-merge-conflicts",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "resolving-merge-conflicts",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/resolving-merge-conflicts/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "rule-harvester",
+      "source": "vibe-coding-skills",
+      "dirName": "rule-harvester",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "rule-harvester",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/rule-harvester/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "scaffold-exercises",
+      "source": "mattpocock-skills",
+      "dirName": "scaffold-exercises",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "setup-matt-pocock-skills",
+      "source": "mattpocock-skills",
+      "dirName": "setup-matt-pocock-skills",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "setup-pre-commit",
+      "source": "mattpocock-skills",
+      "dirName": "setup-pre-commit",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "setup-ts-deep-modules",
+      "source": "mattpocock-skills",
+      "dirName": "setup-ts-deep-modules",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "shape",
+      "source": "vibe-coding-skills",
+      "dirName": "shape",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-unreviewed",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "skill-builder",
+      "source": "vibe-coding-skills",
+      "dirName": "skill-builder",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-product-or-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "sliver-vibe-coding",
+      "source": "sliver-vibe-coding",
+      "dirName": "sliver-vibe-coding",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "runtime",
+      "status": "control-plane",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "sliver-vibe-coding",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/governance/sliver-core/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "target-constitution-setup",
+      "source": "vibe-coding-skills",
+      "dirName": "target-constitution-setup",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-product-or-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "target-runtime-setup",
+      "source": "vibe-coding-skills",
+      "dirName": "target-runtime-setup",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-product-or-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "tdd",
+      "source": "mattpocock-skills",
+      "dirName": "tdd",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "tdd",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/tdd/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "teach",
+      "source": "mattpocock-skills",
+      "dirName": "teach",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "test-automation",
+      "source": "vibe-coding-skills",
+      "dirName": "test-automation",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "test-automation",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/test-automation/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "to-questionnaire",
+      "source": "mattpocock-skills",
+      "dirName": "to-questionnaire",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "to-spec",
+      "source": "mattpocock-skills",
+      "dirName": "to-spec",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "to-tickets",
+      "source": "mattpocock-skills",
+      "dirName": "to-tickets",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "triage",
+      "source": "mattpocock-skills",
+      "dirName": "triage",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "typeset",
+      "source": "vibe-coding-skills",
+      "dirName": "typeset",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "typeset",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/typeset/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "ui-styling",
+      "source": "vibe-coding-skills",
+      "dirName": "ui-styling",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "ui-styling",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/ui-styling/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "ui-system-guardian",
+      "source": "vibe-coding-skills",
+      "dirName": "ui-system-guardian",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-product",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "ui-system-guardian",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/product/ui-system-guardian/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "source": "vibe-coding-skills",
+      "dirName": "ui-ux-pro-max",
+      "invocation": "user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-ui",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "ui-ux-pro-max",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/ui/ui-ux-pro-max/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "vibe-code-review",
+      "source": "vibe-coding-skills",
+      "dirName": "code-review",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-checker",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "vibe-coding-skills",
+      "source": "vibe-coding-skills",
+      "dirName": "vibe-coding-skills",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-alias",
+      "installedInSharedRoot": true,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": "unified-bundle",
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "installed-user-invoked-only"
+    },
+    {
+      "id": "wait-what",
+      "source": "mattpocock-skills",
+      "dirName": "wait-what",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "wayfinder",
+      "source": "mattpocock-skills",
+      "dirName": "wayfinder",
+      "invocation": "user-invoked",
+      "readiness": "retired",
+      "status": "retired-adapter",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "wizard",
+      "source": "mattpocock-skills",
+      "dirName": "wizard",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "wizard",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/wizard/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "writing-beats",
+      "source": "mattpocock-skills",
+      "dirName": "writing-beats",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "writing-for-agents",
+      "source": "mattpocock-skills",
+      "dirName": "writing-for-agents",
+      "invocation": "model-invoked-or-user-invoked",
+      "readiness": "accepted",
+      "status": "accepted-primitive",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": true,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": true,
+      "visibleVia": [
+        "unified-bundle"
+      ],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [
+        {
+          "entryName": "writing-for-agents",
+          "root": "r1",
+          "rootPath": "F:/skiils/_adapters/shared/skills",
+          "path": "vibe-coding-skills/skills/engineering/writing-for-agents/SKILL.md",
+          "via": "unified-bundle"
+        }
+      ],
+      "evidence": "model-visible"
+    },
+    {
+      "id": "writing-fragments",
+      "source": "mattpocock-skills",
+      "dirName": "writing-fragments",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    },
+    {
+      "id": "writing-shape",
+      "source": "mattpocock-skills",
+      "dirName": "writing-shape",
+      "invocation": "user-invoked",
+      "readiness": "excluded",
+      "status": "excluded-in-progress",
+      "installedInSharedRoot": false,
+      "installedInSharedBundle": false,
+      "installedInCodexRoot": false,
+      "modelVisibleInCodex": false,
+      "visibleVia": [],
+      "sharedRootEntryKind": null,
+      "sharedRootEntryTarget": null,
+      "visibleAs": [],
+      "evidence": "not-installed"
+    }
+  ]
 }
