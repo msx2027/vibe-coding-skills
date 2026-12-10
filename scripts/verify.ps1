@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $false)]
     # PS 5.1 的高级脚本（CmdletBinding）在 param 默认值里拿不到任何脚本路径表达式：
@@ -1129,6 +1129,34 @@ try {
         }
     } catch {
         Add-Result -Step '文档数字与实测一致' -Passed $false -Detail $_.Exception.Message
+    }
+
+    # 6c) 文档治理与归档候选（2026-12-10 接线，owner 拍板「可以做」）
+    #     动机：scripts/check-doc-governance.mjs 是文档命名／归位／归档的唯一 owner，含 E1–E6 六个
+    #     error 级判据与「归档候选」提示，但此前本仓没有任何门禁或 hook 调用过它——该检查器在本仓
+    #     一次都没被执行过，首次实跑即 3 error / 14 warn（2026-12-10 实测）。这正是该检查器自己命名的
+    #     「指令与其指向实体之间的一致性」漂移在治理自身上的翻版：规则存在、无人执行；
+    #     连带后果是「开发完的文档不回收」——候选永远不被提名，人也永远看不到。
+    #     本步只判 error 级（退出码）；归档候选与 warn 照实打印、不阻断。归档语义（归位规范第八节，
+    #     2026-09-17）明确「检测全自动 + 执行一键确认」，机器不替人判使命是否完结，本步也不越权。
+    try {
+        $docGov = Invoke-Node -Script (Join-Path $repoRoot 'scripts/check-doc-governance.mjs') -Arguments @('--root', $repoRoot)
+        $docGovOut = @($docGov.Output)
+        if ($docGov.ExitCode -ne 0) {
+            $docGovErrors = @($docGovOut | Where-Object { $_ -match '✗' })
+            throw ('文档治理检查未通过（exit ' + $docGov.ExitCode + '）：' + (($docGovErrors | Select-Object -First 4) -join '; '))
+        }
+        $docGovSummary = [string]($docGovOut | Where-Object { $_ -match '文档治理检查' } | Select-Object -Last 1)
+        if ([string]::IsNullOrWhiteSpace($docGovSummary)) { throw '文档治理检查未拿到汇总行——本步没拿到可对账的判据，不算通过' }
+        $docGovCandidates = @($docGovOut | Where-Object { $_ -match '归档候选：' })
+        if ($docGovCandidates.Count -gt 0) {
+            $docGovDetail = $docGovSummary + ' —— 待归档 ' + $docGovCandidates.Count + ' 份，确认使命已完结后跑：node scripts/check-doc-governance.mjs --archive <路径> --reason <原因>；' + (($docGovCandidates | Select-Object -First 5) -join ' | ')
+        } else {
+            $docGovDetail = $docGovSummary + ' —— 无待归档候选（文档使命结束时在 frontmatter 写 status: completed|resolved|deprecated，口径见 docs/archive.md）'
+        }
+        Add-Result -Step '文档治理与归档候选' -Passed $true -Detail $docGovDetail
+    } catch {
+        Add-Result -Step '文档治理与归档候选' -Passed $false -Detail $_.Exception.Message
     }
 
     # 7) 可选：发布候选包装配
