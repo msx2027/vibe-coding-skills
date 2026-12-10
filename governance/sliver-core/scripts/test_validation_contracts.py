@@ -43,6 +43,182 @@ from validation_support import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SLIVER_ROOT = ROOT
+# 语料/配置的判据键：只有落在这些键上的值才受「平台专属根」约束，
+# 注释、隐私正则与「本平台不得读写」的反例串不在其中。
+# 判据键：只有落在这些键上的值才受「平台专属根」约束。注释、隐私正则与
+# 「本平台不得读写」的反例串不在其中，所以不会误伤。
+POSIX_ONLY_ROOT_KEYS = (
+    "host_task_temp_root",
+    "host_task_durable_root",
+    "host_root",
+    "trusted_base_root",
+    "source_root",
+    "temp_root",
+    "data_root",
+)
+POSIX_ONLY_ROOT_LITERALS = ("/private/", "/tmp/", "/var/", "/Users/", "/home/", "/root/")
+FCNTL_MODULE = "fcntl"
+MKFIFO_ATTRIBUTE = "mkfifo"
+
+
+def _python_files(root: Path):
+    return sorted(path for path in root.rglob("*.py") if "__pycache__" not in path.parts)
+
+
+def _json_files(root: Path):
+    return sorted(path for path in root.rglob("*.json") if "__pycache__" not in path.parts)
+
+
+def unprotected_fcntl_imports(root: Path) -> list[str]:
+    """顶层 `import fcntl`：宿主加载插件模块时就会执行，Windows 上 import 即崩。
+
+    只有被 try/except 兜住的顶层 import 才算受保护——那正是本仓现在的形态。
+    函数体内的 import 不算：它不是模块加载路径。
+    """
+
+    offenders: list[str] = []
+    for path in _python_files(root):
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except SyntaxError:
+            continue
+        protected_lines: set[int] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Try):
+                span = range(node.lineno, (node.end_lineno or node.lineno) + 1)
+                protected_lines.update(
+                    item.lineno
+                    for statement in ast.walk(node)
+                    if isinstance(statement, (ast.Import, ast.ImportFrom))
+                    for item in [statement]
+                    if item.lineno in span
+                )
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                names = {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom):
+                names = {(node.module or "").split(".")[0]}
+            else:
+                continue
+            if FCNTL_MODULE in names and node.lineno not in protected_lines:
+                offenders.append(
+                    f"{path.relative_to(root).as_posix()}:{node.lineno}"
+                )
+    return sorted(offenders)
+
+
+def _guard_scope_lines(tree: ast.Module, node: ast.AST) -> range | None:
+    """Return the outermost function body line range that contains `node`.
+
+    守卫写在「裸调用的同一个函数」里就成立；没有函数包裹时返回 None，
+    由调用方退回整份源码判断（模块级守卫同样有效）。
+    """
+
+    scope: range | None = None
+    for candidate in ast.walk(tree):
+        if not isinstance(candidate, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        end = candidate.end_lineno or candidate.lineno
+        if not candidate.lineno <= node.lineno <= end:
+            continue
+        if scope is None or candidate.lineno < scope.start:
+            scope = range(candidate.lineno, end + 1)
+    return scope
+
+
+def _has_mkfifo_guard(segment: str) -> bool:
+    """同一作用域里必须显式判过平台能力（或显式跳过该用例）。"""
+
+    for line in segment.splitlines():
+        stripped = line.strip()
+        if "hasattr" in stripped and MKFIFO_ATTRIBUTE in stripped:
+            return True
+        if "skip" in stripped.casefold() and MKFIFO_ATTRIBUTE in stripped:
+            return True
+    return False
+
+
+def unguarded_mkfifo_calls(root: Path) -> list[str]:
+    """裸用 `os.mkfifo`：Windows 没有这个能力，无保护调用即崩。"""
+
+    offenders: list[str] = []
+    for path in _python_files(root):
+        source = path.read_text(encoding="utf-8")
+        try:
+            tree = ast.parse(source, filename=str(path))
+        except SyntaxError:
+            continue
+        lines = source.splitlines()
+        aliases = {"os"}
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    if alias.name == "os":
+                        aliases.add(alias.asname or "os")
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
+                continue
+            function = node.func
+            is_mkfifo = (
+                isinstance(function, ast.Attribute)
+                and function.attr == MKFIFO_ATTRIBUTE
+                and isinstance(function.value, ast.Name)
+                and function.value.id in aliases
+            ) or (
+                isinstance(function, ast.Name) and function.id == MKFIFO_ATTRIBUTE
+            )
+            if not is_mkfifo:
+                continue
+            scope = _guard_scope_lines(tree, node)
+            segment = source if scope is None else "\n".join(
+                lines[scope.start - 1 : scope.stop]
+            )
+            if not _has_mkfifo_guard(segment):
+                offenders.append(f"{path.relative_to(root).as_posix()}:{node.lineno}")
+    return sorted(offenders)
+
+
+def _is_root_like_key(key: str) -> bool:
+    return key.casefold() in POSIX_ONLY_ROOT_KEYS
+
+
+def _posix_only_root(value: str) -> str | None:
+    for literal in POSIX_ONLY_ROOT_LITERALS:
+        if value == literal.rstrip("/") or value.startswith(literal):
+            return literal
+    return None
+
+
+def posix_only_corpus_paths(root: Path) -> list[str]:
+    """语料/配置里写死的 POSIX 专属绝对路径根（按判据键限定，避免误伤反例串）。"""
+
+    offenders: list[str] = []
+    for path in _json_files(root):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        for key, value in _walk_json_strings(data):
+            if not _is_root_like_key(key) or not isinstance(value, str):
+                continue
+            if _posix_only_root(value) is not None:
+                offenders.append(
+                    f"{path.relative_to(root).as_posix()}:{key}={value}"
+                )
+    return sorted(offenders)
+
+
+def _walk_json_strings(value):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if isinstance(item, str):
+                yield str(key), item
+            else:
+                yield from _walk_json_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _walk_json_strings(item)
 
 
 class MarkdownContractTests(unittest.TestCase):
@@ -417,10 +593,13 @@ class SubprocessDecodingContractsTest(unittest.TestCase):
     def test_child_env_keeps_every_key_it_was_given(self) -> None:
         """叠加而不是替换：调用点自建的键一个都不许丢。"""
 
+        # 这条用例断言的是「调用点给的键值原样保留」，不是某个具体目录。
+        # 因此 HOME 取本平台的临时根，而不是写死 POSIX 专属路径。
+        isolated_home = str(Path(tempfile.gettempdir()) / "isolated")
         base = {
             "SLIVER_META_MUTATION_CHILD": "1",
             "GIT_CONFIG_NOSYSTEM": "1",
-            "HOME": "/tmp/isolated",
+            "HOME": isolated_home,
             "PYTHONDONTWRITEBYTECODE": "0",
         }
         env = utf8_child_env(base)
@@ -430,7 +609,7 @@ class SubprocessDecodingContractsTest(unittest.TestCase):
             self.assertEqual(env[key], value, key)
         self.assertEqual(env["SLIVER_META_MUTATION_CHILD"], "1")
         self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
-        self.assertEqual(env["HOME"], "/tmp/isolated")
+        self.assertEqual(env["HOME"], isolated_home)
         self.assertEqual(env["PYTHONIOENCODING"], "utf-8")
         self.assertEqual(env["PYTHONUTF8"], "1")
         self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
@@ -2493,6 +2672,121 @@ class EndToEndMutationTests(unittest.TestCase):
             path.write_text(text, encoding="utf-8")
             result = self.run_validator("evaluate_execution_backbone.py", root)
             self.assertNotEqual(result.returncode, 0)
+
+
+class PlatformPortabilityRatchetTests(unittest.TestCase):
+    """棘轮：平台专属能力不得无保护地进入这棵树。
+
+    被钉住的三类，都是本仓在实际 Windows 运行里踩到过的：
+    ① 顶层无保护地 import fcntl（装到 Windows 宿主上 import 即崩）；
+    ② 裸用 os.mkfifo 而不做平台判断（Windows 无此能力）；
+    ③ 语料/配置里出现 POSIX 专属的绝对路径根（换平台后断言判据漂移）。
+
+    扫描器是共享逻辑，这里同时钉它的红/绿两侧：命中必须判红、干净必须判绿。
+    """
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.stub_root = Path(self.temporary.name) / "tree"
+        (self.stub_root / "scripts").mkdir(parents=True)
+        (self.stub_root / "plugins/demo/hooks").mkdir(parents=True)
+        (self.stub_root / "tests").mkdir(parents=True)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def write_python(self, relative: str, text: str):
+        path = self.stub_root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        return path
+
+    # --- ① 顶层无保护的 fcntl -------------------------------
+
+    def test_ratchet_red_on_unprotected_top_level_fcntl_import(self) -> None:
+        self.write_python("plugins/demo/hooks/demo.py", "import fcntl\n")
+        self.assertEqual(
+            unprotected_fcntl_imports(self.stub_root),
+            ["plugins/demo/hooks/demo.py:1"],
+        )
+
+    def test_ratchet_green_on_guarded_fcntl_import(self) -> None:
+        guarded = (
+            "import os\n"
+            "try:\n"
+            "    import fcntl\n"
+            "except ImportError:\n"
+            "    fcntl = None\n"
+            "print(os.name)\n"
+        )
+        self.write_python("plugins/demo/hooks/demo.py", guarded)
+        # 函数内的 import 不是宿主加载路径（import 插件模块时就执行顶层代码）。
+        self.write_python(
+            "scripts/demo_helper.py",
+            "def acquire(descriptor):\n    import fcntl\n    fcntl.flock(descriptor, 1)\n",
+        )
+        self.assertEqual(unprotected_fcntl_imports(self.stub_root), [])
+
+    # --- ② 裸用 os.mkfifo -----------------------------------
+
+    def test_ratchet_red_on_unguarded_os_mkfifo_call(self) -> None:
+        self.write_python("tests/demo_cases.py", "os.mkfifo(path)\n")
+        self.assertEqual(unguarded_mkfifo_calls(self.stub_root), ["tests/demo_cases.py:1"])
+
+    def test_ratchet_green_on_platform_guarded_os_mkfifo_call(self) -> None:
+        guarded = (
+            "def make_fifo(path):\n"
+            "    if not hasattr(os, 'mkfifo'):\n"
+            "        raise unittest.SkipTest('platform lacks mkfifo')\n"
+            "    os.mkfifo(path)\n"
+            "\n"
+            "def other_fifo(path):\n"
+            "    getattr(os, 'mkfifo')(path)\n"
+        )
+        self.write_python("scripts/demo_cases.py", guarded)
+        self.assertEqual(unguarded_mkfifo_calls(self.stub_root), [])
+
+    # --- ③ 语料里的 POSIX 专属绝对路径根 --------------------
+
+    def test_ratchet_red_on_posix_only_paths_in_corpus(self) -> None:
+        path = self.stub_root / "tests/cases.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "host_task_temp_root": "/tmp",
+                    "other": "/Users/synthetic/project",
+                    "not_a_root_key": "/tmp/isolated",
+                }
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertEqual(
+            posix_only_corpus_paths(self.stub_root),
+            ["tests/cases.json:host_task_temp_root=/tmp"],
+        )
+
+    def test_ratchet_green_on_platform_neutral_corpus_paths(self) -> None:
+        path = self.stub_root / "tests/cases.json"
+        path.write_text(
+            json.dumps(
+                {
+                    "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
+                    "host_task_durable_root": "${SLIVER_HOST_TASK_DURABLE_ROOT}",
+                    "not_a_root_key": "/tmp/isolated",
+                }
+            ),
+            encoding="utf-8",
+            newline="\n",
+        )
+        self.assertEqual(posix_only_corpus_paths(self.stub_root), [])
+
+    # --- 活树：棘轮在本仓当前内容上必须是绿的 ---------------
+
+    def test_ratchet_is_green_on_the_live_tree(self) -> None:
+        self.assertEqual(unprotected_fcntl_imports(SLIVER_ROOT), [])
+        self.assertEqual(unguarded_mkfifo_calls(SLIVER_ROOT), [])
+        self.assertEqual(posix_only_corpus_paths(SLIVER_ROOT), [])
 
 
 if __name__ == "__main__":

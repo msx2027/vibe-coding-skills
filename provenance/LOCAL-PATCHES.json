@@ -1180,6 +1180,60 @@
           "linesChanged": 47
         }
       ]
+    },
+    {
+      "id": "sliver-windows-platform-portability",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-10",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "**Windows 平台跑不通的那四处按平台分支修掉（owner 2026-12-10 拍板；本条目把 7 个文件的改动作为一个原子批次登记）。** 逐文件 originalSha256 = 本批改动前实算（= 本仓库 HEAD blob）、patchedSha256 = 本批改动后实算，linesChanged = 对上一状态的 added+deleted（口径 = `git diff --numstat`）。改的是什么：①`plugins/sliver-session-continuity/hooks/continuity.py`：顶层 `import fcntl` 改为按平台探测（`fcntl.flock` / `msvcrt.locking`），新增 `blocking_lock_backend()`（两个后端都没有时返回 `unavailable`）、`_acquire_lock()` / `_release_lock()` 与 `fchmod_descriptor()`；`continuity_lock` 在无真锁后端时**抛错而不是无锁继续**（fail-closed），Windows 侧用 `msvcrt.locking(LK_NBLCK)` + 30 秒预算 + `LK_UNLCK`（锁/解锁同一字节区间）；`os.fchmod` 两处（`atomic_json`、锁文件）改走 `fchmod_descriptor()`，并新增常量 `POSIX_OWNER_ONLY_MODES = hasattr(os, 'fchmod')` 把「本平台无 POSIX 权限位」显式暴露给调用方。②`tests/task-decision-cases.json`：31 处写死的 `/private/tmp`（含 `plan_target`、`effect.exact_target`）替换为宿主根别名 `${SLIVER_HOST_TASK_TEMP_ROOT}`，`/host/durable` 保留为 durable 根别名；断言的**形状**（绝对路径、plan_target 由宿主根派生）一字未改，只把「哪个具体目录」交给求值器按平台展开。③`scripts/evaluate_task_decision_contract.py`：新增 `host_task_root_aliases()` / `resolve_host_task_root_alias()` 与 `HOST_CONTEXT_FIELDS` 常量，在 materialize 之前把 `host_context` 与 patch 里的别名展开为本平台的绝对路径。④`scripts/runtime_decision_contract.py`：`audit_index_target` 的 README 推导由 `Path` 改为 `PurePosixPath`——报告路径是仓库相对路径、分隔符固定为 POSIX，Windows 的 `Path.parent` 会渲染成反斜杠而把一条成立的记录误判为不合格。⑤`scripts/test_runtime_bundle_safety.py`：新增 `MKFIFO_SKIP_REASON` / `announce_platform_skip()` / `RuntimeBundleSafetyTests.make_fifo()`，两处 `os.mkfifo` 在无此能力的平台上**显式 skip 并打印平台标记**（不删用例、不静默通过）；新增 `make_trusted_baseline_available()`（用 `root` 自己的 HEAD 造一个**真的可取到**的基线对象）并让 `run_validator()` 的 `--trusted-base-root` 与 source 同源，使 `test_independent_oracle_rejects_manifest_omission` 的「删资产必须被拒」断言**可求值**；`test_runtime_guardrail_runs_from_project_cwd_without_mutating_bundle` 的判据改为显式断言本仓登记态下的 UNVERIFIED 语义（exit 2 + 标记串 + 无污染），不再要求一个本仓不可能出现的 exit 0。⑥`scripts/test_session_continuity.py`：新增 `ContinuityLockPlatformTests`——真互斥用例（holder 持锁时 contender 必须等待）、fail-closed 分支用例、POSIX 权限位请求用例（`test_atomic_write_requests_owner_only_mode`、`test_continuity_lock_requests_owner_only_mode`），并给 `test_state_files_are_private` 加平台 skip（Windows 无 POSIX 权限位）。⑦`scripts/test_validation_contracts.py`：新增棘轮 `PlatformPortabilityRatchetTests`（7 例，红/绿两侧都有）扫描 `governance/sliver-core/**` 的 py/json：顶层无保护的 `import fcntl`、裸用 `os.mkfifo`、语料里 POSIX 专属绝对路径根；`test_child_env_keeps_every_key_it_was_given` 里的隔离 HOME 由写死的 `/tmp/isolated` 改为本平台临时根（该用例断言的是「调用点给的键原样保留」，不是某个具体目录）。",
+      "reason": "四处都在本机实测为红，且都不是「断言本身错了」而是「平台能力假设写死在代码/语料里」：`fcntl` 是 Unix 专有模块，宿主插件顶层 import 它＝装到 Windows 上直接废（实测 exit 5：No module named 'fcntl'）；`os.mkfifo` 在 Windows 不存在（实测 AttributeError 两处）；语料把宿主临时根写死成 `/private/tmp`，而 `Path('/private/tmp').is_absolute()` 在 Windows 为 False，判据因此判红（实测 `FAIL: host_task_temp_root must be an absolute host-provided path`）。修法一律是「按平台选实现 / 显式跳过 / 把平台专属字面量交给求值器展开」，不改判定口径：无真锁后端时抛错而不是无锁继续，缺 mkfifo 时显式 skip 并打印平台标记，宿主根别名展开后仍走同一条绝对路径与同源断言。",
+      "evidence": "evidence/20261210-windows-platform-portability.md",
+      "verification": "本机（Windows）逐条实跑：`scripts/test_session_continuity.py` 改前 exit 5 / 改后 exit 0（26 例，其中 POSIX 权限位 1 例显式 skip）；`scripts/test_runtime_bundle_safety.py` 改前 2 红 2 错 / 改后 exit 0（21 例、2 例显式 skip，`PLATFORM SKIP: platform lacks mkfifo …` 打印在读数里）；`scripts/evaluate_task_decision_contract.py` 改前 `FAIL: host_task_temp_root must be an absolute host-provided path` / 改后 `OK: Task Decision contract validated (105 cases, 66 negative, 5 metamorphic pairs, 3 canonical owner-load warnings)`；顶层 `scripts/validate_release_candidate.py --contract-only` 改前 23 verified / 5 unverified / 11 failed / 39 total、改后 27 verified / 5 unverified / 7 failed / 39 total，逐条对比无任何一条从绿变红；棘轮 `PlatformPortabilityRatchetTests` 7 例全绿且含红侧用例。`patchedSha256` 逐个 == 活树实算，`originalSha256` 逐个 == `git show HEAD:<path>` 实算；树摘要经 annotation 通道重录为 sha256:e87cace69f0cf498c44731ae02d212bbebba7ce0564661144ab30e040c9d243a、fileCount 仍为 220（本批不增不删文件），Python 复算与 PowerShell `Get-SnapshotTreeHash` 实算逐字一致。",
+      "files": [
+        {
+          "path": "plugins/sliver-session-continuity/hooks/continuity.py",
+          "originalSha256": "5c3e884e4ae9ea6346b372da41a8545cae3c25e3a002c88d9524a9a9e5ce7859",
+          "patchedSha256": "60d504b4a1bfcdd11098dec7ba57c9a11cc1417c0b209b78a7ab299b0592cdf7",
+          "linesChanged": 112
+        },
+        {
+          "path": "scripts/evaluate_task_decision_contract.py",
+          "originalSha256": "b31b77c650d902d162481a4b1fd024a40687072734418e2b85966092030f5239",
+          "patchedSha256": "5a0c633f4784db8d4448e5b546f7e91134246b81ca5ff8a464062677654c5b44",
+          "linesChanged": 66
+        },
+        {
+          "path": "scripts/runtime_decision_contract.py",
+          "originalSha256": "cfb3ef25ae81c4654d231e4a58bb3918322c9dd2af1895c48b01497bf7970073",
+          "patchedSha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2",
+          "linesChanged": 11
+        },
+        {
+          "path": "scripts/test_runtime_bundle_safety.py",
+          "originalSha256": "8fcde1f1f3d36e00f08243e3d22d9fb28b010ed89a24f817599f6fafe4579f33",
+          "patchedSha256": "23829111d88e7c439f0ede9b307a965e8986ee8bade034a8d08f51371dece081",
+          "linesChanged": 109
+        },
+        {
+          "path": "scripts/test_session_continuity.py",
+          "originalSha256": "88fa66c73f7a4c680312700053ca5b7d0d453eb1bb1146bd01d6af2e56036295",
+          "patchedSha256": "9ef0158d988d867408a10f00d90a5ee1aff5af860d76755981d8a1de289d37c2",
+          "linesChanged": 150
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "patchedSha256": "f40750aecef2d22cbdecbb62d7dbc162c93d6f94d04657b882a4918b2551e557",
+          "linesChanged": 298
+        },
+        {
+          "path": "tests/task-decision-cases.json",
+          "originalSha256": "c297f3f2bbf7becbf55e54516245deb69f3b07498d9fb2f51fc467d37bcdd2e4",
+          "patchedSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
+          "linesChanged": 62
+        }
+      ]
     }
   ]
 }

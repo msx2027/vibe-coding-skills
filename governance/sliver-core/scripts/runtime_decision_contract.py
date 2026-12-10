@@ -14,7 +14,7 @@ import json
 import re
 import warnings
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Optional
 
 from validation_support import ContractError, markdown_section, read_utf8, split_table_row
@@ -846,7 +846,14 @@ def validate_audit_materialization(
     audit_target = _exact_document_target(audit_target, "audit_target")
     if audit_index_target is not None:
         audit_index_target = _exact_document_target(audit_index_target, "audit_index_target")
-        if audit_index_target != str(Path(audit_target).parent / "README.md") or audit_index_target == audit_target:
+        # 报告路径是仓库相对路径，契约形态固定为 POSIX 分隔符。这里必须用
+        # PurePosixPath：Windows 的 Path 会把 parent 渲染成反斜杠，导致一条本来
+        # 成立的记录被误判为「不是报告目录的 README.md」。
+        if (
+            audit_index_target
+            != str(PurePosixPath(audit_target).parent / "README.md")
+            or audit_index_target == audit_target
+        ):
             raise ContractError("audit_index_target must be the report directory README.md")
         if audit_index_target not in decision.get("scope", {}).get("proposed_targets", []):
             raise ContractError("audit_index_target must be recorded in scope.proposed_targets")

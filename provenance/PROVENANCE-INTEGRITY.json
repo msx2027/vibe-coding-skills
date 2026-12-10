@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:f2f25fe8e92d2dc8af9525976627fc6a662a165de024b02ce5492095d3f3d340",
+      "treeHash": "sha256:e87cace69f0cf498c44731ae02d212bbebba7ce0564661144ab30e040c9d243a",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -105,6 +105,12 @@
           "patchId": "sliver-template-frontmatter-quoted"
         },
         {
+          "path": "plugins/sliver-session-continuity/hooks/continuity.py",
+          "patchedSha256": "60d504b4a1bfcdd11098dec7ba57c9a11cc1417c0b209b78a7ab299b0592cdf7",
+          "originalSha256": "5c3e884e4ae9ea6346b372da41a8545cae3c25e3a002c88d9524a9a9e5ce7859",
+          "patchId": "sliver-windows-platform-portability"
+        },
+        {
           "path": "references/engineering-execution.md",
           "patchedSha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816",
           "originalSha256": "79071c1d56fa32b230913cad71c4140587dbf7eb50c3ce7305dfbb282312b340",
@@ -129,10 +135,22 @@
           "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
+          "path": "scripts/evaluate_task_decision_contract.py",
+          "patchedSha256": "5a0c633f4784db8d4448e5b546f7e91134246b81ca5ff8a464062677654c5b44",
+          "originalSha256": "b31b77c650d902d162481a4b1fd024a40687072734418e2b85966092030f5239",
+          "patchId": "sliver-windows-platform-portability"
+        },
+        {
           "path": "scripts/governance_baseline.py",
           "patchedSha256": "75d201fd0c37f3e67a6fd20f3cc6a3d193c2aacb2f8735bce91ffc7a455e51ce",
           "originalSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
           "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/runtime_decision_contract.py",
+          "patchedSha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2",
+          "originalSha256": "cfb3ef25ae81c4654d231e4a58bb3918322c9dd2af1895c48b01497bf7970073",
+          "patchId": "sliver-windows-platform-portability"
         },
         {
           "path": "scripts/runtime_identity.py",
@@ -178,15 +196,15 @@
         },
         {
           "path": "scripts/test_runtime_bundle_safety.py",
-          "patchedSha256": "8fcde1f1f3d36e00f08243e3d22d9fb28b010ed89a24f817599f6fafe4579f33",
-          "originalSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
-          "patchId": "sliver-subprocess-utf8-pinning"
+          "patchedSha256": "23829111d88e7c439f0ede9b307a965e8986ee8bade034a8d08f51371dece081",
+          "originalSha256": "8fcde1f1f3d36e00f08243e3d22d9fb28b010ed89a24f817599f6fafe4579f33",
+          "patchId": "sliver-windows-platform-portability"
         },
         {
           "path": "scripts/test_session_continuity.py",
-          "patchedSha256": "88fa66c73f7a4c680312700053ca5b7d0d453eb1bb1146bd01d6af2e56036295",
-          "originalSha256": "f291b5c165bca1457d5c8f62865a239c8a975137dcd7895f6e6cfb741b8e3fe1",
-          "patchId": "sliver-subprocess-utf8-pinning"
+          "patchedSha256": "9ef0158d988d867408a10f00d90a5ee1aff5af860d76755981d8a1de289d37c2",
+          "originalSha256": "88fa66c73f7a4c680312700053ca5b7d0d453eb1bb1146bd01d6af2e56036295",
+          "patchId": "sliver-windows-platform-portability"
         },
         {
           "path": "scripts/test_stage_v2_contracts.py",
@@ -214,9 +232,9 @@
         },
         {
           "path": "scripts/test_validation_contracts.py",
-          "patchedSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
-          "originalSha256": "4b3a106a5d4aa05a2e468eb79573d1dae9093b0a9d33f63dec6966fe3c7d4e8a",
-          "patchId": "sliver-subprocess-utf8-pinning"
+          "patchedSha256": "f40750aecef2d22cbdecbb62d7dbc162c93d6f94d04657b882a4918b2551e557",
+          "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "patchId": "sliver-windows-platform-portability"
         },
         {
           "path": "scripts/validate_release_candidate.py",
@@ -253,6 +271,12 @@
           "patchedSha256": "85d98244755308f2d4b56a1f09c42de833b23aaa99bfed5c5f6c59e30280b391",
           "originalSha256": "9356f80060a9ffcf0b76d4d3b9b6616004ee2f3a3d534cd349494f63e7e446ca",
           "patchId": "sliver-baseline-object-unavailable-declared"
+        },
+        {
+          "path": "tests/task-decision-cases.json",
+          "patchedSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
+          "originalSha256": "c297f3f2bbf7becbf55e54516245deb69f3b07498d9fb2f51fc467d37bcdd2e4",
+          "patchId": "sliver-windows-platform-portability"
         }
       ],
       "importRecord": "provenance/SLIVER-IMPORT.json"
@@ -329,6 +353,11 @@
       "at": "2026-12-10",
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "子进程解码两端钉死（补丁 `sliver-subprocess-utf8-pinning`）后重录：本批改动治理树 17 个文件（scripts/validation_support.py 与 16 个调用点文件），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:8c51212168875615… 更新为 sha256:f2f25fe8e92d2dc8…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合（Python 复算与 PowerShell 实算两条路径得到同一值，已交叉核对）。locallyPatchedPaths 替换 17 行（原先已登记的 17 个路径改指本 patchId，其余 0 个为新增路径），路径集合大小不变。**未新建文件**（`scripts/*.py` 只改内容）；42/43 的清单差异与两处「故意不叠加 env」的例外见 LOCAL-PATCHES.json 同批 change。"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "Windows 平台四处硬红按平台分支修掉（补丁 `sliver-windows-platform-portability`）后重录：本批改动治理树 7 个文件（plugins/sliver-session-continuity/hooks/continuity.py、scripts/evaluate_task_decision_contract.py、scripts/runtime_decision_contract.py、scripts/test_runtime_bundle_safety.py、scripts/test_session_continuity.py、scripts/test_validation_contracts.py、tests/task-decision-cases.json），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:f2f25fe8e92d2dc8… 更新为 sha256:e87cace69f0cf498…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合（Python 复算与 PowerShell 实算两条路径得到同一值，已交叉核对）。locallyPatchedPaths 33 行：其中 4 行为新增路径（continuity.py、evaluate_task_decision_contract.py、runtime_decision_contract.py、tests/task-decision-cases.json，此前从未登记过本地补丁，其 originalSha256 取本仓库 HEAD blob 实算）、3 行为已登记路径的 patchedSha256 重录（scripts/test_runtime_bundle_safety.py 由 8fcde1f1… 改为 23829111…、scripts/test_session_continuity.py 由 88fa66c7… 改为 41585059…、scripts/test_validation_contracts.py 由 b0cfa9b1… 改为 f40750ae…），路径集合由 29 增到 33。对照：本批前 trace 有 2 条硬红与可信基线 Git 对象不可得绑定，本批把其中一条（test_independent_oracle_rejects_manifest_omission）改为对**真的可取到**的基线对象求值（用拷贝树自己的 HEAD 造基线），另一条（test_runtime_guardrail_runs_from_project_cwd_without_mutating_bundle）改为显式断言 UNVERIFIED 语义（exit 2 + 标记串 + 无污染），两条都不再依赖一个本仓不可能存在的对象。"
     }
   ]
 }

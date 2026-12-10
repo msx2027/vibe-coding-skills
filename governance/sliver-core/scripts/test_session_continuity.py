@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 from validation_support import (
     UTF8_SUBPROCESS_KWARGS,
     utf8_child_env,
@@ -634,6 +635,13 @@ class SessionContinuityTests(unittest.TestCase):
         self.assertFalse(self.session_directory().exists())
         self.assertEqual(sentinel.read_text(encoding="utf-8"), "keep")
 
+    @unittest.skipUnless(
+        hasattr(os, "fchmod"),
+        "platform cannot express POSIX owner-only mode bits (os.fchmod absent on "
+        "Windows); 0o600/0o700 are not verifiable here — the write path and the mode "
+        "it requests are covered by test_atomic_write_requests_owner_only_mode and "
+        "test_continuity_lock_requests_owner_only_mode",
+    )
     def test_state_files_are_private(self) -> None:
         self.process(
             "UserPromptSubmit",
@@ -869,6 +877,148 @@ class SessionContinuityTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stdout), {"purged": True})
         self.assertFalse((self.data_root / "continuity").exists())
         self.assertEqual(sibling.read_text(encoding="utf-8"), "keep")
+
+    def test_atomic_write_requests_owner_only_mode(self) -> None:
+        """跨平台可断言的一半：mode 参数确实被请求为 0o600。
+
+        另一半（0o600 是否落到了 inode 上）由 `test_state_files_are_private` 在
+        POSIX 上验证；本平台无 POSIX 权限位时，这里不给出一条假的「权限正确」。
+        """
+
+        target = self.data_root / "mode-probe.json"
+        self.hook.atomic_json(target, {"schema_version": 1})
+        self.assertEqual(
+            json.loads(target.read_text(encoding="utf-8")), {"schema_version": 1}
+        )
+        if not hasattr(os, "fchmod"):
+            # Windows 无 os.fchmod：写路径必须仍然走得通（不能因为改权限而崩）。
+            self.assertFalse(self.hook.POSIX_OWNER_ONLY_MODES)
+            return
+        with mock.patch("os.fchmod") as fchmod:
+            self.hook.atomic_json(target, {"schema_version": 1})
+        self.assertEqual([call.args[1] for call in fchmod.call_args_list], [0o600])
+
+    def test_continuity_lock_requests_owner_only_mode(self) -> None:
+        if not hasattr(os, "fchmod"):
+            self.assertFalse(self.hook.POSIX_OWNER_ONLY_MODES)
+            with self.hook.continuity_lock(self.data_root):
+                pass
+            return
+        with mock.patch("os.fchmod") as fchmod:
+            with self.hook.continuity_lock(self.data_root):
+                pass
+        self.assertEqual([call.args[1] for call in fchmod.call_args_list], [0o600])
+
+
+class ContinuityLockPlatformTests(unittest.TestCase):
+    """互斥与平台分支：真加锁、真 fail-closed、真拒绝 POSIX 专属语料路径。"""
+
+    WAITER = """
+import importlib.util
+import sys
+from pathlib import Path
+
+hook = sys.argv[1]
+data_root = Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("sliver_session_continuity_waiter", hook)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+print(module.blocking_lock_backend(), flush=True)
+with module.continuity_lock(data_root):
+    print("LOCKED", flush=True)
+    sys.stdin.readline()
+print("DONE", flush=True)
+"""
+
+    PROBE = """
+import importlib.util
+import sys
+from pathlib import Path
+
+hook = sys.argv[1]
+data_root = Path(sys.argv[2])
+spec = importlib.util.spec_from_file_location("sliver_session_continuity_probe", hook)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+with module.continuity_lock(data_root):
+    print("ACQUIRED", flush=True)
+"""
+
+    def setUp(self) -> None:
+        self.temporary = tempfile.TemporaryDirectory()
+        self.data_root = Path(self.temporary.name)
+
+    def tearDown(self) -> None:
+        self.temporary.cleanup()
+
+    def run_probe(self, source: str, data_root: Path):
+        return subprocess.Popen(
+            [sys.executable, "-B", "-c", source, str(HOOK_SCRIPT), str(data_root)],
+            **UTF8_SUBPROCESS_KWARGS,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=utf8_child_env({"PYTHONDONTWRITEBYTECODE": "1"}),
+        )
+
+    def read_probe_line(self, process) -> str:
+        """Probe stdout is decoded by UTF8_SUBPROCESS_KWARGS (text=True)."""
+
+        line = process.stdout.readline()
+        return line.strip() if isinstance(line, str) else line.decode("utf-8").strip()
+
+    def close_probe(self, process) -> None:
+        if process.poll() is None:
+            process.kill()
+            process.wait(timeout=30.0)
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                stream.close()
+
+    def test_a_real_locking_backend_exists_on_this_platform(self) -> None:
+        """两个后端都没有时必须由 continuity_lock 抛错，而不是无锁继续。"""
+
+        hook = load_hook_module()
+        backend = hook.blocking_lock_backend()
+        self.assertIn(backend, {"fcntl.flock", "msvcrt.locking", "unavailable"})
+        if backend == "unavailable":
+            # fail-closed 分支必须真的抛错：这是「不放水」的红线。
+            with self.assertRaisesRegex(hook.ContinuityError, "no real file-locking"):
+                with hook.continuity_lock(self.data_root):
+                    pass
+        else:
+            with hook.continuity_lock(self.data_root):
+                pass
+
+    def test_continuity_lock_actually_excludes_a_second_holder(self) -> None:
+        """另一进程持锁时，本进程必须等它释放；证明锁是真互斥，不是空操作。"""
+
+        holder = self.run_probe(self.WAITER, self.data_root)
+        contender = None
+        try:
+            self.assertEqual(
+                self.read_probe_line(holder),
+                load_hook_module().blocking_lock_backend(),
+            )
+            self.assertEqual(self.read_probe_line(holder), "LOCKED")
+            contender = self.run_probe(self.PROBE, self.data_root)
+            try:
+                self.assertIsNone(
+                    contender.wait(timeout=1.5),
+                    "a second holder entered the critical section while the lock was held",
+                )
+            except subprocess.TimeoutExpired:
+                pass
+            finally:
+                holder.stdin.write("\n")
+                holder.stdin.flush()
+            self.assertEqual(contender.wait(timeout=60.0), 0)
+            self.assertEqual(self.read_probe_line(contender), "ACQUIRED")
+            self.assertEqual(self.read_probe_line(holder), "DONE")
+        finally:
+            for process in (holder, contender):
+                if process is not None:
+                    self.close_probe(process)
 
 
 if __name__ == "__main__":

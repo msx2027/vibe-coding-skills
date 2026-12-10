@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-10T13:47:16.2169849Z",
+  "generatedAt": "2026-12-10T14:42:12.3035924Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -2392,7 +2392,7 @@
           },
           {
             "path": "governance/sliver-core/scripts/runtime_decision_contract.py",
-            "sha256": "cfb3ef25ae81c4654d231e4a58bb3918322c9dd2af1895c48b01497bf7970073"
+            "sha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2"
           },
           {
             "path": "governance/sliver-core/scripts/runtime_governance_contract.py",

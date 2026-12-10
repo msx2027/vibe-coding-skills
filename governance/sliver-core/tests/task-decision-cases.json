@@ -915,7 +915,7 @@
       "expected": "valid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -950,7 +950,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "pending_review",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "task-decision-contract",
@@ -966,7 +966,7 @@
       "expected": "valid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -991,7 +991,7 @@
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
         "effect.authorization_evidence": "Current user request asks for an executable resumable governance plan",
-        "effect.exact_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1001,7 +1001,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "task-decision-contract",
@@ -1019,7 +1019,7 @@
       "expected": "valid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -1044,7 +1044,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "materialized",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "task-decision-contract",
@@ -1062,7 +1062,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -1087,7 +1087,7 @@
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
         "effect.authorization_evidence": "Current user request asks for an executable resumable governance plan",
-        "effect.exact_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1097,7 +1097,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "task-decision-contract",
@@ -1113,7 +1113,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -1137,7 +1137,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "task-decision-contract",
@@ -1201,7 +1201,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "task-decision-contract",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-governance-owners"
         ]
@@ -1219,7 +1219,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1230,7 +1230,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-task-decision-contract.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-task-decision-contract.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": null,
@@ -1418,7 +1418,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "later-session",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": []
       },
       "error_contains": "task_temporary plan cannot claim cross_session persistence",
@@ -1435,7 +1435,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/sliver-plan-later-session.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-later-session.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1446,7 +1446,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-later-session.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-later-session.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "cross_session",
         "plan_task_identity": "later-session",
@@ -1474,7 +1474,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/sliver-plan-no-host-context.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-no-host-context.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1485,7 +1485,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-no-host-context.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-no-host-context.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "no-host-context",
@@ -1501,7 +1501,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "wrong-root",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": []
       },
       "error_contains": "plan_target must equal the host root",
@@ -1518,7 +1518,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/nested/sliver-plan-wrong-root.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/nested/sliver-plan-wrong-root.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1529,7 +1529,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/nested/sliver-plan-wrong-root.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/nested/sliver-plan-wrong-root.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "wrong-root",
@@ -1592,7 +1592,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "review-omission",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-a",
           "review-b"
@@ -1612,7 +1612,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/sliver-plan-review-omission.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-review-omission.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1623,7 +1623,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-review-omission.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-review-omission.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "review-omission",
@@ -1641,7 +1641,7 @@
       "expected": "invalid",
       "host_context": {
         "host_task_identity": "review-forgery",
-        "host_task_temp_root": "/private/tmp",
+        "host_task_temp_root": "${SLIVER_HOST_TASK_TEMP_ROOT}",
         "expected_blocking_review_refs": [
           "review-a",
           "review-b"
@@ -1661,7 +1661,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/sliver-plan-review-forgery.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-review-forgery.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1672,7 +1672,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/sliver-plan-review-forgery.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/sliver-plan-review-forgery.md",
         "plan_target_kind": "task_temporary",
         "plan_persistence_scope": "current_task",
         "plan_task_identity": "review-forgery",
@@ -1742,7 +1742,7 @@
         "effect.effect_class": "local_reversible",
         "effect.required_tier": "local_reversible",
         "effect.granted_tier": "local_reversible",
-        "effect.exact_target": "/private/tmp/user-plan.md",
+        "effect.exact_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/user-plan.md",
         "effect.action": "plan_artifact",
         "loaded_owner_ids": [
           "routes",
@@ -1753,7 +1753,7 @@
         ],
         "materialize_plan": true,
         "plan_phase": "ready_to_write",
-        "plan_target": "/private/tmp/user-plan.md",
+        "plan_target": "${SLIVER_HOST_TASK_TEMP_ROOT}/user-plan.md",
         "plan_target_kind": "explicit_path",
         "plan_persistence_scope": "cross_session",
         "plan_task_identity": null,

@@ -16,6 +16,15 @@ from validation_support import ContractError, load_json_object
 
 ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
 CASES = ROOT / "tests/task-decision-cases.json"
+HOST_CONTEXT_FIELDS = {
+    "host_task_identity",
+    "host_task_temp_root",
+    "host_task_durable_root",
+    "authorized_explicit_plan_target",
+    "established_plan_target",
+    "expected_blocking_review_refs",
+    "expected_excluded_targets",
+}
 REQUIRED_CASE_IDS = (
     "button-spacing",
     "button-spacing-with-complex-nouns",
@@ -197,6 +206,49 @@ def materialize(base: dict[str, Any], patch: Any) -> dict[str, Any]:
     return result
 
 
+def host_task_root_aliases() -> dict[str, str]:
+    """Corpus 里的宿主根别名 → 本平台真实的绝对路径。
+
+    语料会随仓库分发到 POSIX 与 Windows 两边，而 `host_task_temp_root` 的契约断言
+    是「必须是一个绝对路径、且 plan_target 必须由它派生」——断言的是**形状**，不是
+    某个具体目录。所以语料只写别名，由求值器按平台展开：POSIX 拿到 /tmp 形态，
+    Windows 拿到盘符形态，两边跑的是同一条断言，语料里不再出现平台专属字面量。
+    """
+
+    durable = Path(tempfile.gettempdir()) / "sliver-durable"
+    return {
+        # 长的别名先匹配，避免短别名把它截断。
+        "$" + "{SLIVER_HOST_TASK_DURABLE_ROOT}": str(durable),
+        "$" + "{SLIVER_HOST_TASK_TEMP_ROOT}": str(tempfile.gettempdir()),
+        "/host/durable": str(durable),
+    }
+
+
+def resolve_host_task_root_alias(value: Any) -> Any:
+    if not isinstance(value, str):
+        return value
+    for alias, replacement in host_task_root_aliases().items():
+        if value.startswith(alias):
+            return replacement + value[len(alias) :]
+    return value
+
+
+def resolve_case_host_context(case_id: str, raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict) or set(raw) - HOST_CONTEXT_FIELDS:
+        raise ContractError(f"{case_id} host_context fields drifted")
+    return {
+        str(key): resolve_host_task_root_alias(value) for key, value in raw.items()
+    }
+
+
+def resolve_case_patch(case_id: str, raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ContractError(f"{case_id} patch must be an object")
+    return {
+        str(key): resolve_host_task_root_alias(value) for key, value in raw.items()
+    }
+
+
 def main() -> None:
     try:
         data = load_json_object(CASES)
@@ -227,18 +279,8 @@ def main() -> None:
                 raise ContractError(f"case {index} id must be a non-empty string")
             if case_id in materialized:
                 raise ContractError(f"duplicate case id: {case_id}")
-            decision = materialize(base, raw.get("patch", {}))
-            host_context = raw.get("host_context", {})
-            if not isinstance(host_context, dict) or set(host_context) - {
-                "host_task_identity",
-                "host_task_temp_root",
-                "host_task_durable_root",
-                "authorized_explicit_plan_target",
-                "established_plan_target",
-                "expected_blocking_review_refs",
-                "expected_excluded_targets",
-            }:
-                raise ContractError(f"{case_id} host_context fields drifted")
+            decision = materialize(base, resolve_case_patch(case_id, raw.get("patch", {})))
+            host_context = resolve_case_host_context(case_id, raw.get("host_context", {}))
             expected = raw.get("expected")
             if expected == "valid":
                 with warnings.catch_warnings(record=True) as caught:

@@ -12,8 +12,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from governance_baseline import BASELINE_STATE_DECLARED_UNAVAILABLE
 from live_evidence_isolation import required_live_input_paths
 from runtime_identity import RuntimeIdentityError, source_runtime_digest
+from runtime_required_assets import BASELINE_MANIFEST, UNAVAILABLE_MARKER
 from validation_support import (
     ContractError,
     UTF8_SUBPROCESS_KWARGS,
@@ -24,6 +26,75 @@ from validation_support import (
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 BUILD_SCRIPT = SOURCE_ROOT / "scripts/build_runtime_bundle.py"
 VALIDATE_SCRIPT = SOURCE_ROOT / "scripts/validate_runtime_bundle.py"
+MKFIFO_SKIP_REASON = (
+    "platform lacks mkfifo (os.mkfifo absent on Windows); fifo case not verified here"
+)
+# 本仓登记态：绑定基线对象历史上从未存在，任何候选包都取不到它。
+# 「基线对象不可得」这条通道的对照组必须给出一份**真的可取到**的基线，
+# 见 `make_trusted_baseline_available`。
+BASELINE_OBJECT_STATE = json.loads(
+    (SOURCE_ROOT / BASELINE_MANIFEST).read_text(encoding="utf-8")
+)["baseline_object_state"]
+_ANNOUNCED_PLATFORM_SKIPS: set[str] = set()
+
+
+def announce_platform_skip(reason: str) -> None:
+    """Print each platform skip once, so the run itself carries the platform marker."""
+
+    if reason in _ANNOUNCED_PLATFORM_SKIPS:
+        return
+    _ANNOUNCED_PLATFORM_SKIPS.add(reason)
+    print(f"PLATFORM SKIP: {reason}", flush=True)
+
+
+def make_trusted_baseline_available(root: Path) -> str:
+    """Bind `root` to a baseline Git object that really exists.
+
+    The checked-in baseline names a commit that never existed in this repository,
+    so the immutable-asset oracle can only answer UNVERIFIED. That makes every
+    "the removal must be rejected" assertion unevaluable. Committing the pristine
+    tree of `root` and re-declaring its own manifest as available restores a real
+    object to read, so the assertions are verified instead of skipped; a candidate
+    that removes an immutable asset still fails.
+    """
+
+    env = os.environ.copy()
+    env["GIT_AUTHOR_NAME"] = "sliver-baseline-fixture"
+    env["GIT_AUTHOR_EMAIL"] = "baseline-fixture@example.invalid"
+    env["GIT_COMMITTER_NAME"] = env["GIT_AUTHOR_NAME"]
+    env["GIT_COMMITTER_EMAIL"] = env["GIT_AUTHOR_EMAIL"]
+    for command in (
+        ["git", "init", "--quiet"],
+        ["git", "add", "--all"],
+        ["git", "commit", "--quiet", "--message", "baseline fixture"],
+    ):
+        subprocess.run(
+            command,
+            **UTF8_SUBPROCESS_KWARGS,
+            cwd=root,
+            env=utf8_child_env(env),
+            capture_output=True,
+            check=True,
+        )
+    revision = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        **UTF8_SUBPROCESS_KWARGS,
+        cwd=root,
+        env=utf8_child_env(env),
+        capture_output=True,
+        check=True,
+    ).stdout.strip()
+    manifest_path = root / BASELINE_MANIFEST
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["source_commit"] = revision
+    manifest["baseline_object_state"] = "available"
+    manifest.pop("baseline_object_unavailable_reason", None)
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    return revision
 
 
 class RuntimeBundleSafetyTests(unittest.TestCase):
@@ -63,6 +134,19 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
         alias.symlink_to(source / "references/runtime-adapter.md")
         return alias
 
+    def make_fifo(self, path: Path) -> None:
+        """Create the fifo mutation, or record an explicit platform skip for it.
+
+        本平台没有 mkfifo 时：**显式跳过这一个子用例并打印平台标记**，不删用例、
+        不静默 return、不用别的东西冒充 fifo（冒充会让「非普通文件必须被拒」这条
+        断言失去分辨力）。
+        """
+
+        if not hasattr(os, "mkfifo"):
+            announce_platform_skip(MKFIFO_SKIP_REASON)
+            self.skipTest(MKFIFO_SKIP_REASON)
+        os.mkfifo(path)
+
     def run_builder(
         self, output: Path, *, target: str = "codex", force: bool = False
     ) -> subprocess.CompletedProcess[str]:
@@ -99,8 +183,11 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                 "codex",
                 "--source-root",
                 str(source),
+                # 可信基线默认与 source 同源：拷贝出来的 source 必须带着它自己的
+                # （可求值的）基线对象，见 `make_trusted_baseline_available`；
+                # 指向本仓会退回「基线对象不可得」，让依赖该断言的用例失去分辨力。
                 "--trusted-base-root",
-                str(SOURCE_ROOT),
+                str(source),
             ],
             **UTF8_SUBPROCESS_KWARGS,
             env=utf8_child_env(),
@@ -339,9 +426,19 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                 cwd=project,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
             )
-            self.assertEqual(validated.returncode, 0, validated.stdout + validated.stderr)
+            # 本仓登记态下这一步只能得 exit 2（UNVERIFIED），不可能得 0：绑定基线对象
+            # 历史上从未存在，任何候选包都取不到它。用例不改判据、也不把 2 读成通过——
+            # 它如实记下「本该验证的那条断言在本仓无法求值」，见
+            # make_trusted_baseline_available 给出的可求值对照（只对 oracle 用例开放）。
+            self.assertEqual(BASELINE_OBJECT_STATE, BASELINE_STATE_DECLARED_UNAVAILABLE)
+            self.assertEqual(validated.returncode, 2, validated.stdout + validated.stderr)
+            self.assertIn(UNAVAILABLE_MARKER, validated.stdout)
+            self.assertEqual(
+                sorted(bundle.rglob("__pycache__")) + sorted(bundle.rglob("*.pyc")),
+                [],
+            )
             source_bytecode_after = {
                 path.relative_to(SOURCE_ROOT).as_posix()
                 for path in SOURCE_ROOT.rglob("*.pyc")
@@ -366,7 +463,7 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                         source / "references/does-not-exist.md"
                     )
                 else:
-                    os.mkfifo(source / "references/runtime.pipe")
+                    self.make_fifo(source / "references/runtime.pipe")
 
                 output = root / "sliver-vibe-coding"
                 result = self.run_source_builder(source, output)
@@ -420,7 +517,7 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                         target_is_directory=True,
                     )
                 else:
-                    os.mkfifo(bundle / "runtime.pipe")
+                    self.make_fifo(bundle / "runtime.pipe")
 
                 result = self.run_validator(bundle)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -441,6 +538,8 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = self.copy_source(root)
+            self.assertEqual(BASELINE_OBJECT_STATE, BASELINE_STATE_DECLARED_UNAVAILABLE)
+            make_trusted_baseline_available(source)
             manifest_path = source / "packaging/runtime-manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["core_trees"].remove("assets/project-design")

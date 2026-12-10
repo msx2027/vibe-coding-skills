@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
 import os
@@ -17,6 +16,28 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional, Tuple
+
+
+# 互斥锁后端按平台选择；两者都没有时 fail-closed，绝不降级成「无锁继续」。
+# POSIX：fcntl.flock（整文件建议锁）。Windows：msvcrt.locking（强制字节区间锁）。
+try:  # pragma: no cover - 分支由平台决定
+    import fcntl as _fcntl
+except ImportError:  # pragma: no cover - Windows
+    _fcntl = None  # type: ignore[assignment]
+try:  # pragma: no cover - 分支由平台决定
+    import msvcrt as _msvcrt
+except ImportError:  # pragma: no cover - POSIX
+    _msvcrt = None  # type: ignore[assignment]
+
+# msvcrt.locking 锁的是「从当前文件位置起 N 字节」的区间；解锁必须用同一区间，
+# 所以锁定/解锁两端共用这一个跨度常量。
+_WINDOWS_LOCK_SPAN = 1 << 16
+# 拿不到锁时的等待预算：Windows 的 LK_LOCK 只重试 10 次（其后抛 OSError），
+# 需要外层再兜住剩余预算；超时即抛错（fail-closed），不静默跳过临界区。
+_WINDOWS_LOCK_TIMEOUT_SECONDS = 30.0
+_WINDOWS_LOCK_RETRY_SECONDS = 0.05
+# 只有 POSIX 能表达「仅属主可读写」这个权限位事实。
+POSIX_OWNER_ONLY_MODES = hasattr(os, "fchmod")
 
 
 SCHEMA_VERSION = 1
@@ -177,7 +198,7 @@ def atomic_json(path: Path, value: Dict[str, Any]) -> None:
     )
     temporary = Path(temporary_name)
     try:
-        os.fchmod(descriptor, 0o600)
+        fchmod_descriptor(descriptor, 0o600)
         with os.fdopen(descriptor, "wb") as handle:
             handle.write(serialized)
             handle.flush()
@@ -230,20 +251,99 @@ def ensure_layout(data_root: Path) -> None:
     private_directory(sessions_root(data_root))
 
 
+def blocking_lock_backend() -> str:
+    """Return the real mutual-exclusion backend this platform provides.
+
+    「平台可用」不等于「锁能用」：这里返回的是真会加锁的实现名。返回 `unavailable`
+    时 `continuity_lock` 直接抛错——不存在「加锁失败就当成功」的降级路径。
+    """
+
+    if _fcntl is not None and hasattr(_fcntl, "flock"):
+        return "fcntl.flock"
+    if _msvcrt is not None and hasattr(_msvcrt, "locking"):
+        return "msvcrt.locking"
+    return "unavailable"
+
+
+def fchmod_descriptor(descriptor: int, mode: int) -> None:
+    """Apply owner-only POSIX bits to one open descriptor when the platform has them.
+
+    `os.fchmod` 只在 POSIX 存在（Windows 的 os 模块没有该属性）。Windows 无 POSIX
+    权限位可表达，此处按平台跳过；「跳过」这件事由 `POSIX_OWNER_ONLY_MODES`
+    显式暴露给调用方，所以没有哪条断言会因此被误记为通过。
+    """
+
+    if not POSIX_OWNER_ONLY_MODES:  # pragma: no cover - Windows
+        return
+    os.fchmod(descriptor, mode)
+
+
+def _windows_lock(descriptor: int, mode: int) -> None:
+    """One msvcrt.locking call over the shared byte span.
+
+    锁定/解锁端点必须是同一个区间：先 seek 到 0，再对同一跨度操作，否则解锁不会
+    释放已持有的区间（Windows 的区间锁不会在 close 时自动释放）。
+    """
+
+    assert _msvcrt is not None
+    os.lseek(descriptor, 0, os.SEEK_SET)
+    _msvcrt.locking(descriptor, mode, _WINDOWS_LOCK_SPAN)
+
+
+def _acquire_lock(descriptor: int) -> str:
+    backend = blocking_lock_backend()
+    if backend == "unavailable":
+        raise ContinuityError(
+            "no real file-locking backend on this platform: neither fcntl.flock "
+            "nor msvcrt.locking is available; refusing to run the continuity "
+            "critical section without mutual exclusion"
+        )
+    if backend == "fcntl.flock":
+        assert _fcntl is not None
+        _fcntl.flock(descriptor, _fcntl.LOCK_EX)
+        return backend
+    deadline = time.monotonic() + _WINDOWS_LOCK_TIMEOUT_SECONDS
+    while True:
+        try:
+            _windows_lock(descriptor, _msvcrt.LK_NBLCK)
+            return backend
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise ContinuityError(
+                    "timed out waiting for the continuity lock after "
+                    f"{_WINDOWS_LOCK_TIMEOUT_SECONDS:.0f}s; refusing to enter the "
+                    "critical section without mutual exclusion"
+                ) from None
+            time.sleep(_WINDOWS_LOCK_RETRY_SECONDS)
+
+
+def _release_lock(descriptor: int, backend: str) -> None:
+    if backend == "fcntl.flock":
+        assert _fcntl is not None
+        _fcntl.flock(descriptor, _fcntl.LOCK_UN)
+        return
+    _windows_lock(descriptor, _msvcrt.LK_UNLCK)
+
+
 @contextmanager
 def continuity_lock(data_root: Path) -> Iterator[None]:
+    ensure_layout(data_root)
     lock_path = continuity_root(data_root) / ".state.lock"
     flags = os.O_CREAT | os.O_RDWR
     if hasattr(os, "O_NOFOLLOW"):
         flags |= os.O_NOFOLLOW
     descriptor = os.open(lock_path, flags, 0o600)
+    backend = ""
     try:
-        os.fchmod(descriptor, 0o600)
-        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        fchmod_descriptor(descriptor, 0o600)
+        backend = _acquire_lock(descriptor)
         yield
     finally:
-        fcntl.flock(descriptor, fcntl.LOCK_UN)
-        os.close(descriptor)
+        try:
+            if backend:
+                _release_lock(descriptor, backend)
+        finally:
+            os.close(descriptor)
 
 
 def session_directory(data_root: Path, session_id: str) -> Path:
