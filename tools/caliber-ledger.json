@@ -98,7 +98,7 @@
           "include": ["README.md", "AGENTS.md", "SKILL.md", ".gitattributes", "docs/**", "skills/**", "scripts/**", "adapters/**", "tests/**", ".github/**", "tools/**"],
           "exclude": ["docs/archive/**", "provenance/**"],
           "forbid": ["归档冷存", "（2026-09-11 冷存）", "归档 zip 是只读历史", "恢复对应源项目检出"],
-          "note": "为什么不钉裸词「冷存」：现行正确口径本身就写作「不留冷存副本」，钉裸词会把真源句子一并判红，或逼得把真源句也豁免掉——那等于一盏只会误伤的灯。故只钉三种陈旧框法的字面。docs/HANDOFF-NEXT.md 第 372 行那条 2026-09-11 批次记录（zip 冷存 F:\\skiils\\_archive\\）按历史定性保留不删史，同批已就地加注终态说明；provenance/SOURCE-INVENTORY.json 的 note 字段同理由 exclude 豁免（登记面按当时口径留痕，其终态由 mirrors 钉存在）。"
+          "note": "为什么不钉裸词「冷存」：现行正确口径本身就写作「不留冷存副本」，钉裸词会把真源句子一并判红，或逼得把真源句也豁免掉——那等于一盏只会误伤的灯。故只钉三种陈旧框法的字面。docs/HANDOFF-NEXT.md §9「后续任务」里那条 2026-09-11 批次记录（三个源项目 zip 的冷存表述 + `F:\\skiils\\_archive\\`）按历史定性保留不删史，同批已就地加注终态说明。（2026-12-10 改：原按「第 372 行」定位——该文件同日把 §2 的过程记录移入文末附录 A，行号随即失效；行号定位必然随文档重构腐烂，故改为按节与内容定位，不再写行号。）provenance/SOURCE-INVENTORY.json 的 note 字段同理由 exclude 豁免（登记面按当时口径留痕，其终态由 mirrors 钉存在）。"
         }
       ]
     }
