@@ -52,17 +52,22 @@ function buildDocContext(root, cfg) {
   };
 }
 
-// E1/W1：H1 与文件名词/主题（归档区正文冻结只 warn；豁免目录跳过；owner 门面 error、其余 warn）
+// E1/W1：H1 与文件名词/主题（归档区整体豁免——冻结契约优先，见 checkH1Consistency 内注释；豁免目录跳过；owner 门面 error、其余 warn）
 function checkH1Consistency(ctx, problems) {
   const { mdAbs, mdRels, ownerMdSet, archiveDirRel, exemptFiles, exemptDirNames } = ctx;
   for (let i = 0; i < mdAbs.length; i++) {
     if (exemptFiles.has(normKey(mdRels[i]))) continue;
     if (dirname(mdRels[i]).split('/').some((s) => exemptDirNames.has(s))) continue;
-    const inArchive = mdRels[i].startsWith(archiveDirRel + '/');
+    // 2026-12-10：归档区整体豁免 W1。本仓「归档 = 正文一字不改、冻结留证」（见 docs/archive.md）与
+    // W1「H1 须含文件名词」在冻结卷上**互斥**——改 H1 就是改正文。契约优先：归档卷的 H1 是冻结当时的
+    // 事实，不是待修缺陷；对它持续告警等于挂一盏**永远无法消除的灯**，只会训练人忽略告警。
+    // 与既有口径一致：W2 早已「归档目录豁免」。归档的可见性仍由 E5（门面导航双向核对）把关，
+    // 归档入口仍由 --archive 的「未提交改动拒绝执行」把关。
+    if (mdRels[i].startsWith(archiveDirRel + '/')) continue;
     const { numbered, topic } = splitStem(basename(mdRels[i]).replace(/\.md$/, ''));
     const h1 = extractH1(readFileSync(mdAbs[i], 'utf8'));
     if (h1 && h1.includes(topic)) continue;
-    if (numbered || inArchive || !ownerMdSet.has(mdRels[i])) {
+    if (numbered || !ownerMdSet.has(mdRels[i])) {
       problems.warns.push({
         file: mdRels[i],
         message: numbered ? `W1 分卷 H1 未含主题「${topic}」` : `W1 文档 H1 未含文件名词「${topic}」`,

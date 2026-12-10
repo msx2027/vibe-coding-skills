@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [string]$RepositoryRoot,
@@ -82,7 +82,7 @@ $sourceOnly = @(Sort-ByIdOrdinal -Items @($records | Where-Object { $_.readiness
 $retired = @(Sort-ByIdOrdinal -Items @($records | Where-Object { $_.status -like 'retired-*' }))
 
 $lines = @()
-$lines += '# 能力索引（生成物）'
+$lines += '# CAPABILITY-INDEX — 能力索引（生成物）'
 $lines += ''
 $lines += '> 本文件由 `scripts/build-capability-index.ps1` 从 `provenance/CANONICAL-CATALOG.json` 生成；**禁止手工编辑**。'
 $lines += '> 分类唯一真源是 `provenance/SKILL-CLASSIFICATION.json`；改分类 = 改该文件后重生成 catalog。'

@@ -1,4 +1,4 @@
-# 能力索引（生成物）
+# CAPABILITY-INDEX — 能力索引（生成物）
 
 > 本文件由 `scripts/build-capability-index.ps1` 从 `provenance/CANONICAL-CATALOG.json` 生成；**禁止手工编辑**。
 > 分类唯一真源是 `provenance/SKILL-CLASSIFICATION.json`；改分类 = 改该文件后重生成 catalog。

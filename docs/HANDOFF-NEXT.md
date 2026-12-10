@@ -1,4 +1,4 @@
-# 交接必读：vibe-coding-skills 目标准完成手册
+# HANDOFF-NEXT — 交接必读：vibe-coding-skills 目标准完成手册
 
 > 这是**唯一**的交接入口（取代并覆盖本文件的历史版本）。`docs/archive/HANDOFF.md` 是历史留档（2026-09-12 移入 docs/archive/），冲突时以本文为准。
 > 本文自包含：新会话读完即可接手，不需要任何对话历史。请用 goal 模式按第 9 节推进到第 8 节定义的「完成」。
