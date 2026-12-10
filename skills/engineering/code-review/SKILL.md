@@ -8,7 +8,7 @@ description: 从固定点（commit、branch、tag 或 merge-base）开始，按 
 - **Standards** — 代码是否符合这个 repo 记录下来的 coding standards？
 - **Spec** — 代码是否忠实实现来源 issue / spec？
 
-两个轴线都作为**并行 sub-agents**运行，避免互相污染 context；然后这个 skill 聚合它们的 findings。
+两个轴线分开跑，避免互相污染 context；然后这个 skill 聚合它们的 findings。
 
 Issue tracker 应该已经提供给你；如果缺少 `docs/agents/issue-tracker.md`，向用户确认 issue 来源与 tracker 约定再继续，不要自行发明 tracker 规则（tracker 配置不随本包分发）。
 
@@ -20,7 +20,7 @@ Issue tracker 应该已经提供给你；如果缺少 `docs/agents/issue-tracker
 
 先捕获一次 diff command：`git diff <fixed-point>...HEAD`（three-dot，因此比较对象是 merge-base）。同时用 `git log <fixed-point>..HEAD --oneline` 记录 commits 列表。
 
-继续前，确认 fixed point 能解析（`git rev-parse <fixed-point>`），并且 diff 非空。错误 ref 或空 diff 应该在这里失败，而不是进入两个并行 sub-agents 后才失败。
+继续前，确认 fixed point 能解析（`git rev-parse <fixed-point>`），并且 diff 非空。错误 ref 或空 diff 应该在这里失败，而不是进入审查后才失败。
 
 ### 2. Identify the spec source
 
@@ -29,7 +29,7 @@ Issue tracker 应该已经提供给你；如果缺少 `docs/agents/issue-tracker
 1. Commit messages 中的 issue references（`#123`、`Closes #45`、GitLab `!67` 等）— 按 `docs/agents/issue-tracker.md` 中的 workflow 获取。
 2. 用户作为 argument 传入的 path。
 3. `docs/`、`specs/` 或 `.scratch/` 下与 branch name 或 feature 匹配的 spec 文件。
-4. 如果什么都找不到，询问用户 spec 在哪里。如果用户说没有 spec，**Spec** sub-agent 跳过并报告 “no spec available”。
+4. 如果什么都找不到，询问用户 spec 在哪里。如果用户说没有 spec，**Spec** 轴线跳过并报告 “no spec available”。
 
 ### 3. Identify the standards sources
 
@@ -55,23 +55,7 @@ Repo 中任何记录代码应该如何写的内容，例如 `CODING_STANDARDS.md
 - **Middle Man** — class 或 function 基本只是在继续委托。-> 删掉它，直接调用真实目标。
 - **Refused Bequest** — subclass 或 implementer 忽略或 override 了继承来的大部分内容。-> 去掉 inheritance，使用 composition。
 
-### 4. Spawn both sub-agents in parallel
-
-**Standards sub-agent prompt** — 包含：
-
-- 完整 diff command 和 commit list。
-- Step 3 中找到的 standards-source files 列表，**以及 Step 3 的 smell baseline 全文**；sub-agent 没有其他方式读取它。
-- Brief："Report — per file/hunk where relevant — (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls — documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
-
-**Spec sub-agent prompt** — 包含：
-
-- Diff command 和 commit list。
-- Spec 的 path 或已获取内容。
-- Brief："Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
-
-如果缺少 spec，跳过 Spec sub-agent，并在最终报告中说明。
-
-### 5. Aggregate
+### 4. Aggregate
 
 在 `## Standards` 和 `## Spec` headings 下展示两个 reports，可原样或轻微清理。**不要**合并或重新排序 findings；这两个轴线刻意保持分离（见 _Why two axes_）。
 

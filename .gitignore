@@ -22,3 +22,13 @@ _smoke/
 # 换机按 evidence/20260925-gate-hardening.md 的重挂手册重挂；ZCode 不读 .claude，两处都要挂）
 .claude/settings.json
 .zcode/config.json
+
+# Python 运行产物：保真树 governance/sliver-core/ 内不得落地缓存。
+# 该树的字节由 provenance/PROVENANCE-INTEGRITY.json 逐文件 sha256 + 树摘要登记，
+# 任何多余文件都会让 verify.ps1 的「来源快照完整性」判红，而那种红与快照内容无关。
+# 2026-12-10 实测：一次 pytest 在该树内写出 .pytest_cache/（5 文件），使 220 记录 → 225 实际判红。
+# 跑该树的 python 契约套件请加 `-p no:cacheprovider`，并设 PYTHONDONTWRITEBYTECODE=1。
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

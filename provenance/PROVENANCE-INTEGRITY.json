@@ -12,8 +12,8 @@
     {
       "name": "vibe-coding-skills",
       "path": "sources/vibe-coding-skills",
-      "fileCount": 553,
-      "treeHash": "sha256:73462289d20ffbb48e7039365b2188e2ab1e126ac9faa9e123a172a170e450da",
+      "fileCount": 546,
+      "treeHash": "sha256:7e96f684fb8e3e50d9f3e53b79b85846fed9cbfcf91cf0fdf9be8eac68602a16",
       "sourceRoot": "F:\\skiils工具\\vibe-coding-skills",
       "sourceKind": "not-a-git-checkout",
       "sourceRevision": null,
@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:f8f7a8171a30ddd3a74dfab5c1480cadee10eda4107c575a8af3dd3f07205269",
+      "treeHash": "sha256:eb5b88faafcbc563e89ba2263fe01dcbc5ac3b612e58079ff70fbd1dfe3150ed",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -106,7 +106,7 @@
         },
         {
           "path": "references/engineering-execution.md",
-          "patchedSha256": "e7a9f553a80c045c7f3016243dfa4cc173a8f512addd0ac01f3db76add26e5a4",
+          "patchedSha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816",
           "originalSha256": "79071c1d56fa32b230913cad71c4140587dbf7eb50c3ce7305dfbb282312b340",
           "patchId": "sliver-route-binding-capability-providers"
         },
@@ -162,6 +162,18 @@
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "owner 裁定把 governance/sliver-core 保真树换行由 CRLF 恢复为 LF 后重录：220 个文件逐字节剥离 CR，内容零差异（219 个纯换行转换，第 220 个 tests/execution-backbone-cases.json 同时撤销 d0_max_bytes 68000→67000、bounded_d1_max_bytes 保持 75000），总字节 2,525,899→2,474,202（−51,697，恰等于 CRLF 行数），fileCount 220 不变；树摘要由 sha256:35a40ec4b9aa0381… 更新为 sha256:f8f7a8171a30ddd3…，且与本仓门禁自身算法 Get-SnapshotTreeHash 实算逐字吻合、与隔离演练副本预测值一致。同批实测：UI_D0 67,420→66,839（回到上游预算 67,000 内，故 d0 上调撤销）、有界 D1 74,684→74,049（仍超 74,000 达 49，故 75,000 保留）；该树自带 110 条 python 契约测试在统一 UTF-8 环境下 failures 由 17 降至 2（残留 2 条同因：可信运行时基线 Git 对象 29695fe099c6b38c9b5c470abbb2e065fc1ff936 随源项目删除不可得，与换行无关，故该套件仍不可接入 CI）。本命名空间 7 个文件的 patchedSha256 与 4 个可由本仓库历史 blob 反查的 originalSha256 重录为 LF 形态；3 个 assets/* 模板（dcc25ed5…/10821d1c…/7dac5bfa…）的 originalSha256 在本仓库全部历史 blob 中 CRLF 与 LF 两种形态均无可匹配版本，只能来自已删除的来源项目，保持原值。runtime-import 命名空间 sliver-core-skill-md-projected-copy-boundary 只重录 patchedSha256=d0f1f1ac…，originalSha256 必须保持 35aebac3…——build-canonical-catalog.ps1 拿它跟 SKILL-INVENTORY.json 冻结值比对，这是唯一被机器强制的对换行敏感登记项。换行可复现性门禁（要求 -text 且索引==工作树）在 LF 下通过，sources/**、skills/** 未同步转换、混合状态仍绿。来源项目目录已不存在，录制脚本按设计 fail-closed 无法重跑，沿用 annotation 修订通道，并与 LOCAL-PATCHES.json、实际文件 sha256 双重对账。数字与落地清单见 evidence/20260928-eol-lf-rehearsal.md、evidence/20260928-eol-lf-landing.md。",
       "status": "LANDED"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "当日净状态重录（含一次加字后撤回，见 LOCAL-PATCHES.json 同名两条的 2026-12-10 记述）：①`sliver-route-binding-capability-providers`（references/engineering-execution.md）从 Internal Capability Providers 表删去 3 行已退役 provider（research／setup-pre-commit／handoff，实算 0 加 3 删）——这是该树**唯一**的真实变更；②`sliver-operating-law-declared-file-boundary`（SKILL.md）当日曾加「按需加载」说明与 `## Optional Orchestration Layer` 一节（实算 12 加 0 删），因该文件在 D0 加载集内、控制面已无余量（D0 预算 67,000，基线 UI_D0=66,839 占 99.76%，加字后 68,460／bounded_D1 75,670 双超），按本仓法条「不得上调预算、要零净增」由 owner 同日裁决整段撤回，规则改收在唯一 owner（入口 SKILL.md）；该文件净变更为 0，patchedSha256 恢复 d0f1f1ac…。树摘要由 sha256:f8f7a8171a30ddd3… 更新为 sha256:eb5b88faafcbc563…，fileCount 220 不变（未增删内容文件）；交叉核对：把 SKILL.md 与 references/engineering-execution.md 两处 sha256 换回登记旧值后按本仓门禁算法 Get-SnapshotTreeHash 重算，逐字等于 f8f7a817…，即该树除 EE 一处外零漂移。locallyPatchedPaths 的 SKILL.md 行由 7f659b7c… 改回 d0f1f1ac…，references/engineering-execution.md 保持 30f58b4c…，其余 5 行与全部 originalSha256 一字未动（86a54779…／79071c1d… 可在本仓库历史 blob 3e3bdfde…／3927022c… 中逐字节复算）。另记一条本次重算时实测的口径事实：不带 -B 跑 evaluate_execution_backbone.py 会在 governance/sliver-core/scripts/__pycache__/ 落 2 个 .pyc（git 已忽略），而本文件的树摘要算法不筛忽略项，树内文件数会变成 222≠220、摘要随之漂移；本次已删除该缓存后重算（verify.ps1 自己跑 python 时带 -B，见 scripts/verify.ps1:583，故门禁自身不触发）。同批实测：1e 控制面静态契约评测回到绿（`UI_D0=66839 bytes, bounded_D1_UI=74049 bytes`，exit 0），即本轮不因这两处改动新增任何红灯。runtime-import 命名空间 sliver-core-skill-md-projected-copy-boundary 只重录 patchedSha256=d0f1f1ac…（回到 2026-09-28 登记值），originalSha256 必须保持 35aebac3…（build-canonical-catalog.ps1:320-325 拿它跟 SKILL-INVENTORY.json 冻结值比对）。本批**未**改动 snapshots[vibe-coding-skills]：该树实测 553→546 文件、摘要已漂移，属本批之前既存状态、不由本次改动引起，也不经本通道补录以免洗白未登记漂移（根因已查明：HEAD 7951af2 修改/删除该树 32 个文件却未同步 inventory 与基线）。来源项目目录已不存在，record-provenance-integrity.ps1 按设计 fail-closed（第 72-75 行：来源不可用即 exit 2 拒绝写基线），故沿用 2026-09-12 annotation 修订通道，并与 LOCAL-PATCHES.json、实际文件 sha256 双重对账。",
+      "evidence": "无独立证据文（本批未新建文件，遵守本轮只改指定文件的约束）：证据内联于本 change 与 LOCAL-PATCHES.json 的同名三条登记，可复算命令为 git cat-file blob 3e3bdfde…／3927022c… 、git diff --no-index --numstat、Get-SnapshotTreeHash、python -B governance/sliver-core/scripts/evaluate_execution_backbone.py governance/sliver-core"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[vibe-coding-skills].fileCount + treeHash",
+      "change": "补登 7951af2「refactor(skills): 退役 review 门禁」一笔对只读保真快照的改动（owner 2026-12-10 拍板方案 A＝修这笔旧账；依据链见下）。事实：该笔在 sources/vibe-coding-skills/ 内删除 7 个文件（.claude/hooks/mark-review-needed.sh、codex-hooks/mark-review-needed.ps1、codex-hooks/mark-review-needed.sh、hooks/mark-review-needed.sh、tools/mark-review-clean.sh、tools/review-gate.sh、tools/test-review-policy.mjs）并改写 25 个文件（4 个 INDEX.md、快照自己的 AGENTS.md、hooks 与 codex-hooks 的 stop-gate/mark-source-change/pre-commit-check/run-hook、tools/pre-commit-gate.sh 与 3 个测试脚本、skills/code-review/references/output-style.md 与 review-profiles.md、skills/doc-sync-guardian/SKILL.md、skills/dev-builder/references/development-rules.md 与 workflow-continuous-development.md），fileCount 553→546，树摘要 73462289…→7e96f684…（与本仓门禁算法 Get-SnapshotTreeHash 对活树实算逐字吻合，该值亦即 verify.ps1 第 3 步长期打印的「实际」值）。凭什么认为是有意的、不是误改（三条独立凭据）：①该笔 commit message 自述改动清单与验证读数，并公开记下欠账——「verify.ps1 28/32；剩余 4 项为 provenance 基线：vibe 快照 553→546、3 个 skill 文档 sha 需上游源 F:/skiils工具/vibe-coding-skills 恢复后跑 record-provenance-integrity.ps1 重登记」，即改动有意、欠账自知、补登路径被点名；②同一笔已同步更新 provenance/LOCAL-PATCHES.json 的 3 条 runtime-import 条目（skills/product/doc-sync-guardian/SKILL.md originalSha256 5bd7272f→170db79d、patchedSha256 9c3afab4→492babaa；skills/product/dev-builder/references/development-rules.md 与 workflow-continuous-development.md 同形），说明快照改动与一等副本改动、登记更新是成对落地的，不是漂移；③verify.ps1 第 1c 步「导入副本与快照一致性」今日实测 PASS（318 文件，含 70 个已登记本地补丁），即快照与一等副本对全部导入项互证一致。同步动作：provenance/SKILL-INVENTORY.json 的 skills/doc-sync-guardian/SKILL.md 行 sha256 由 5bd7272f…（import 期历史值，保留于此以免失落）同步为快照实算 170db79d…——该文件是 scripts/build-skill-inventory.ps1 的生成物，而该脚本按设计 fail-closed（第 102-104 行：来源目录不存在即 throw），三源目录均已删除，故按「生成物只能再生、来源不可得时以现存活快照为唯一内容真源」（AGENTS.md）同步这一行；全量扫描（python -B 逐行对快照文件实算，81 行 source-side 行、0 缺失）确认过期行**仅此 1 行**，matt 侧 0 行、sliver 行与其注册 originalSha256 一致。残余口径缺口如实留报、不静默重写：provenance/VIBE-IMPORT.json 的 fileSha256 仍是 import 期的 553 行逐文件清单（其中 7 个路径已不存在、25 个哈希已变），它记录的是 import 时事实、当前无任何门禁消费它，是否把它也沿革为历史件属 owner 决策。**未**改动 snapshots[mattpocock-skills]／snapshots[sliver-core] 与 corroboration／recordedAt 等录制期字段。同批后续（另行实跑并登记于 verify 读数）：重生成 provenance/CANONICAL-CATALOG.json 使 catalog 追上活树。本批**未**改动任何门禁、校验器、白名单、预算或跳过表。",
+      "evidence": "依据链：commit 7951af2 自身 message（改动清单＋欠账自述）、该笔对 provenance/LOCAL-PATCHES.json 的 3 条同批更新、docs/20261210-simplification-plan.md §S-1 第 ④ 项（「对 7951af2 的 7 文件删除补登 PROVENANCE-INTEGRITY.json（走既有 annotations 通道…）」）、docs/20261210-external-audit-claim-ledger.md §9.1-9.2（独立审计：该笔改动了只读保真快照且未重录完整性登记、catalog 未重跑）；owner 2026-12-10 拍板补登。可复算命令：git show --name-status --format='' 7951af2 -- sources/vibe-coding-skills、git show 7951af2 -- provenance/LOCAL-PATCHES.json、Get-SnapshotFileRecords + Get-SnapshotTreeHash on sources/vibe-coding-skills"
     }
   ]
 }

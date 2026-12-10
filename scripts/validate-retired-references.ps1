@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory = $false)]
     # PS 5.1 的高级脚本（CmdletBinding）在 param 默认值里拿不到任何脚本路径表达式：
@@ -46,8 +46,15 @@ $textExtensions = @('.md', '.ps1', '.json', '.txt', '.html', '.css', '.js', '.te
 $snapshotPathRegex = [regex]::new('sources/[A-Za-z0-9_\-./]+', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 $patternCache = @{}
 foreach ($id in $retiredIds) {
-    # IgnoreCase：宿主对命令大小写不敏感的容忍度高于门禁漏报的代价；宁误报不漏报
-    $patternCache[$id] = [regex]::new('/' + [regex]::Escape($id) + '\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+    # 判据收窄（owner 2026-12-10 拍板）：原判据只卡后边界不卡前边界，任何 X/<id> 都算命令形态；
+    # 2026-12-10 退役数 23→26 后显影出 5 处假阳性（typography.csv 的字体分类名 Academic/Research；
+    # CHANGELOG.md 的 final/handoff；execution-liveness.md 的 context degradation/handoff 与 plan/handoff owner；
+    # runtime-adapter.md 的 context degradation/handoff），5 个文件在 HEAD 原样、未被改动。
+    # 新判据只排除「前面紧挨 ASCII 字母/数字/下划线/斜杠」的情形——不是放宽，是把两件事还给各自 owner：
+    # 本扫描器只负责 /id 命令形态；skills/ 起头的路径死引用由 scripts/check-skill-references.mjs 的 R4
+    #（「任何以 skills/ 起头的路径必须按字面存在」）拥有，该面实测 0 残留。
+    # IgnoreCase 不变：宿主对命令大小写不敏感的容忍度高于门禁漏报的代价。
+    $patternCache[$id] = [regex]::new('(?<![A-Za-z0-9_/])/' + [regex]::Escape($id) + '\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 }
 
 $errors = @()

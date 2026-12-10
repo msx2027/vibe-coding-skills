@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-10-02T00:44:05.3305732Z",
+  "generatedAt": "2026-12-10T05:46:22.0456513Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -335,7 +335,7 @@
         "files": [
           {
             "path": "skills/engineering/code-review/SKILL.md",
-            "sha256": "e7e7f5f2afcb4e8dc1ad203793e9c899dd556c196bd8ae06c4322ae9105a4b9b"
+            "sha256": "68ae51689224d413bcad3c87e263b6ce3443c90b8f9086d3dfaacf01e4764408"
           }
         ],
         "excluded": [
@@ -370,11 +370,11 @@
           },
           {
             "path": "skills/engineering/codebase-design/DESIGN-IT-TWICE.md",
-            "sha256": "6c923142630bb9de3113e2708604917e5ea51f725a876e9eefdb1cd75385f815"
+            "sha256": "bb2e0f5ae57fdd34abf3f660ad6382203cb36fdcc83a362f1aa604be16649fbe"
           },
           {
             "path": "skills/engineering/codebase-design/SKILL.md",
-            "sha256": "034a2108095725d36964b49c6160d7bc6c4189db8fdaacecb235bf50975db19d"
+            "sha256": "d77c7efa9056ef482be2271bdaeb274b8398e7863f8c882c2a770149a6424d88"
           }
         ],
         "excluded": [
@@ -647,7 +647,7 @@
           },
           {
             "path": "skills/product/dev-builder/references/development-rules.md",
-            "sha256": "7c527389ca7e19296a70b2a56ff32df35b80987428ad40b0765bb5c41db550ff"
+            "sha256": "01cfca5fc32b23d49726564fc23b8c1f819fa6f9828c2b7f1a5849dc822e4de3"
           },
           {
             "path": "skills/product/dev-builder/references/development-strategy.md",
@@ -675,7 +675,7 @@
           },
           {
             "path": "skills/product/dev-builder/references/workflow-continuous-development.md",
-            "sha256": "93034d342c513a63f7b2a66d05756b30375fd82091b64acd1fe4520642dac5b5"
+            "sha256": "56f91c1da9a3e3a0b54700f818505be50bdb137aab1af1df5747ae500b91f272"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-initialization.md",
@@ -1044,7 +1044,7 @@
         "files": [
           {
             "path": "skills/product/doc-sync-guardian/SKILL.md",
-            "sha256": "9c3afab48684385eee7135a4dedc2a84b89dd1358d91eeb47eb03f6b7b70156d"
+            "sha256": "492babaa67467ce936e039610e3bc6a5d4372b54a58a64dec8e3ee1863b4cf07"
           },
           {
             "path": "skills/product/doc-sync-guardian/references/caliber-ledger.md",
@@ -1067,7 +1067,7 @@
       "readiness": "accepted",
       "status": "accepted-product",
       "reason": "已验收产品/治理能力；进入 runtime 静态投影，写入仍受控制面 target-truth 约束",
-      "sourceSha256": "5bd7272fa432f93ca2bc23a57795fc1896d1dbbf962fded79239fac0f860f53c",
+      "sourceSha256": "170db79d2d33f9c00a4836c156fb6c9f37495ee2adfee02599f1b4980ea3eace",
       "writeAuthority": [
         "none"
       ]
@@ -1198,18 +1198,6 @@
             "sha256": "38f71485470e453e615aa9d6448546d3558f3f340f047ae5b60034dca7bc4396"
           },
           {
-            "path": "skills/event/experience-elevator/tools/test-experience-governance-anchor.mjs",
-            "sha256": "067adade43157265785d43f35464c47f93a023da1a9fd82caf8b09058e37c555"
-          },
-          {
-            "path": "skills/event/experience-elevator/tools/test-experience-governance-closure.mjs",
-            "sha256": "2d60dc2abefd9671e7cf87c515421bdfd2cf865b147ce3065d66b374460bd43b"
-          },
-          {
-            "path": "skills/event/experience-elevator/tools/test-experience-ledger-core.mjs",
-            "sha256": "f1deae1189b20fa1bcfd127f28adbfa6a1962ba7233dcfbabb1160a5110fc61a"
-          },
-          {
             "path": "skills/event/experience-elevator/tools/trusted-git.mjs",
             "sha256": "212b849e575d4b6745d7808721432cb54b37a9fdec7b76e4a9fc1b39bcb6aecc"
           }
@@ -1309,7 +1297,7 @@
         "files": [
           {
             "path": "skills/engineering/grilling/SKILL.md",
-            "sha256": "d32d56c99281ceea4e6e966dac7ed70d18fad038dfa025bf3bfdee2355ba3e14"
+            "sha256": "f586a7573d80fff666bd43c0e5237669b11d490e51385e098e8493875a1f594a"
           }
         ],
         "excluded": [
@@ -1333,29 +1321,14 @@
     {
       "id": "handoff",
       "source": "mattpocock-skills",
-      "path": "skills/engineering/handoff/SKILL.md",
-      "bundle": {
-        "scope": "directory",
-        "root": "skills/engineering/handoff",
-        "files": [
-          {
-            "path": "skills/engineering/handoff/SKILL.md",
-            "sha256": "285336265158b5c2e52303219dc7d89f74c0470251df75159abce486aeed35f3"
-          }
-        ],
-        "excluded": [
-          {
-            "path": "skills/engineering/handoff/agents/openai.yaml",
-            "reason": "宿主编排/版本控制资产（bundlePolicy.directoryExcludedSegments）"
-          }
-        ]
-      },
+      "path": "sources/mattpocock-skills/skills/productivity/handoff/SKILL.md",
+      "bundle": null,
       "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
       "invocation": "user-invoked",
       "domain": "user-tool",
-      "readiness": "accepted",
-      "status": "accepted-user-tool",
-      "reason": "用户显式工具；已验收并进入 runtime 静态投影",
+      "readiness": "retired",
+      "status": "retired-user-tool",
+      "reason": "OMP 原生已内置交接与回滚能力（memory / context_notes / checkpoint / rewind / --restore），本技能只剩重复编排；2026-12-10 减法审计判定为白造。；retiredAt 2026-12-10",
       "sourceSha256": "285336265158b5c2e52303219dc7d89f74c0470251df75159abce486aeed35f3",
       "writeAuthority": [
         "none"
@@ -1969,29 +1942,14 @@
     {
       "id": "research",
       "source": "mattpocock-skills",
-      "path": "skills/engineering/research/SKILL.md",
-      "bundle": {
-        "scope": "directory",
-        "root": "skills/engineering/research",
-        "files": [
-          {
-            "path": "skills/engineering/research/SKILL.md",
-            "sha256": "0b8941dafc8d4d5ad03f1836f03304689daf2759c2b85b373cf376e6351a5b26"
-          }
-        ],
-        "excluded": [
-          {
-            "path": "skills/engineering/research/agents/openai.yaml",
-            "reason": "宿主编排/版本控制资产（bundlePolicy.directoryExcludedSegments）"
-          }
-        ]
-      },
+      "path": "sources/mattpocock-skills/skills/engineering/research/SKILL.md",
+      "bundle": null,
       "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
       "invocation": "model-invoked-or-user-invoked",
       "domain": "primitive",
-      "readiness": "accepted",
-      "status": "accepted-primitive",
-      "reason": "已验收工程原语；进入 runtime 静态投影",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "reason": "真方法仅剩「用一手来源、每条 claim 标注 source」一句，随本条退役原因留痕，不另设新技能；其余内容为宿主后台 agent 用法，OMP task 已内置。；retiredAt 2026-12-10",
       "sourceSha256": "0b8941dafc8d4d5ad03f1836f03304689daf2759c2b85b373cf376e6351a5b26",
       "writeAuthority": [
         "none"
@@ -2007,7 +1965,7 @@
         "files": [
           {
             "path": "skills/engineering/resolving-merge-conflicts/SKILL.md",
-            "sha256": "519dbbc6e85baed0ef1b79277ade3f739568389c6c86fe96dcca0a2cec6fea2d"
+            "sha256": "3fd51a593fbd1a4dc720fea7ee0b3db56a9393a96eb7b8c8963335382a6363a8"
           }
         ],
         "excluded": [
@@ -2085,29 +2043,14 @@
     {
       "id": "setup-pre-commit",
       "source": "mattpocock-skills",
-      "path": "skills/engineering/setup-pre-commit/SKILL.md",
-      "bundle": {
-        "scope": "directory",
-        "root": "skills/engineering/setup-pre-commit",
-        "files": [
-          {
-            "path": "skills/engineering/setup-pre-commit/SKILL.md",
-            "sha256": "65a5739b72e044554f96d684367d1be84533c19a309e925687e77571cdbd0bf9"
-          }
-        ],
-        "excluded": [
-          {
-            "path": "skills/engineering/setup-pre-commit/agents/openai.yaml",
-            "reason": "宿主编排/版本控制资产（bundlePolicy.directoryExcludedSegments）"
-          }
-        ]
-      },
+      "path": "sources/mattpocock-skills/skills/misc/setup-pre-commit/SKILL.md",
+      "bundle": null,
       "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
       "invocation": "model-invoked-or-user-invoked",
       "domain": "primitive",
-      "readiness": "accepted",
-      "status": "accepted-primitive",
-      "reason": "已验收工程原语；进入 runtime 静态投影",
+      "readiness": "retired",
+      "status": "retired-primitive",
+      "reason": "husky/lint-staged/prettier 固定配方，零判断标准；且与本仓既有 pre-commit 护栏（FALLBACK 硬阻断 + hotspot 门禁）职责重叠。；retiredAt 2026-12-10",
       "sourceSha256": "65a5739b72e044554f96d684367d1be84533c19a309e925687e77571cdbd0bf9",
       "writeAuthority": [
         "none"
@@ -2309,7 +2252,7 @@
           },
           {
             "path": "governance/sliver-core/references/engineering-execution.md",
-            "sha256": "e7a9f553a80c045c7f3016243dfa4cc173a8f512addd0ac01f3db76add26e5a4"
+            "sha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816"
           },
           {
             "path": "governance/sliver-core/references/execution-liveness.md",

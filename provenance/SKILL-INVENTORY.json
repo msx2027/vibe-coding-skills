@@ -204,7 +204,7 @@
       "path": "skills\\doc-sync-guardian\\SKILL.md",
       "invocation": "user-invoked",
       "description": "仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `doc-sync-guardian`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；当代码、Skill、Hook、脚本、命令、目录结构或工作流规则发生变化，需要同步更新相关文档并阻止文...",
-      "sha256": "5bd7272fa432f93ca2bc23a57795fc1896d1dbbf962fded79239fac0f860f53c"
+      "sha256": "170db79d2d33f9c00a4836c156fb6c9f37495ee2adfee02599f1b4980ea3eace"
     },
     {
       "source": "vibe-coding-skills",

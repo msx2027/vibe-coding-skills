@@ -922,7 +922,8 @@ try {
     $projectionTargets = @(
         [pscustomobject]@{ StepName = 'Codex 静态投影 Build + Validate'; Builder = 'build-codex-runtime-projection.ps1' },
         [pscustomobject]@{ StepName = 'Claude 静态投影 Build + Validate'; Builder = 'build-claude-runtime-projection.ps1' },
-        [pscustomobject]@{ StepName = '宿主中性静态投影 Build + Validate'; Builder = 'build-shared-runtime-projection.ps1' }
+        [pscustomobject]@{ StepName = '宿主中性静态投影 Build + Validate'; Builder = 'build-shared-runtime-projection.ps1' },
+        [pscustomobject]@{ StepName = 'Oh My Pi 静态投影与安装契约'; Builder = 'build-omp-runtime-projection.ps1' }
     )
     # 6b 的数字对账要用投影实测总数（安装态文件数不是 catalog 能算出来的），在此顺手留下。
     $projectionTotals = @{}
@@ -939,6 +940,10 @@ try {
             }
             $validateParsed = ($validate.Output -join "`n") | ConvertFrom-Json
             if ($validateParsed.status -ne 'PASS') { throw ('validate status = ' + $validateParsed.status) }
+            if ($projectionTarget.Builder -eq 'build-omp-runtime-projection.ps1') {
+                & node --test (Join-Path $repoRoot 'tests/test-omp-runtime-projection.mjs') | Out-Host
+                if ($LASTEXITCODE -ne 0) { throw 'Oh My Pi 安装契约失败' }
+            }
             $projectionTotals[[string]$projectionTarget.Builder] = [int]$validateParsed.fileCounts.total
             Add-Result -Step $projectionTarget.StepName -Passed $true
         } catch {

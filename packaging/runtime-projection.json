@@ -58,6 +58,26 @@
       "freshSessionDiscoveryEvidence": "evidence/20260910-host-smoke-claude-discovery.md",
       "freshSessionSmoke": "PARTIAL; discovery verified, host trust and skill behavior still UNVERIFIED",
       "runtimeBundleValidation": "UNAVAILABLE; Sliver validate_runtime_bundle requires trusted baseline git object 29695fe099c6b38c9b5c470abbb2e065fc1ff936 which is absent from the local source checkout"
+    },
+    "omp": {
+      "status": "candidate-unverified; dedicated-host-install",
+      "skillName": "vibe-coding-skills-omp",
+      "overlayFiles": {
+        "adapters/omp/SKILL.md": "SKILL.md",
+        "adapters/omp/execution.md": "references/omp-execution.md",
+        "adapters/omp/tdd.md": "skills/engineering/tdd/SKILL.md"
+      },
+      "include": {
+        "runtimeRecords": "Same accepted catalog files as the shared bundle; only explicit OMP overlays replace their destinations.",
+        "projectEntry": "adapters/omp/SKILL.md"
+      },
+      "install": {
+        "root": "<repository-parent>/_adapters/omp/skills",
+        "customDirectories": "<repository-parent>/_adapters/omp/skills",
+        "ignoredSkills": ["vibe-coding-skills"],
+        "sharedSkillRootUnchanged": true
+      },
+      "freshSessionSmoke": "UNVERIFIED"
     }
   },
   "hostDiscovery": {

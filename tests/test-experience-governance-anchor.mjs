@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { renderLedgerMarkdown } from "./experience-ledger-core.mjs";
+import { renderLedgerMarkdown } from "../skills/event/experience-elevator/tools/experience-ledger-core.mjs";
 import {
   experienceHash,
   parseExperienceRegistry,
@@ -15,9 +15,8 @@ import {
   registryInfoFromRegistry,
   renderExperienceProjectionBlock,
   renderExperienceRegistryBlock,
-} from "./experience-managed-blocks.mjs";
+} from "../skills/event/experience-elevator/tools/experience-managed-blocks.mjs";
 
-const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // 真包根：从本目录向上找 provenance/CANONICAL-CATALOG.json（2026-09-29 工具迁移后，
 // skillsRoot 必须指向满足发布布局校验（skills/INDEX.md + tools/init-target-runtime.mjs）的
 // 真包根，而不是工具所在的经验电梯目录）。
@@ -31,6 +30,10 @@ const packageRoot = (() => {
   }
   throw new Error("向上 8 层未找到包根（provenance/CANONICAL-CATALOG.json）");
 })();
+// 2026-12-10：测试件自 skills/event/experience-elevator/tools/ 迁到 tests/。
+// repoRoot 的语义一直是「经验电梯技能根」（其中 tools/ 是技能自己的工具目录），
+// 迁址后不能再由本文件位置的上级推导，改由 packageRoot 定位——取值与迁移前完全相同。
+const repoRoot = path.join(packageRoot, "skills", "event", "experience-elevator");
 const runtimeTool = path.join(repoRoot, "tools", "init-target-runtime.mjs");
 const constitutionPath = "docs/项目治理/宪法设计.md";
 const ledgerPath = "docs/项目治理/经验治理.md";

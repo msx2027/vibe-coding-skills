@@ -403,38 +403,44 @@ function Get-HostOverlayFacts {
         [Parameter(Mandatory = $true)][string]$TargetName
     )
 
-    $manifestRelative = 'governance/sliver-core/packaging/runtime-manifest.json'
-    $manifestPath = Join-Path $Root ($manifestRelative.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
+    $isOmp = $TargetName -eq 'omp'
+    $manifestRelative = if ($isOmp) { 'packaging/runtime-projection.json' } else { 'governance/sliver-core/packaging/runtime-manifest.json' }
+    $manifestPath = Join-ContainedPath -Root $Root -RelativePath $manifestRelative
     if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
-        throw "缺少 Sliver runtime manifest: $manifestRelative"
+        throw "缺少 runtime manifest: $manifestRelative"
     }
     $manifest = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestPath | ConvertFrom-Json
-    if (-not ($manifest.PSObject.Properties.Name -contains 'targets')) {
-        throw "runtime manifest 缺少 targets: $manifestRelative"
+    if ($isOmp) {
+        $overlayFiles = $manifest.hosts.omp.overlayFiles
+        $controlPlaneRoot = ''
     }
-    if (-not ($manifest.targets.PSObject.Properties.Name -contains $TargetName)) {
-        throw "runtime manifest 缺少 target '$TargetName'（fail-closed）"
-    }
-    $target = $manifest.targets.$TargetName
-    if (-not ($target.PSObject.Properties.Name -contains 'overlay_files')) {
-        throw "target '$TargetName' 缺少 overlay_files（fail-closed）"
-    }
-
-    # 控制面根从 manifest 自身位置推导：<cpRoot>/packaging/runtime-manifest.json → <cpRoot>
-    $controlPlaneRoot = ($manifestRelative -replace '/packaging/runtime-manifest\.json$', '')
-    if ([string]::IsNullOrWhiteSpace($controlPlaneRoot) -or $controlPlaneRoot -eq $manifestRelative) {
-        throw "无法从 manifest 路径推导控制面根: $manifestRelative"
+    else {
+        if (-not ($manifest.PSObject.Properties.Name -contains 'targets')) {
+            throw "runtime manifest 缺少 targets: $manifestRelative"
+        }
+        if (-not ($manifest.targets.PSObject.Properties.Name -contains $TargetName)) {
+            throw "runtime manifest 缺少 target '$TargetName'（fail-closed）"
+        }
+        $target = $manifest.targets.$TargetName
+        if (-not ($target.PSObject.Properties.Name -contains 'overlay_files')) {
+            throw "target '$TargetName' 缺少 overlay_files（fail-closed）"
+        }
+        $overlayFiles = $target.overlay_files
+        $controlPlaneRoot = ($manifestRelative -replace '/packaging/runtime-manifest\.json$', '')
+        if ([string]::IsNullOrWhiteSpace($controlPlaneRoot) -or $controlPlaneRoot -eq $manifestRelative) {
+            throw "无法从 manifest 路径推导控制面根: $manifestRelative"
+        }
     }
 
     $facts = @()
-    foreach ($property in $target.overlay_files.PSObject.Properties) {
-        $destination = ([string]$property.Value).Replace('\', '/').TrimStart('/')
+    foreach ($property in $overlayFiles.PSObject.Properties) {
+        $destination = ConvertTo-SafeRelativePath -Path ([string]$property.Value) -Label 'overlay destination'
         if ([string]::IsNullOrWhiteSpace($destination)) {
             throw ("overlay 目标为空: " + [string]$property.Name)
         }
         # 重定位基准：除 agents/（宿主插件元数据）外，其余都是运行时 bundle 内部路径
-        $relativePath = if ($destination -like 'agents/*') { $destination } else { ($controlPlaneRoot + '/' + $destination) }
-        $sourceRelativePath = ('governance/sliver-core/' + ([string]$property.Name).Replace('\', '/').TrimStart('/'))
+        $relativePath = if ($isOmp -or $destination -like 'agents/*') { $destination } else { ($controlPlaneRoot + '/' + $destination) }
+        $sourceRelativePath = if ($isOmp) { ConvertTo-SafeRelativePath -Path ([string]$property.Name) -Label 'OMP overlay source' } else { ('governance/sliver-core/' + ([string]$property.Name).Replace('\', '/').TrimStart('/')) }
         $sourcePath = Join-ContainedPath -Root $Root -RelativePath $sourceRelativePath
         if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
             throw ("缺少宿主 overlay 源文件: " + $sourceRelativePath)
@@ -442,7 +448,7 @@ function Get-HostOverlayFacts {
         $facts += [pscustomobject]@{
             id = 'host-overlay-' + ($relativePath -replace '[^A-Za-z0-9]+', '-')
             kind = 'host-facts'
-            source = 'sliver-vibe-coding'
+            source = if ($isOmp) { 'vibe-coding-skills-omp' } else { 'sliver-vibe-coding' }
             sourceRevision = $null
             relativePath = $relativePath
             sourcePath = $sourcePath

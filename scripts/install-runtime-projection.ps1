@@ -1,7 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $false)]
-    [ValidateSet('Shared', 'Claude', 'Codex')]
+    [ValidateSet('Shared', 'Claude', 'Codex', 'Omp')]
     [string]$TargetHost = 'Shared',
 
     [Parameter(Mandatory = $false)]
@@ -34,6 +34,7 @@ Set-StrictMode -Version Latest
 #
 # 默认形态是 Shared（宿主中性，决策 #4）：共享根装不下两套宿主专属 overlay，
 # 一个槽位文件放不了两个宿主的内容；宿主专属投影只用于发布候选包装配。
+# OMP 使用独立入口名和仓库外的实体适配根，不写 ~/.omp/agent/skills 共享 junction。
 #
 # fail-closed：
 #   - 目标已存在且未给 -Force 时拒绝（不覆盖别人的目录）
@@ -44,10 +45,22 @@ Set-StrictMode -Version Latest
 $repoRoot = [System.IO.Path]::GetFullPath($RepositoryRoot)
 if (-not (Test-Path -LiteralPath $repoRoot -PathType Container)) { throw "RepositoryRoot 不存在: $repoRoot" }
 
+if ($TargetHost -eq 'Omp') {
+    if (-not $PSBoundParameters.ContainsKey('Name')) { $Name = 'vibe-coding-skills-omp' }
+    if ($Name -cne 'vibe-coding-skills-omp') {
+        throw 'Omp 的 Name 必须是 vibe-coding-skills-omp，与投影入口 frontmatter 保持一致。'
+    }
+}
+if ([string]::IsNullOrWhiteSpace($Name) -or $Name -ne $Name.Trim() -or $Name.EndsWith('.') -or
+    $Name.IndexOfAny([char[]]'\/:*?"<>|') -ge 0 -or $Name.IndexOfAny([System.IO.Path]::GetInvalidFileNameChars()) -ge 0) {
+    throw 'Name 必须是单个有效目录名，不允许路径分隔符、路径穿越或尾随空格／句点。'
+}
+
 $builderName = switch ($TargetHost) {
     'Codex' { 'build-codex-runtime-projection.ps1' }
     'Claude' { 'build-claude-runtime-projection.ps1' }
     'Shared' { 'build-shared-runtime-projection.ps1' }
+    'Omp' { 'build-omp-runtime-projection.ps1' }
 }
 $builder = Join-Path $repoRoot ('scripts/' + $builderName)
 if (-not (Test-Path -LiteralPath $builder -PathType Leaf)) { throw "缺少投影 builder: $builder" }
@@ -55,24 +68,44 @@ $manifestName = switch ($TargetHost) {
     'Codex' { 'codex-projection-manifest.json' }
     'Claude' { 'claude-projection-manifest.json' }
     'Shared' { 'shared-projection-manifest.json' }
+    'Omp' { 'omp-projection-manifest.json' }
 }
 $manifestSchema = switch ($TargetHost) {
     'Codex' { 'feisheng-codex-runtime-projection/v1' }
     'Claude' { 'feisheng-claude-runtime-projection/v1' }
     'Shared' { 'feisheng-shared-runtime-projection/v1' }
+    'Omp' { 'feisheng-omp-runtime-projection/v1' }
 }
 # 本仓库全部投影形态的标记集合：目录必须带其中之一的 manifest 才视为「我们的安装」。
 # 允许在同一位置于我们自己的形态之间切换（如 Claude 形态升级为 Shared 形态），但外人目录一个标记都没有，一律拒绝。
-$knownManifestNames = @('codex-projection-manifest.json', 'claude-projection-manifest.json', 'shared-projection-manifest.json')
-$knownManifestSchemas = @('feisheng-codex-runtime-projection/v1', 'feisheng-claude-runtime-projection/v1', 'feisheng-shared-runtime-projection/v1')
+$knownManifestNames = @('codex-projection-manifest.json', 'claude-projection-manifest.json', 'shared-projection-manifest.json', 'omp-projection-manifest.json')
+$knownManifestSchemas = @('feisheng-codex-runtime-projection/v1', 'feisheng-claude-runtime-projection/v1', 'feisheng-shared-runtime-projection/v1', 'feisheng-omp-runtime-projection/v1')
 
 if ([string]::IsNullOrWhiteSpace($InstallRoot)) {
-    # 默认装进宿主技能根。~/.claude/skills 在本机是指向共享适配根的 junction，
-    # 因此这一次安装同时服务 Claude 与 Codex；下面会把解析后的真实路径打印出来供审查。
-    $InstallRoot = Join-Path $env:USERPROFILE '.claude/skills'
+    if ($TargetHost -eq 'Omp') {
+        $InstallRoot = Join-Path (Split-Path -Parent $repoRoot) '_adapters/omp/skills'
+    } else {
+        # Shared／Claude／Codex 保持既有共享适配根行为。
+        $InstallRoot = Join-Path $env:USERPROFILE '.claude/skills'
+    }
 }
 $installRootFull = [System.IO.Path]::GetFullPath($InstallRoot)
-$targetPath = Join-Path $installRootFull $Name
+$targetPath = [System.IO.Path]::GetFullPath((Join-Path $installRootFull $Name))
+
+# builder 的 OutputRoot（安装位与临时投影）不得与仓库相互包含，拒绝发生在任何写入／删除之前。
+function Assert-OutsideRepository {
+    param([Parameter(Mandatory = $true)][string]$Directory)
+    $path = [System.IO.Path]::GetFullPath($Directory).TrimEnd([char[]]'\/')
+    $repository = $repoRoot.TrimEnd([char[]]'\/')
+    $separator = [System.IO.Path]::DirectorySeparatorChar
+    $comparison = [System.StringComparison]::OrdinalIgnoreCase
+    if ($path.Equals($repository, $comparison) -or
+        $path.StartsWith($repository + $separator, $comparison) -or
+        $repository.StartsWith($path + $separator, $comparison)) {
+        throw "投影 OutputRoot 不得与仓库重叠: $Directory"
+    }
+}
+Assert-OutsideRepository -Directory $targetPath
 
 # 技能根可能是 junction（本机 ~/.claude/skills → 共享适配根）：把真实目标一并报出来供审查，
 # 这样「一个根服务两个宿主」是可核对的，而不是只靠口头声明。
@@ -124,6 +157,25 @@ function Assert-PhysicalDirectory {
     }
 }
 
+function Assert-PhysicalAncestors {
+    param([Parameter(Mandatory = $true)][string]$Directory)
+    $current = [System.IO.Path]::GetFullPath($Directory)
+    while (-not [string]::IsNullOrEmpty($current)) {
+        Assert-PhysicalDirectory -Directory $current
+        $parent = [System.IO.Directory]::GetParent($current)
+        $current = if ($null -eq $parent) { $null } else { $parent.FullName }
+    }
+}
+
+if ($TargetHost -eq 'Omp') {
+    # 包括不存在的安装根之上的已存在祖先，也包括最终安装位；不能借父目录 junction 写进共享根。
+    Assert-PhysicalAncestors -Directory $targetPath
+}
+
+$stageRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('vibe-install-' + [guid]::NewGuid().ToString('N'))
+$projectionRoot = Join-Path $stageRoot 'projection'
+Assert-OutsideRepository -Directory $projectionRoot
+
 if ($Uninstall) {
     if (-not (Test-Path -LiteralPath $targetPath -PathType Container)) {
         [pscustomobject]@{ status = 'SKIPPED'; reason = 'not-installed'; installPath = $targetPath } | ConvertTo-Json -Depth 6 -Compress
@@ -159,8 +211,6 @@ if (Test-Path -LiteralPath $targetPath) {
 }
 
 # 2) 构建到仓库外的全新临时目录（builder 强制如此）
-$stageRoot = Join-Path $env:TEMP ('vibe-install-' + [guid]::NewGuid().ToString('N'))
-$projectionRoot = Join-Path $stageRoot 'projection'
 try {
     New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
     $buildJson = (& $builder -Mode Build -RepositoryRoot $repoRoot -OutputRoot $projectionRoot) -join "`n"
@@ -190,6 +240,7 @@ try {
     }
 
     # 3) 复制（只写目标目录这一个）
+    if ($TargetHost -eq 'Omp') { Assert-PhysicalAncestors -Directory $targetPath }
     New-Item -ItemType Directory -Force -Path $targetPath | Out-Null
     foreach ($item in @(Get-ChildItem -LiteralPath $projectionRoot -Force)) {
         Copy-Item -LiteralPath $item.FullName -Destination $targetPath -Recurse -Force

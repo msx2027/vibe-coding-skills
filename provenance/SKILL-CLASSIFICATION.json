@@ -80,6 +80,9 @@
     "retired-checker": "专项 checker 退役：依赖的目标项目基础设施未采纳"
   },
   "reasonsById": {
+                "setup-pre-commit": "husky/lint-staged/prettier 固定配方，零判断标准；且与本仓既有 pre-commit 护栏（FALLBACK 硬阻断 + hotspot 门禁）职责重叠。；retiredAt 2026-12-10",
+    "research": "真方法仅剩「用一手来源、每条 claim 标注 source」一句，随本条退役原因留痕，不另设新技能；其余内容为宿主后台 agent 用法，OMP task 已内置。；retiredAt 2026-12-10",
+    "handoff": "OMP 原生已内置交接与回滚能力（memory / context_notes / checkpoint / rewind / --restore），本技能只剩重复编排；2026-12-10 减法审计判定为白造。；retiredAt 2026-12-10",
     "vibe-code-review": "与已接入的 matt code-review 官方分工互补但强依赖 .vibe-docs.json 四字文档体系（未采纳）；matt 版已覆盖双轴审查（证据: evidence/20260911-capability-finalization.md）；retiredAt 2026-09-11",
     "shape": "与已接入的 design-brief-builder 高度同构（同一生态位两版），留已接者（证据: evidence/20260911-capability-finalization.md）；retiredAt 2026-09-11",
     "beginner-flow-guide": "vibe 总入口的新手路由器=第二路由器，与 route-catalog 唯一路由 owner 正面冲突；总入口已退役（证据: evidence/20260911-capability-finalization.md）；retiredAt 2026-09-11",
@@ -502,7 +505,7 @@
     },
     "handoff": {
       "domain": "user-tool",
-      "readiness": "accepted",
+      "readiness": "retired",
       "source": "mattpocock-skills",
       "writeAuthority": ["none"]
     },
@@ -633,7 +636,7 @@
     },
     "research": {
       "domain": "primitive",
-      "readiness": "accepted",
+      "readiness": "retired",
       "source": "mattpocock-skills",
       "writeAuthority": ["none"]
     },
@@ -664,7 +667,7 @@
     },
     "setup-pre-commit": {
       "domain": "primitive",
-      "readiness": "accepted",
+      "readiness": "retired",
       "source": "mattpocock-skills",
       "writeAuthority": ["none"]
     },

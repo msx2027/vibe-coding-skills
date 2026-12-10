@@ -7,15 +7,14 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { renderHookSignal } from "./detect-experience-signal.mjs";
-import * as ledgerCore from "./experience-ledger-core.mjs";
-import { parseExperienceRegistry, registryInfoFromRegistry } from "./experience-managed-blocks.mjs";
-import { commitTargetTransactionPhases } from "./target-doc-transaction.mjs";
+import { renderHookSignal } from "../skills/event/experience-elevator/tools/detect-experience-signal.mjs";
+import * as ledgerCore from "../skills/event/experience-elevator/tools/experience-ledger-core.mjs";
+import { parseExperienceRegistry, registryInfoFromRegistry } from "../skills/event/experience-elevator/tools/experience-managed-blocks.mjs";
+import { commitTargetTransactionPhases } from "../skills/event/experience-elevator/tools/target-doc-transaction.mjs";
 
-const repoRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // 真包根（2026-09-29 复活批）：工具迁移到 skills/event/experience-elevator/tools/ 后，
 // skillsRoot 必须指向满足发布布局校验（skills/INDEX.md + tools/init-target-runtime.mjs）的
-// 真包根；本目录下的 tools/*.mjs 模块路径则保持指向迁移后的真实位置。
+// 真包根；技能目录下的 tools/*.mjs 模块路径则保持指向迁移后的真实位置。
 const packageRoot = (() => {
   let dir = path.dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 8; i += 1) {
@@ -26,6 +25,10 @@ const packageRoot = (() => {
   }
   throw new Error("向上 8 层未找到包根（provenance/CANONICAL-CATALOG.json）");
 })();
+// 2026-12-10：测试件自 skills/event/experience-elevator/tools/ 迁到 tests/。
+// repoRoot 的语义一直是「经验电梯技能根」而非仓库根（其中 tools/ 是技能自己的工具目录），
+// 迁址后不能再由本文件位置的上级推导，改由 packageRoot 定位——取值与迁移前完全相同。
+const repoRoot = path.join(packageRoot, "skills", "event", "experience-elevator");
 const signalTool = path.join(repoRoot, "tools", "detect-experience-signal.mjs");
 const ledgerChecker = path.join(repoRoot, "tools", "check-experience-ledger.mjs");
 const runtimeTool = path.join(repoRoot, "tools", "init-target-runtime.mjs");

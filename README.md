@@ -10,9 +10,9 @@ One public entry · One main route · Exactly one owner per rule
 
 [![release-gate](https://github.com/msx2027/vibe-coding-skills/actions/workflows/release-gate.yml/badge.svg)](https://github.com/msx2027/vibe-coding-skills/actions/workflows/release-gate.yml)
 ![phase](https://img.shields.io/badge/phase-controlled%20run-3F6212)
-![runtime](https://img.shields.io/badge/skills-52%20runtime%20%2F%2082%20registered-0E7490)
+![runtime](https://img.shields.io/badge/skills-49%20runtime%20%2F%2082%20registered-0E7490)
 ![hosts](https://img.shields.io/badge/hosts-Claude%20Code%20%7C%20Codex-7C3AED)
-![gates](https://img.shields.io/badge/static%20gates-verify.ps1%2031%20steps-16A34A)
+![gates](https://img.shields.io/badge/static%20gates-verify.ps1%2032%20steps-16A34A)
 ![runtime](https://img.shields.io/badge/PowerShell-7%20%7C%205.1-5391FE?logo=powershell&logoColor=white)
 
 **简体中文** · [English](#english) · [架构图 Architecture](#architecture)
@@ -61,17 +61,17 @@ User goal → one main route → conditional lens / one or more internal capabil
 ### 当前状态（2026-09-11 闭环后受控运行）
 
 - 三个源项目已完成快照与全量校验并删除本体；仓库内 `sources/` 快照是**唯一内容真源**，逐文件 sha256 自证。
-- **82 条**来源技能全量登记定编：**52 条进入 runtime**（453 文件）、**23 条退役**（快照保留、可重走准入）、**7 条排除/兼容**。
+- **82 条**来源技能全量登记定编：**49 条进入 runtime**（447 文件）、**26 条退役**（快照保留、可重走准入）、**7 条排除/兼容**。
 - 纯中文自然语言触发（D2）与全链路路由（D3）已在真实宿主会话实测转绿。
 - Hook 适配器契约 v2：**纠错信号采集面已启用**（SessionStart 只读提醒 / UserPromptSubmit 采集 / `-Mode Digest` 消化标记）；治理门禁事件仍禁用归控制面。
 - **GitHub Actions CI 全绿**（`ubuntu-latest`：`verify.ps1` 静态门禁 + 发布候选包装配）。
 
 | 指标 | 数值 |
 |---|---|
-| 来源技能登记 / runtime / 退役 / 排除 | 82 / **52** / 23 / 7 |
-| Runtime bundle | 453 文件（catalog 逐文件 sha256 实测；安装态 455 = +根入口 +manifest。此数由 `verify.ps1` 数字对账步重算强制，改内容后忘记刷新即红） |
+| 来源技能登记 / runtime / 退役 / 排除 | 82 / **49** / 26 / 7 |
+| Runtime bundle | 447 文件（catalog 逐文件 sha256 实测；安装态 449 = +根入口 +manifest。此数由 `verify.ps1` 数字对账步重算强制，改内容后忘记刷新即红） |
 | 主路由 / Operation / Lens | 22 / 31 / 8 |
-| 静态门禁 | `verify.ps1` 默认 31 步（`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` 各 +1）；本表计数由「文档数字与实测一致」步重算、步数由末步自计，增删门禁不必再手抄 |
+| 静态门禁 | `verify.ps1` 默认 32 步（`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` 各 +1）；本表计数由「文档数字与实测一致」步重算、步数由末步自计，增删门禁不必再手抄 |
 | 本地提交关卡 | pre-commit 两项（密钥两档扫描 + 清单自检）；本机一次性接线 `git config core.hooksPath scripts/githooks`，fresh clone 需重跑；宿主 hook 接线与重挂手册见 `evidence/20260925-gate-hardening.md` |
 | CI | GitHub Actions · `ubuntu-latest` · 全绿 |
 
@@ -102,8 +102,8 @@ User goal → one main route → conditional lens / one or more internal capabil
 | 来源 | 角色 | 快照位置 | 登记 | 已接入 |
 |---|---|---|---|---|
 | sliver-vibe-coding | 控制面 | `governance/sliver-core/`（220 文件） | 1 | 1 |
-| vibe-coding-skills | 产品 / UI / 事件 / checker | `sources/vibe-coding-skills/`（553 文件） | 46 | 38 |
-| mattpocock-skills | 工程原语 | `sources/mattpocock-skills/`（136 文件） | 35 | 13 |
+| vibe-coding-skills | 产品 / UI / 事件 / checker | `sources/vibe-coding-skills/`（546 文件） | 46 | 38 |
+| mattpocock-skills | 工程原语 | `sources/mattpocock-skills/`（136 文件） | 35 | 10 |
 
 ### 修改可用集合（唯一流程）
 
@@ -158,6 +158,22 @@ git clone <repo> <新目录> && cd <新目录>
 pwsh -NoProfile -File scripts/verify.ps1 -IncludePackage
 ```
 
+### Oh My Pi 独立接入
+
+共享源码和其他 Agent 入口保持不变。Oh My Pi 使用单独生成的 `vibe-coding-skills-omp`，严格先测试再实现，只把技术测试边界交给 AI 决定；不启动旧宿主总协调、自动装配或共享会话反馈。
+
+```powershell
+pwsh -NoProfile -File scripts/install-runtime-projection.ps1 -TargetHost Omp -RepositoryRoot <repo> -DryRun
+pwsh -NoProfile -File scripts/install-runtime-projection.ps1 -TargetHost Omp -RepositoryRoot <repo>
+# 更新已安装的专用版时加 -Force；不要手改生成文件
+```
+
+默认安装位置是仓库父目录的 `_adapters/omp/skills/vibe-coding-skills-omp`。只在 OMP 配置中把该 `skills` 父目录加入 `skills.customDirectories`，把原 `vibe-coding-skills` 加入 `skills.ignoredSkills`；两项均保留原有其它值。不要改共享技能根的链接，不用同名覆盖留下旧版别名。新会话确认专用版存在、旧版缺席后才算切换成功。
+
+回退时恢复这两项配置的切换前值；若不再保留专用安装，使用 `install-runtime-projection.ps1 -TargetHost Omp -Uninstall`。该操作不删除共用仓库。安装与内容篡改保护由 `node --test tests/test-omp-runtime-projection.mjs` 验证，四种安装包由默认 `verify.ps1` 统一检查。
+
+退役路径：软拔＝恢复 OMP 加载配置；硬拔＝卸载专用安装，不动共享入口；保值＝专业技能、测试质量和项目规矩仍保留在共用仓库。当前发布不因此宣称旧宿主 Hook 或未实测的业务路径已验证。
+
 ### 文档治理工具（新项目接入）
 
 `scripts/check-doc-governance.mjs` 是面向任意目标项目的文档命名/归位治理检查器（零依赖 Node，可移植）：门面 H1 与文件名同步、docs 空目录残留、类目目录散落 md、全项目正文重名、门面导航双向登记、孤儿卷目录；并从 frontmatter（`status: completed|resolved|deprecated`）自动检测归档候选，归档经人确认后由 `--archive` 一键执行（git mv + 引用改链 + 归档门面登记；有未提交改动时拒绝执行）。
@@ -173,7 +189,7 @@ node scripts/init-doc-governance.mjs <目标项目根>
 | 文档 | 说明 |
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 统一架构：四个 owner、分层、不可物理合并的边界 |
-| [`docs/CAPABILITY-INDEX.md`](docs/CAPABILITY-INDEX.md) | 能力索引（生成物，52 条 runtime 权威快照） |
+| [`docs/CAPABILITY-INDEX.md`](docs/CAPABILITY-INDEX.md) | 能力索引（生成物，49 条 runtime 权威快照） |
 | [`docs/HANDOFF-NEXT.md`](docs/HANDOFF-NEXT.md) | 交接必读：目标准成手册与当前宿主状态 |
 | [`provenance/OWNER-LEDGER.json`](provenance/OWNER-LEDGER.json) | owner、投影和写入权限的机器可读记录 |
 | [`provenance/SOURCE-BASELINE.json`](provenance/SOURCE-BASELINE.json) | 三源快照树摘要基线 |
@@ -192,17 +208,17 @@ A unified AI collaboration runtime package for software projects. Externally the
 ### Current status (controlled run since 2026-09-11 closure)
 
 - The three source projects were snapshotted, fully verified, and deleted; the in-repo `sources/` snapshots are the **single source of content truth**, self-attested by per-file sha256.
-- **82** source skills fully registered and classified: **52 in runtime** (453 files), **23 retired** (snapshots kept; re-admission restarts the full gate), **7 excluded/compat**.
+- **82** source skills fully registered and classified: **49 in runtime** (447 files), **26 retired** (snapshots kept; re-admission restarts the full gate), **7 excluded/compat**.
 - Pure-Chinese natural-language triggering (D2) and end-to-end routing (D3) verified green in real host sessions.
 - Hook adapter contract v2: the **correction-signal collection surface is enabled** (SessionStart read-only reminder / UserPromptSubmit collection / `-Mode Digest` markers); governance gate events remain disabled and belong to the control plane.
 - **GitHub Actions CI is green** (`ubuntu-latest`: `verify.ps1` static gates + release-candidate packaging).
 
 | Metric | Value |
 |---|---|
-| Registered / runtime / retired / excluded | 82 / **52** / 23 / 7 |
-| Runtime bundle | 453 files (per-file sha256 measured in the catalog; installed projection 455 = + root entry + manifest. Recomputed by the `verify.ps1` number-reconciliation gate, so a stale figure fails the run) |
+| Registered / runtime / retired / excluded | 82 / **49** / 26 / 7 |
+| Runtime bundle | 447 files (per-file sha256 measured in the catalog; installed projection 449 = + root entry + manifest. Recomputed by the `verify.ps1` number-reconciliation gate, so a stale figure fails the run) |
 | Main routes / operations / lenses | 22 / 31 / 8 |
-| Static gates | `verify.ps1`, 31 steps by default (`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` add 1 each); the step count and the catalog-derived figures in this table are re-checked by those gates |
+| Static gates | `verify.ps1`, 32 steps by default (`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` add 1 each); the step count and the catalog-derived figures in this table are re-checked by those gates |
 | CI | GitHub Actions · `ubuntu-latest` · green |
 
 > [!WARNING]
@@ -232,8 +248,8 @@ Nine more arbitration/registry owners (`validation-gate`, `bug-rescue`, `ui-qual
 | Source | Role | Snapshot | Registered | Admitted |
 |---|---|---|---|---|
 | sliver-vibe-coding | Control plane | `governance/sliver-core/` (220 files) | 1 | 1 |
-| vibe-coding-skills | Product / UI / events / checkers | `sources/vibe-coding-skills/` (553 files) | 46 | 38 |
-| mattpocock-skills | Engineering primitives | `sources/mattpocock-skills/` (136 files) | 35 | 13 |
+| vibe-coding-skills | Product / UI / events / checkers | `sources/vibe-coding-skills/` (546 files) | 46 | 38 |
+| mattpocock-skills | Engineering primitives | `sources/mattpocock-skills/` (136 files) | 35 | 10 |
 
 ### Changing the available set (the only path)
 
@@ -306,7 +322,7 @@ node scripts/init-doc-governance.mjs <target-project-root>
 | Document | Description |
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Unified architecture: four owners, layering, non-mergeable boundaries |
-| [`docs/CAPABILITY-INDEX.md`](docs/CAPABILITY-INDEX.md) | Capability index (generated; authoritative snapshot of the 52 runtime skills) |
+| [`docs/CAPABILITY-INDEX.md`](docs/CAPABILITY-INDEX.md) | Capability index (generated; authoritative snapshot of the 49 runtime skills) |
 | [`docs/HANDOFF-NEXT.md`](docs/HANDOFF-NEXT.md) | Handoff manual: goal-completion playbook and current host state |
 | [`provenance/OWNER-LEDGER.json`](provenance/OWNER-LEDGER.json) | Machine-readable record of owners, projections, and write authority |
 | [`provenance/SOURCE-BASELINE.json`](provenance/SOURCE-BASELINE.json) | Tree-digest baseline of the three source snapshots |

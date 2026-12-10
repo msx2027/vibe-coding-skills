@@ -10,7 +10,7 @@
 // 下面的中文正文是给人看的投影。这个测试锁死：解析、静默 +1、达阀值判定、升档归零、
 // 正文投影重渲这几件事的行为契约。先 RED，后实现。
 //
-// 用法：node tools/test-experience-ledger-core.mjs
+// 用法：node tests/test-experience-ledger-core.mjs
 
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
@@ -26,7 +26,7 @@ import {
   elevateExperience,
   removeExperience,
   validateGovernedLedger,
-} from "./experience-ledger-core.mjs";
+} from "../skills/event/experience-elevator/tools/experience-ledger-core.mjs";
 
 function sha256(value) {
   return `sha256:${crypto.createHash("sha256").update(value, "utf8").digest("hex")}`;

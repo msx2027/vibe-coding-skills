@@ -79,9 +79,10 @@
         "scripts/build-codex-runtime-projection.ps1",
         "scripts/build-claude-runtime-projection.ps1",
         "scripts/build-shared-runtime-projection.ps1",
+        "scripts/build-omp-runtime-projection.ps1",
         "安装清单 shared-projection-manifest.json（install-runtime-projection.ps1）"
       ],
-      "note": "唯一共享构建/校验实现是 runtime-projection-guard.ps1（三个 builder 点源它）；packaging/runtime-projection.json 是策略/叙事文档（非生成物、非安装清单，历史时点段已有 HISTORICAL 标注）。"
+      "note": "唯一共享构建/校验实现是 runtime-projection-guard.ps1（四个 builder 点源它）；OMP overlay 唯一映射为 packaging/runtime-projection.json hosts.omp.overlayFiles，原宿主映射仍由 Sliver manifest 拥有；各安装清单均为生成物。"
     },
     {
       "id": "local-patch-registry",
