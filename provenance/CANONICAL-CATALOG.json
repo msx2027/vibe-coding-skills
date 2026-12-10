@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-10T14:42:12.3035924Z",
+  "generatedAt": "2026-12-10T16:01:20.8740882Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -17,7 +17,7 @@
         "files": [
           {
             "path": "skills/ui/adapt/SKILL.md",
-            "sha256": "82c247cb56f5848fd925a16bc8ea381e5ba863836aadae48f312b79df63134a3"
+            "sha256": "fba42cbb53c02550dc4aacf4b2019393153080842b4e4ce029a0a0cb003f5f5a"
           }
         ],
         "excluded": []
@@ -43,7 +43,7 @@
         "files": [
           {
             "path": "skills/ui/animate/SKILL.md",
-            "sha256": "a5ad08839100f08ee9ef834d0fb94e118abd08b50ec97c965c53db6616a1000b"
+            "sha256": "4f011dc4237e22e92a066d4c6c81f381de6b9de32e275a8e32660b4cf8ef7423"
           }
         ],
         "excluded": []
@@ -113,7 +113,7 @@
         "files": [
           {
             "path": "skills/checker/audit/SKILL.md",
-            "sha256": "c73e38d6de2f7df108c21b356fe1a05003947bf49880144b9537f544a0a97f7b"
+            "sha256": "cdec69198d08970181a6fa602ae20bdbf752350eef56fa3320b90cbf4edfa936"
           }
         ],
         "excluded": []
@@ -153,7 +153,7 @@
         "files": [
           {
             "path": "skills/ui/bolder/SKILL.md",
-            "sha256": "12881916d4a53ffe96c4de76d9a1e2288f169d2fe5026ca7d75003dfaa44ce4e"
+            "sha256": "9e8d4d13dad049ce17dd64131d6bc66de20556d01bd23164ea9147cae77aaecc"
           }
         ],
         "excluded": []
@@ -179,7 +179,7 @@
         "files": [
           {
             "path": "skills/ui/brand/SKILL.md",
-            "sha256": "995a142cf4c6ffadccd4cd1b62936a38e849a6fbad6031c982f357c42895a024"
+            "sha256": "5507e165d6f23e6ef6523bec1a248a81896189eb15383695d1384e42a2c09b42"
           },
           {
             "path": "skills/ui/brand/references/approval-checklist.md",
@@ -269,7 +269,7 @@
         "files": [
           {
             "path": "skills/product/bug-fixer/SKILL.md",
-            "sha256": "c60bf892b422afa3086390b436c65363e3ae2b7d444be1300f05562b68ec8c0a"
+            "sha256": "44907d205039654a0a56c6f1d38788fe56195c43c3416c2db9bc38196ddf4c79"
           }
         ],
         "excluded": []
@@ -295,7 +295,7 @@
         "files": [
           {
             "path": "skills/checker/clarify/SKILL.md",
-            "sha256": "69a975485176752e989f18821e8267a606d2fd8a334df772facfacedc78f30cb"
+            "sha256": "2c894ec7ad3bf3f642faad1e47f5f38e3eb6a1ba4aaeb52e84ff1abd5e815036"
           }
         ],
         "excluded": []
@@ -335,7 +335,7 @@
         "files": [
           {
             "path": "skills/engineering/code-review/SKILL.md",
-            "sha256": "68ae51689224d413bcad3c87e263b6ce3443c90b8f9086d3dfaacf01e4764408"
+            "sha256": "8e2db94b94c0eb3769c4cbe0223cb1b258ad954cace57242eacc77c947fee304"
           }
         ],
         "excluded": [
@@ -419,7 +419,7 @@
         "files": [
           {
             "path": "skills/ui/colorize/SKILL.md",
-            "sha256": "187d6e6edf24cda182b7d791af0208aa932d2962727615de9fbe2129c4461812"
+            "sha256": "08e26ce7b39768aa8c525006cafa860370ede577b01b153a6e63f0926921a2d8"
           }
         ],
         "excluded": []
@@ -445,7 +445,7 @@
         "files": [
           {
             "path": "skills/checker/critique/SKILL.md",
-            "sha256": "d16b07047d4c86203ba61e9de25bd47fe88280974c7635640c5d000bf9cd8f60"
+            "sha256": "fc6b13a2ef8eb78ec85f8bb4addf82c58bfe2fb4fbd0e41dbef92f72f01c8b7e"
           },
           {
             "path": "skills/checker/critique/reference/cognitive-load.md",
@@ -483,7 +483,7 @@
         "files": [
           {
             "path": "skills/ui/delight/SKILL.md",
-            "sha256": "dfed53ef2904c01dc63b49158986e1af2efd763d659d7b711985fff9920bd54b"
+            "sha256": "05a829fd21aacef8887cc6cd694cb8d99031b1edc74c36e9e624bd66469fd6b4"
           }
         ],
         "excluded": []
@@ -569,7 +569,7 @@
         "files": [
           {
             "path": "skills/ui/design-system/SKILL.md",
-            "sha256": "09674f9f90745ab5ff10ea35881f9babb48cfe9350fa5db1ab0017f17f31e602"
+            "sha256": "5876f337cf04b6694649004a009d612abef897243746ff2bced33c653dd8960b"
           },
           {
             "path": "skills/ui/design-system/references/component-specs.md",
@@ -983,7 +983,7 @@
         "files": [
           {
             "path": "skills/engineering/diagnosing-bugs/SKILL.md",
-            "sha256": "bd37e1e84f6a9c58a256c47081ae397f016d78645f74c6281a031d0bca1d4af1"
+            "sha256": "0c9bef6498f323adc1b2bd8cca2219bea2c6962da2d03fa1cb0f37d1557f191b"
           },
           {
             "path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
@@ -1018,7 +1018,7 @@
         "files": [
           {
             "path": "skills/ui/distill/SKILL.md",
-            "sha256": "c74c55bd1e048d5ac5048b404f88acdbad211d753124f0e0f4e8ee7e5b2dbdfb"
+            "sha256": "0b15e1c4d47373de607a370f5739f05c1106aaa2a474cfb4de6282580b16093e"
           }
         ],
         "excluded": []
@@ -1044,7 +1044,7 @@
         "files": [
           {
             "path": "skills/product/doc-sync-guardian/SKILL.md",
-            "sha256": "492babaa67467ce936e039610e3bc6a5d4372b54a58a64dec8e3ee1863b4cf07"
+            "sha256": "458c3b1e7953a8b2d5037664176768611c0b15c3bb0061dc18c085313e66e41d"
           },
           {
             "path": "skills/product/doc-sync-guardian/references/caliber-ledger.md",
@@ -1370,7 +1370,7 @@
         "files": [
           {
             "path": "skills/product/hotspot-governor/SKILL.md",
-            "sha256": "87d90bb6e0e0f1481e848dd85b0f9f24c4810881937c4cd1fd195c7a137f387e"
+            "sha256": "9faabf91e28641226b951bdfc11ece1600005a5ca86f73a684d192623f6583a9"
           },
           {
             "path": "skills/product/hotspot-governor/tools/check-hotspots.mjs",
@@ -1468,7 +1468,7 @@
           },
           {
             "path": "skills/ui/impeccable/SKILL.md",
-            "sha256": "1e0fd9983d37c09717d5385587d0c185e301a5be61657f373dd1aa7715bd7198"
+            "sha256": "bf08656a5f1333ff91e26c0b71139612eed38d0082b47e64efa50037ca364924"
           },
           {
             "path": "skills/ui/impeccable/reference/color-and-contrast.md",
@@ -1505,13 +1505,14 @@
           {
             "path": "skills/ui/impeccable/reference/ux-writing.md",
             "sha256": "0cd5e958d92be6e2331cb199d6ed5d98597aa20ec4922d4c3df56e7753cfc00c"
-          },
-          {
-            "path": "skills/ui/impeccable/scripts/cleanup-deprecated.mjs",
-            "sha256": "b37ab725f73b376b7d2a9c0b0dd976f5d4a4ad76b578d1110eb0c28e908b35a4"
           }
         ],
-        "excluded": []
+        "excluded": [
+          {
+            "path": "skills/ui/impeccable/scripts/cleanup-deprecated.mjs",
+            "reason": "接线审计「孤儿破坏性脚本」（本批 item 3）。零调用方：全仓实测只有 catalog / VIBE-IMPORT / VIBE-IMPORTS 的路径清单与它自己的 usage 行命中该名，没有任何执行面引用它。破坏性：自带 rmSync({recursive,force}) 与 unlinkSync，会递归删宿主 ~/.claude/skills、.cursor/skills、.agents/skills 等 harness 目录下名字命中 DEPRECATED_NAMES 且 SKILL.md 提到 impeccable 的条目，CLI 的 --write 分支就是真删（干跑另走分支）。它连用法都跑不起来：usage 行是没填的占位符 `{{scripts_path}}`（实测全仓只有它自己与两份快照含该串，没有任何安装器做占位符替换），而它的前置条件 skills-lock.json 与 node_modules/impeccable 在本包与下游都不存在（实测各 0 个）。判为净重：摘的是下发件里唯一的破坏性脚本，树上字节不动、可从快照逆向。"
+          }
+        ]
       },
       "sourceRevision": null,
       "invocation": "user-invoked",
@@ -1562,7 +1563,7 @@
         "files": [
           {
             "path": "skills/ui/layout/SKILL.md",
-            "sha256": "5e57e82a6376d10a3716f8af812bf18a5e729c2ca8d0eff82209cbf017c652f0"
+            "sha256": "4c7f5736c585d087c6dfa0988f27480bd6ed8995a0c34bf916418730bf6af6f6"
           }
         ],
         "excluded": []
@@ -1616,7 +1617,7 @@
         "files": [
           {
             "path": "skills/checker/optimize/SKILL.md",
-            "sha256": "a30162f5d56cc9b5f868e031ed911700ff40bba2bd975339dc116c39b732ec02"
+            "sha256": "4e700025d30073d62c62e771f4794ba602e8891cf94e967fb3c18dd11845b871"
           }
         ],
         "excluded": []
@@ -1642,7 +1643,7 @@
         "files": [
           {
             "path": "skills/ui/overdrive/SKILL.md",
-            "sha256": "384a7e063939f398d70ae9626033200c9f1eca866db9717a95cb37cc8576e537"
+            "sha256": "ca5e3dcce7d8aa97b44d70e59ab1c4f02a7bfe27049e8e6b14d13caef5cc1b42"
           }
         ],
         "excluded": []
@@ -1668,7 +1669,7 @@
         "files": [
           {
             "path": "skills/ui/polish/SKILL.md",
-            "sha256": "a6e2ac02862057b6dfe4c7d4a8f17d480cf6ffa711032c8b44e8c2e405742b8f"
+            "sha256": "93fa1d7a4eb958b19b62dc62fdfecff853961fdfb4bd9928bbc01ca9c749c691"
           },
           {
             "path": "skills/ui/polish/references/browser-acceptance.md",
@@ -1807,7 +1808,7 @@
         "files": [
           {
             "path": "skills/ui/quieter/SKILL.md",
-            "sha256": "12b3c296d5c2961f37891a88307712c9a4a5c03740563b728023c499c31739d1"
+            "sha256": "38bb6f2bcfa9ef23bc851843d22401c56d61d1915e552a6dff6982786702770f"
           }
         ],
         "excluded": []
@@ -1859,7 +1860,7 @@
         "files": [
           {
             "path": "skills/product/requirements-test-designer/SKILL.md",
-            "sha256": "bc23e710ec2679576135452eeb48dfcaa56698ad5ca1555559475223c7e402ea"
+            "sha256": "2d4740ebdb9cdd5afb17eaca2688881063c277d028ae67e69bc0df16ebed465a"
           },
           {
             "path": "skills/product/requirements-test-designer/references/api-contract-checklist.md",
@@ -1996,7 +1997,7 @@
         "files": [
           {
             "path": "skills/product/rule-harvester/SKILL.md",
-            "sha256": "0e441b969cd82ca3b2f5491eaff0ff93b0ff2fad091c33c573b5407bb0f91c89"
+            "sha256": "fc7740ca384a65bf97bacc0ce8481a1c260529046ec534e4e167427e72168edc"
           }
         ],
         "excluded": []
@@ -2460,7 +2461,7 @@
         "files": [
           {
             "path": "skills/engineering/tdd/SKILL.md",
-            "sha256": "c2c8a109315b728d3b68c5adf3a9f78bb3cf7f302d3f200a612c8e29f6404c38"
+            "sha256": "fa0c92bb91d7b68208e27723e8840db8653c7152f30ec9eff25dc1d937563be9"
           },
           {
             "path": "skills/engineering/tdd/mocking.md",
@@ -2513,7 +2514,7 @@
         "files": [
           {
             "path": "skills/product/test-automation/SKILL.md",
-            "sha256": "1288f145b395839c837f4a822ab1284fe3d37dfe5df8ba13e52ebdc72cdae4d2"
+            "sha256": "c8484786c0aed5351062d24d7dd0a862ecf7b1efbf53da1b48ce6073dd796139"
           },
           {
             "path": "skills/product/test-automation/references/framework-selection.md",
@@ -2607,7 +2608,7 @@
         "files": [
           {
             "path": "skills/ui/typeset/SKILL.md",
-            "sha256": "9f6cc162c098f0a767bea7fa3e38a62a4d52a21aa4b6da35d4e547f3ddb96de0"
+            "sha256": "50cdeedd825cac7f2fc6b981fbafbbf87583e4d491f79cb6a376b6dfce225850"
           }
         ],
         "excluded": []
@@ -2637,7 +2638,7 @@
           },
           {
             "path": "skills/ui/ui-styling/SKILL.md",
-            "sha256": "77cae2de4be5fe57954bff555990f7bc874a75a6a21eda0715a4202a06532bb0"
+            "sha256": "da88d45eee0cd02819ca0a51fb58f569ff1e162f6051bcab8f7b84218dd9c74d"
           },
           {
             "path": "skills/ui/ui-styling/canvas-fonts/ArsenalSC-OFL.txt",
@@ -2992,10 +2993,6 @@
             "sha256": "aba1c40ef84f43beea142ae310371e332541f39d973df90a71f1854823effda1"
           },
           {
-            "path": "skills/ui/ui-styling/scripts/requirements.txt",
-            "sha256": "b62ef815fabeca1bb7920f3b9f3bb7354c8142cb9ce622cf8c79a213d17bd824"
-          },
-          {
             "path": "skills/ui/ui-styling/scripts/shadcn_add.py",
             "sha256": "4f84e9c097948d4619fc0eeff597cfac529d0f3c8b4e22cae07016070253e33b"
           },
@@ -3004,7 +3001,12 @@
             "sha256": "fd0e7b96fdb0d24b9ac85e87aed1dae6a2399b6c508809b3db71a32696584511"
           }
         ],
-        "excluded": []
+        "excluded": [
+          {
+            "path": "skills/ui/ui-styling/scripts/requirements.txt",
+            "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零引用（实测只有本审计证据与 provenance 镜像提到它，技能正文与 references 一次都没指它）。它唯一可执行的一行 `pytest==9.0.3` 是 dev 依赖，而本包下发的该技能没有任何测试套件——下游照它装只会装到一个没有用例的测试运行器。删掉不丢信息：文件其余内容（无 Python 运行时依赖、Node 18+、shadcn CLI 必须钉精确版本且不得走 npx/.cmd shim）已逐条写在同目录 SKILL.md 的 Quick Start 与 Utility Scripts 节（SKILL.md:71-101、243-257）。判为净重。"
+          }
+        ]
       },
       "sourceRevision": null,
       "invocation": "user-invoked",
@@ -3027,7 +3029,7 @@
         "files": [
           {
             "path": "skills/product/ui-system-guardian/SKILL.md",
-            "sha256": "55962585db6c4d1f908872738d0f7b90b6783b86180fbb7aff2015bcdf76350b"
+            "sha256": "48fe648053f4107dd9dae1aa93023f7444089a1d97967de64e9c8ff5fa442e26"
           },
           {
             "path": "skills/product/ui-system-guardian/references/audit-rules.md",
@@ -3064,10 +3066,6 @@
             "sha256": "9074ba57171b79d56cfcc87266e7adc337a1616a15b98f9611f33b398a5a15bc"
           },
           {
-            "path": "skills/ui/ui-ux-pro-max/data/_sync_all.py",
-            "sha256": "b540b3a4f87598ae29048b3cceae1fc17b39b629aee2cbe5c802ffc7b48abf6d"
-          },
-          {
             "path": "skills/ui/ui-ux-pro-max/data/app-interface.csv",
             "sha256": "2a17ef810dab715ce1f339861817a8fbe3ccc38142b70517301e874803e838ac"
           },
@@ -3078,14 +3076,6 @@
           {
             "path": "skills/ui/ui-ux-pro-max/data/colors.csv",
             "sha256": "69ee8c1147b269599d20ca418bdd6f32563a9aa2d962fb9a9b8dec66bf7b1ba4"
-          },
-          {
-            "path": "skills/ui/ui-ux-pro-max/data/design.csv",
-            "sha256": "6f0ae42f16b3cbfa3f07050268387557859ff666e2651b1b82763f099d724b3f"
-          },
-          {
-            "path": "skills/ui/ui-ux-pro-max/data/draft.csv",
-            "sha256": "e190c796b707858a5436dc4c27f9ee9bb6618014ca73f533e423abe5ce9e4d06"
           },
           {
             "path": "skills/ui/ui-ux-pro-max/data/google-fonts.csv",
@@ -3212,7 +3202,20 @@
             "sha256": "f5cd217ae49290446ba727231df4d6086e9c1fc0c0a0a0ed08a0c6456b533ae6"
           }
         ],
-        "excluded": []
+        "excluded": [
+          {
+            "path": "skills/ui/ui-ux-pro-max/data/_sync_all.py",
+            "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零调用方，是上游维护者的一次性数据维护脚本：按 products.csv 重写 colors.csv / ui-reasoning.csv 并全体重新编号。下游若执行它，等于原地改写已下发的数据文件（不是读，是改）。判为净重。"
+          },
+          {
+            "path": "skills/ui/ui-ux-pro-max/data/design.csv",
+            "reason": "接线审计「孤儿件·零引用」（本批 item 4）。不在 scripts/core.py 的 CSV_CONFIG（11 个）也不在 STACK_CONFIG（16 个）里，scripts/design_system.py 只读 ui-reasoning.csv，因此唯一被 SKILL.md:31 指到的消费路径 scripts/search.py 永远取不到它；首行 `Bauhaus（包豪斯）` 也不是任何 CONFIG 的表头，机器读不了。判为净重：106 KB 不可达数据，不构成可执行引用。"
+          },
+          {
+            "path": "skills/ui/ui-ux-pro-max/data/draft.csv",
+            "reason": "接线审计「孤儿件·零引用」（本批 item 4）。同 design.csv 不在任何 CONFIG 里；且该文件**自己第一行**就写着「此文件仅作为设计备份/参考文档，当前搜索引擎与 CLI 不会读取或执行本文件内容」——上游自己宣告它不被消费，本条判据取自文件自身而非推断。判为净重。"
+          }
+        ]
       },
       "sourceRevision": null,
       "invocation": "user-invoked",
@@ -3401,6 +3404,28 @@
       ".git"
     ],
     "directoryExcludedReason": "agents/ 是宿主编排与插件资产（interface / display_name 等元数据），不是技能运行时内容，且与既有单文件投影行为一致；.git 是版本控制内部状态，永远不算技能内容。被排除的路径会记录在 catalog 的 bundle.excluded 里以便审查。",
+    "directoryExcludedPaths": [
+      {
+        "path": "skills/ui/impeccable/scripts/cleanup-deprecated.mjs",
+        "reason": "接线审计「孤儿破坏性脚本」（本批 item 3）。零调用方：全仓实测只有 catalog / VIBE-IMPORT / VIBE-IMPORTS 的路径清单与它自己的 usage 行命中该名，没有任何执行面引用它。破坏性：自带 rmSync({recursive,force}) 与 unlinkSync，会递归删宿主 ~/.claude/skills、.cursor/skills、.agents/skills 等 harness 目录下名字命中 DEPRECATED_NAMES 且 SKILL.md 提到 impeccable 的条目，CLI 的 --write 分支就是真删（干跑另走分支）。它连用法都跑不起来：usage 行是没填的占位符 `{{scripts_path}}`（实测全仓只有它自己与两份快照含该串，没有任何安装器做占位符替换），而它的前置条件 skills-lock.json 与 node_modules/impeccable 在本包与下游都不存在（实测各 0 个）。判为净重：摘的是下发件里唯一的破坏性脚本，树上字节不动、可从快照逆向。"
+      },
+      {
+        "path": "skills/ui/ui-ux-pro-max/data/design.csv",
+        "reason": "接线审计「孤儿件·零引用」（本批 item 4）。不在 scripts/core.py 的 CSV_CONFIG（11 个）也不在 STACK_CONFIG（16 个）里，scripts/design_system.py 只读 ui-reasoning.csv，因此唯一被 SKILL.md:31 指到的消费路径 scripts/search.py 永远取不到它；首行 `Bauhaus（包豪斯）` 也不是任何 CONFIG 的表头，机器读不了。判为净重：106 KB 不可达数据，不构成可执行引用。"
+      },
+      {
+        "path": "skills/ui/ui-ux-pro-max/data/draft.csv",
+        "reason": "接线审计「孤儿件·零引用」（本批 item 4）。同 design.csv 不在任何 CONFIG 里；且该文件**自己第一行**就写着「此文件仅作为设计备份/参考文档，当前搜索引擎与 CLI 不会读取或执行本文件内容」——上游自己宣告它不被消费，本条判据取自文件自身而非推断。判为净重。"
+      },
+      {
+        "path": "skills/ui/ui-ux-pro-max/data/_sync_all.py",
+        "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零调用方，是上游维护者的一次性数据维护脚本：按 products.csv 重写 colors.csv / ui-reasoning.csv 并全体重新编号。下游若执行它，等于原地改写已下发的数据文件（不是读，是改）。判为净重。"
+      },
+      {
+        "path": "skills/ui/ui-styling/scripts/requirements.txt",
+        "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零引用（实测只有本审计证据与 provenance 镜像提到它，技能正文与 references 一次都没指它）。它唯一可执行的一行 `pytest==9.0.3` 是 dev 依赖，而本包下发的该技能没有任何测试套件——下游照它装只会装到一个没有用例的测试运行器。删掉不丢信息：文件其余内容（无 Python 运行时依赖、Node 18+、shadcn CLI 必须钉精确版本且不得走 npx/.cmd shim）已逐条写在同目录 SKILL.md 的 Quick Start 与 Utility Scripts 节（SKILL.md:71-101、243-257）。判为净重。"
+      }
+    ],
     "forbiddenSegments": [
       "sources",
       ".agents",

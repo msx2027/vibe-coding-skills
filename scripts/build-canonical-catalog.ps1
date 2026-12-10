@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory = $true)]
     [string]$RepoRoot,
 
@@ -214,6 +214,36 @@ if ($bundleExcludedSegments.Count -eq 0 -or $bundleForbiddenSegments.Count -eq 0
     throw 'bundlePolicy 的 directoryExcludedSegments / forbiddenSegments 不能为空。'
 }
 
+# 逐文件摘除登记（bundlePolicy.directoryExcludedPaths）。
+# 为什么需要它：段级 directoryExcludedSegments 只能按「目录名」摘（agents / .git），
+# 表达不了「同一个目录里某一个文件不下发」。接线审计 2026-12-10 实测的那批孤儿件正是这一形态。
+# 为什么每条必须带 reason：摘除的理由要随产物走（写进 catalog 的 bundle.excluded[].reason），
+# 只把路径从清单里抹掉等于不留痕，下一个人只会把它读成「又一个没通电」。
+# 三处 fail-closed：缺 path、缺 reason、同一路径重复登记，一律 throw；
+# 登记了却没有任何 bundle 命中（路径写错／文件被移走／该记录已不在投影集合里）在下面统一 throw。
+$bundleExcludedPaths = @()
+$bundleExcludedPathReasons = @{}
+foreach ($item in @($bundlePolicySource.directoryExcludedPaths)) {
+    if ($null -eq $item -or -not ($item.PSObject.Properties.Name -contains 'path')) {
+        throw 'bundlePolicy.directoryExcludedPaths 条目缺少 path。'
+    }
+    $excludedPath = ([string]$item.path).Replace('\', '/')
+    if ([string]::IsNullOrWhiteSpace($excludedPath)) { throw 'bundlePolicy.directoryExcludedPaths 条目 path 为空。' }
+    if (-not ($item.PSObject.Properties.Name -contains 'reason')) {
+        throw ("bundlePolicy.directoryExcludedPaths 条目缺少 reason（每条摘除都必须写明理由）: " + $excludedPath)
+    }
+    $excludedReason = [string]$item.reason
+    if ([string]::IsNullOrWhiteSpace($excludedReason)) {
+        throw ("bundlePolicy.directoryExcludedPaths 条目 reason 为空（每条摘除都必须写明理由）: " + $excludedPath)
+    }
+    if ($bundleExcludedPathReasons.ContainsKey($excludedPath)) {
+        throw ("bundlePolicy.directoryExcludedPaths 重复登记: " + $excludedPath)
+    }
+    $bundleExcludedPathReasons[$excludedPath] = $excludedReason
+    $bundleExcludedPaths += $excludedPath
+}
+$script:bundleExcludedPathHits = @{}
+
 # 投影路径的禁止段 = bundlePolicy.forbiddenSegments + project-entry 的别名
 # （入口别名不得成为第二入口，也不得出现在运行时代码路径里）
 $entryAliasSegments = @()
@@ -401,6 +431,15 @@ function Get-BundlePlan {
             continue
         }
 
+        # 逐文件摘除：理由取自登记条目本身，原样写进 bundle.excluded[].reason。
+        # 放在段级检查之后、forbidden 检查之前——forbidden 是「绝不许出现在白名单里」的硬红线，
+        # 被显式摘除的文件本来就进不了白名单，不必再撞那条线。
+        if ($bundleExcludedPathReasons.ContainsKey($absoluteRelative)) {
+            $excluded += [pscustomobject]@{ path = $absoluteRelative; reason = $bundleExcludedPathReasons[$absoluteRelative] }
+            $script:bundleExcludedPathHits[$absoluteRelative] = $true
+            continue
+        }
+
         # 生成期 fail-closed：白名单文件不得落在投影明令禁止的路径段里
         foreach ($forbidden in $projectionForbiddenSegments) {
             if (Test-PathContainsSegment -RelativePath $absoluteRelative -Segment $forbidden) {
@@ -535,6 +574,15 @@ foreach ($property in $classification.skills.PSObject.Properties) {
     }
 }
 
+# bundlePolicy.directoryExcludedPaths 的过期登记检查（fail-closed）：
+# 登记了却没有任何 bundle 命中它，说明路径写错了、文件被移走、或它所属的记录已不在投影集合里。
+# 这时不 throw 的话，摘下发的意图会静默落空——文件照发，而登记本上写着「已摘除」。
+$unusedExcludedPaths = @($bundleExcludedPaths | Where-Object { -not $script:bundleExcludedPathHits.ContainsKey($_) })
+if ($unusedExcludedPaths.Count -gt 0) {
+    throw ('bundlePolicy.directoryExcludedPaths 登记过期（没有任何 bundle 命中）: ' + ($unusedExcludedPaths -join ', ') +
+        ' —— 路径写错／文件已被移走／该记录已不在 acceptedStatuses 里；改对或删除该条登记。')
+}
+
 # 记录排序：必须跨 PowerShell 版本确定，因此用 ordinal（码位）排序。
 # 不能用 `Sort-Object id`：records 是 OrderedDictionary，那样是静默 no-op；
 # 也不能用 culture-aware 排序（ICU vs NLS 对 `-` 等标点的权重不同，已实测出跨版本差异）。
@@ -616,6 +664,9 @@ $output = [ordered]@{
         directoryScopePattern = $importedSkillDirectoryPattern
         directoryExcludedSegments = @($bundleExcludedSegments)
         directoryExcludedReason = [string]$bundlePolicySource.directoryExcludedReason
+        directoryExcludedPaths = @($bundleExcludedPaths | ForEach-Object {
+            [ordered]@{ path = $_; reason = [string]$bundleExcludedPathReasons[$_] }
+        })
         forbiddenSegments = @($projectionForbiddenSegments)
         note = [string]$bundlePolicySource.note
     }

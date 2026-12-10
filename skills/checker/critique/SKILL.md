@@ -1,6 +1,6 @@
 ---
 name: critique
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `critique`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user asks to review, critique, evaluate, or...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `critique`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user asks to review, critique, evaluate, or give design feedback on an interface, with two independent assessments aggregated into a single report.'
 version: 2.1.1
 user-invocable: false
 argument-hint: "[area (feature, page, component...)]"
@@ -22,8 +22,8 @@ disable-model-invocation: true
 
 ### Step 1: Preparation
 
-Invoke /impeccable, which contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding. If no design context exists yet, you MUST run /impeccable teach first. Additionally gather: what the interface is trying to accomplish.
-Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip `/impeccable teach`; when context is missing and materially affects the design direction, teach remains mandatory.
+Read `skills/ui/impeccable/SKILL.md`, which contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding. If no design context exists yet, you MUST follow that file's `teach` flow first. Additionally gather: what the interface is trying to accomplish.
+Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip that `teach` flow; when context is missing and materially affects the design direction, teach remains mandatory.
 
 ### Step 2: Gather Assessments
 

@@ -902,6 +902,29 @@
         "agents",
         ".git"
       ],
+      "directoryExcludedPaths": [
+        {
+          "path": "skills/ui/impeccable/scripts/cleanup-deprecated.mjs",
+          "reason": "接线审计「孤儿破坏性脚本」（本批 item 3）。零调用方：全仓实测只有 catalog / VIBE-IMPORT / VIBE-IMPORTS 的路径清单与它自己的 usage 行命中该名，没有任何执行面引用它。破坏性：自带 rmSync({recursive,force}) 与 unlinkSync，会递归删宿主 ~/.claude/skills、.cursor/skills、.agents/skills 等 harness 目录下名字命中 DEPRECATED_NAMES 且 SKILL.md 提到 impeccable 的条目，CLI 的 --write 分支就是真删（干跑另走分支）。它连用法都跑不起来：usage 行是没填的占位符 `{{scripts_path}}`（实测全仓只有它自己与两份快照含该串，没有任何安装器做占位符替换），而它的前置条件 skills-lock.json 与 node_modules/impeccable 在本包与下游都不存在（实测各 0 个）。判为净重：摘的是下发件里唯一的破坏性脚本，树上字节不动、可从快照逆向。"
+        },
+        {
+          "path": "skills/ui/ui-ux-pro-max/data/design.csv",
+          "reason": "接线审计「孤儿件·零引用」（本批 item 4）。不在 scripts/core.py 的 CSV_CONFIG（11 个）也不在 STACK_CONFIG（16 个）里，scripts/design_system.py 只读 ui-reasoning.csv，因此唯一被 SKILL.md:31 指到的消费路径 scripts/search.py 永远取不到它；首行 `Bauhaus（包豪斯）` 也不是任何 CONFIG 的表头，机器读不了。判为净重：106 KB 不可达数据，不构成可执行引用。"
+        },
+        {
+          "path": "skills/ui/ui-ux-pro-max/data/draft.csv",
+          "reason": "接线审计「孤儿件·零引用」（本批 item 4）。同 design.csv 不在任何 CONFIG 里；且该文件**自己第一行**就写着「此文件仅作为设计备份/参考文档，当前搜索引擎与 CLI 不会读取或执行本文件内容」——上游自己宣告它不被消费，本条判据取自文件自身而非推断。判为净重。"
+        },
+        {
+          "path": "skills/ui/ui-ux-pro-max/data/_sync_all.py",
+          "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零调用方，是上游维护者的一次性数据维护脚本：按 products.csv 重写 colors.csv / ui-reasoning.csv 并全体重新编号。下游若执行它，等于原地改写已下发的数据文件（不是读，是改）。判为净重。"
+        },
+        {
+          "path": "skills/ui/ui-styling/scripts/requirements.txt",
+          "reason": "接线审计「孤儿件·零引用」（本批 item 4）。全仓零引用（实测只有本审计证据与 provenance 镜像提到它，技能正文与 references 一次都没指它）。它唯一可执行的一行 `pytest==9.0.3` 是 dev 依赖，而本包下发的该技能没有任何测试套件——下游照它装只会装到一个没有用例的测试运行器。删掉不丢信息：文件其余内容（无 Python 运行时依赖、Node 18+、shadcn CLI 必须钉精确版本且不得走 npx/.cmd shim）已逐条写在同目录 SKILL.md 的 Quick Start 与 Utility Scripts 节（SKILL.md:71-101、243-257）。判为净重。"
+        }
+      ],
+      "directoryExcludedPathsNote": "段级 directoryExcludedSegments 只能按目录名摘（agents/.git），表达不了「同一目录里某一个文件不下发」。本数组是逐文件摘除的显式登记，是 SKILL-CLASSIFICATION.json 的 bundlePolicy 的一部分，由 build-canonical-catalog.ps1 在生成目录单位白名单时消费：命中即从该记录的 bundle.files 移出、连同本条自己的 reason 写进 catalog 的 bundle.excluded[]（理由随产物走，不是只在分类真源里）。生成期 fail-closed：缺 path 或缺 reason 一律 throw；登记了却没有任何 bundle 命中（路径写错／文件被移走／该记录已不在投影集合里）同样 throw，登记过期不得静默当成通过。",
       "directoryExcludedReason": "agents/ 是宿主编排与插件资产（interface / display_name 等元数据），不是技能运行时内容，且与既有单文件投影行为一致；.git 是版本控制内部状态，永远不算技能内容。被排除的路径会记录在 catalog 的 bundle.excluded 里以便审查。",
       "forbiddenSegments": [
         "sources",

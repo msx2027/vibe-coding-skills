@@ -36,11 +36,11 @@
 > 下游普查与「查实不修」登记等过程记录，已**原样移入文末附录 A**（文字未改写、未删减，只搬家；本节＋附录 A 合计即原文全部文字）。
 - 门禁：`verify.ps1` 默认 **35 步**（全开 38 步）；逐批新增了哪道门、为什么加，见文末**附录 A**。
 - 受管块（`target-runtime`）的版本轨迹与下游各根刷新读数、四路复核后的批次回填与待拍板项、「查实不修」清单：见文末**附录 A**。
-- 分类：**82 条记录**，能力定编收口（2026-09-11）：**49 条 runtime 已接入**（控制面 1 + matt 10 + vibe 38）/**26 条 retired**/**7 条排除或兼容**；runtime bundle 共 **447** 文件（catalog 重算，2026-12-10 实测）
+- 分类：**82 条记录**，能力定编收口（2026-09-11）：**49 条 runtime 已接入**（控制面 1 + matt 10 + vibe 38）/**26 条 retired**/**7 条排除或兼容**；runtime bundle 共 **442** 文件（catalog 重算，2026-12-10 实测）
 - 路由：22 条主路由 / 31 个 operation / **8 个 lens**（`lens-catalog` 实测）
 - 路由绑定：**38/38**（每条已接入技能在路由 owner 里唯一命中，门禁步骤 `3b)` 强制）
 - 控制面包：**75 文件**（9 core_files + 44 references + 22 assets）
-- 宿主（本机）：共享根 `F:\skiils\_adapters\shared\skills`（`~/.claude/skills`、`~/.agents/skills`、`~/.omp/agent/skills` **三处都是它的 junction**）**70 项**（2026-12-10 实测：69 个链接 + 1 个实体目录；143 条为 2026-10-01 口径、112 条为 2026-09-11 定编批口径，均已作废）。**本机宿主是真正的投影安装位**：共享根里的 `vibe-coding-skills` 实测是**实体目录，449 文件、带 `shared-projection-manifest.json`**，顶层仅 `governance/` · `skills/` · `SKILL.md` · manifest——**不是**回指仓库根的 junction（2026-12-10 之前是那种形态，当日改为精选投影，并实测自查 `upToDate=true`、448/448 零差异；旧口径「穿透 1882 个文件＝仓库工作树本体」随之作废）。故「改完仓库要重装投影才在宿主生效」这条**在本机成立**，自查命令见第 12 节。投影形态复核：把安装根指向一个实体目录跑 `install-runtime-projection.ps1 -Force`，得到 `vibe-coding-skills` **449 文件**（DRY-RUN 与 INSTALLED 双跑均 `validated=true`；装后 `doc-sync-guardian/SKILL.md` 哈希与仓内全等、`references/caliber-ledger.md` 在场、被删的那条死依赖不在场——即内容已是最新，此前挂在交接文档里的「宿主内容待再刷」是误判，已作废）。同一次核查还暴露一条真实危险：拿默认根 `-InstallRoot ~/.claude/skills` 跑 `-Force`，安装位正是那条回指仓库的 junction，原脚本的下一步就是 `Remove-Item -Recurse`——放行等于删掉仓库本体连同未提交工作树；当场拦住它的是「目标必须带本仓库投影 manifest 标记」这道既有门，同批另补一道重解析点门（`Assert-PhysicalDirectory`，判 `Attributes -band ReparsePoint`，安装与卸载两路都过），使这类位置在任何 manifest 状态下都 fail-closed。口径说明：**447** = catalog 登记的 runtime bundle 文件数（逐文件 sha256 门禁对象）；**449** = 部署态 = 447 + 根入口 `SKILL.md` + `shared-projection-manifest.json`（仅存在于安装位）。两数并存不是漂移；自 2026-09-28 起这两个数连同投影实测总数由「文档数字与实测一致」步重算强制，历史值 420/422（2026-09-12 口径）与 README 历史值 432（2026-09-18 口径）已作废
+- 宿主（本机）：共享根 `F:\skiils\_adapters\shared\skills`（`~/.claude/skills`、`~/.agents/skills`、`~/.omp/agent/skills` **三处都是它的 junction**）**70 项**（2026-12-10 实测：69 个链接 + 1 个实体目录；143 条为 2026-10-01 口径、112 条为 2026-09-11 定编批口径，均已作废）。**本机宿主是真正的投影安装位**：共享根里的 `vibe-coding-skills` 实测是**实体目录，444 文件、带 `shared-projection-manifest.json`**，顶层仅 `governance/` · `skills/` · `SKILL.md` · manifest——**不是**回指仓库根的 junction（2026-12-10 之前是那种形态，当日改为精选投影，并实测自查 `upToDate=true`、448/448 零差异；旧口径「穿透 1882 个文件＝仓库工作树本体」随之作废）。故「改完仓库要重装投影才在宿主生效」这条**在本机成立**，自查命令见第 12 节。投影形态复核：把安装根指向一个实体目录跑 `install-runtime-projection.ps1 -Force`，得到 `vibe-coding-skills` **444 文件**（DRY-RUN 与 INSTALLED 双跑均 `validated=true`；装后 `doc-sync-guardian/SKILL.md` 哈希与仓内全等、`references/caliber-ledger.md` 在场、被删的那条死依赖不在场——即内容已是最新，此前挂在交接文档里的「宿主内容待再刷」是误判，已作废）。同一次核查还暴露一条真实危险：拿默认根 `-InstallRoot ~/.claude/skills` 跑 `-Force`，安装位正是那条回指仓库的 junction，原脚本的下一步就是 `Remove-Item -Recurse`——放行等于删掉仓库本体连同未提交工作树；当场拦住它的是「目标必须带本仓库投影 manifest 标记」这道既有门，同批另补一道重解析点门（`Assert-PhysicalDirectory`，判 `Attributes -band ReparsePoint`，安装与卸载两路都过），使这类位置在任何 manifest 状态下都 fail-closed。口径说明：**442** = catalog 登记的 runtime bundle 文件数（逐文件 sha256 门禁对象）；**444** = 部署态 = 442 + 根入口 `SKILL.md` + `shared-projection-manifest.json`（仅存在于安装位）。两数并存不是漂移；自 2026-09-28 起这两个数连同投影实测总数由「文档数字与实测一致」步重算强制，历史值 420/422（2026-09-12 口径）与 README 历史值 432（2026-09-18 口径）已作废
 - 宿主触发实测（2026-09-11）：纯中文需求首动作即调用入口；「立项」路由全链路冒烟通过（问题库/模板接管新手访谈）；Codex 注入含根入口 + 控制面 + 38 个技能嵌套条目
 - Hook 状态（2026-09-11 治理对齐批口径）：**纠错信号采集面已启用**（SessionStart 只读待消化提醒 / UserPromptSubmit 纠错采集 / runner `-Mode Digest` 消化标记）；沉淀消费技能（三件套）未接入，不声称完整沉淀闭环；治理门禁事件（PreToolUse/PostToolUse/Stop）保持禁用归控制面；宿主 fresh-session 冒烟无仓库内留痕物，维持 `UNVERIFIED`
 - 存量：`evidence/` 94、`tasks/` 43、`scripts/` 40（另有 1 个子目录）、`tests/` 14（2026-10-01 逐个 `find -maxdepth 1 -type f` 实测，本行三个旧数 44／38／24 全为过期值；2026-10-02 受管块自扫批按同一口径复测得 90／42／38／9——新增 1 份证据文、1 个自扫门与 2 个测试文件；同日 D4 批再增 1 份证据文使 `evidence/` 到 91；同日下游登记批增 1 份证据文（`evidence/20261002-template-face-and-downstream-registry.md`）、1 个登记门（`scripts/check-downstream-registry.mjs`）与 1 个单测文件（`tests/test-check-downstream-registry.mjs`），`tasks/` 不变。**这一行自 2026-10-01 收口批起已进「文档数字与实测一致」步的锚点集**（owner 第 ④ 项：自称实测的数字一律进对账，不再靠人记），该步共 49 条锚点、82 个预期数字位，重算来源是 **34 个不同量**：catalog 记录数、runtime 已接入数、bundle 文件数、退役数、排除/兼容数、宿主中性投影实测总数、三方来源快照实测文件数×3、三方来源登记数×3、三方来源已接入数×3、控制面来源的 bundle 文件数、Codex 投影实测数、Claude 投影实测数（中英双份锚点；本行早先写的「七类」是按话题合并的粗描述，不是可复算枚举，已作废）、口径账本执行器单测例数、死引用棘轮单测例数、受管块自扫单测例数、受管块降级契约测试例数、下游登记门单测例数、下游登记根数与排除前缀数（五套单测各由 `node --test` 汇总行的 `tests N` 现取，根数与排除前缀数由结构档读数行现取，取不到一律抛——把「没跑到」写成「实测 0」是第二类假数）、四个存量目录各自的文件数、`scripts/` 的子目录数、本步自身的锚点数／预期数字位数／不同量数／变量名去重数（后四条把「本步有几条锚点」这**第四个副本**也收进对账：口径改为读本脚本 `$PSCommandPath` 的 `$docNumberRules` 现算，此后加一条锚点不必再追改文档，命中形状与预期不符即抛）。**「34」与「30」都要带去重键**：按 `Expect` 里的来源表达式去重得 34，按 PowerShell 变量名去重得 30——两组差 4 的真因是一个变量名挂多份实测数：`$projectionTotals` 一个变量挂 Codex／Claude 两份（−1）、`$docDirCounts` 一个哈希表挂四个目录的文件数（−3），故取表达式口径作「不同量」的正解、变量名口径只作对账的第二组数；两组数都可复算，见 evidence §4c 末条与本批 §8）
@@ -125,9 +125,9 @@
   7 发布包（-IncludePackage）
 
 投影（runtime-projection）
-  scripts/build-codex-runtime-projection.ps1    → 452 文件
-  scripts/build-claude-runtime-projection.ps1   → 450 文件
-  scripts/build-shared-runtime-projection.ps1   → 449 文件（宿主中性，无 overlay）
+  scripts/build-codex-runtime-projection.ps1    → 447 文件
+  scripts/build-claude-runtime-projection.ps1   → 445 文件
+  scripts/build-shared-runtime-projection.ps1   → 444 文件（宿主中性，无 overlay）
   scripts/runtime-projection-guard.ps1          共享门禁/计划/overlay/主体实现（唯一；三 writer 共用 Invoke-RuntimeProjection）
   packaging/runtime-projection.json             策略描述
 
@@ -619,7 +619,7 @@ OWNER-LEDGER/E1 有界路径剩余议题）；源项目归档、CI 上线、64 �
 ```text
 技能集合   82/82     全量登记（旧口径 82/83 的差 1 为翻译维护技能，已归入排除面）
 功能裁决   11/11 簇  已完成（duplicateGroups）
-交付runtime 49/82    49 条记录 / 447 bundle 文件（控制面 1 + Matt 10 + Vibe 38；部署态 449 = +根入口+manifest）
+交付runtime 49/82    49 条记录 / 442 bundle 文件（控制面 1 + Matt 10 + Vibe 38；部署态 444 = +根入口+manifest）
 路由绑定   51/51     admitted 技能全部唯一命中（validate-route-bindings）
 许可证策略 9 族全显式 4 族 runtimeEligible=true、5 族 false
 交付宿主   1 个入口   Claude 已确认（+1）；Codex 会额外列出包内 9 个 SKILL.md（用户决定不改）

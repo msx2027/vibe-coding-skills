@@ -1,6 +1,6 @@
 ---
 name: impeccable
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `impeccable`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Create distinctive, production-grade frontend interfaces...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `impeccable`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Create distinctive, production-grade frontend interfaces that avoid generic AI aesthetics, with real working code and a strong aesthetic direction.'
 version: 2.1.1
 user-invocable: false
 argument-hint: "[craft|teach|extract]"
@@ -31,7 +31,7 @@ Required context:
 Gathering order:
 1. If loaded instructions already contain `## Design Context`, proceed.
 2. Else read `.vibe-docs.json`, resolve its `designBrief` role (new-project default: `docs/设计简报.md`), and proceed if that document has the required context.
-3. Else run `/impeccable teach` before design work. Do not infer the missing context from codebase structure.
+3. Else follow this file's `teach` mode before design work. Do not infer the missing context from codebase structure.
 
 Fast-path: if the request is a named T0/T1 visual tweak with clear file/component/screenshot, low risk, and no missing design direction decision, prefer the UI micro-tweak fast lane instead of this Skill. If this Skill was explicitly invoked, use existing context and proceed.
 
@@ -103,8 +103,8 @@ Read only the files needed by the current task:
 | `reference/interaction-design.md` | Forms, focus, loading, empty states, overlays, interaction polish. |
 | `reference/responsive-design.md` | Mobile-first adaptation, fluid layout, container-query patterns. |
 | `reference/ux-writing.md` | Labels, errors, empty states, concise microcopy. |
-| `reference/craft.md` | `/impeccable craft ...` shape-then-build flow. |
-| `reference/extract.md` | `/impeccable extract ...` reusable components and token extraction flow. |
+| `reference/craft.md` | `craft ...` (this Skill's argument) shape-then-build flow. |
+| `reference/extract.md` | `extract ...` (this Skill's argument) reusable components and token extraction flow. |
 
 ## Modes
 
@@ -113,13 +113,13 @@ Read only the files needed by the current task:
 - Match implementation complexity to the aesthetic vision; do not overbuild restrained designs or underbuild ambitious ones.
 
 **Craft mode**
-- If invoked as `/impeccable craft [feature description]`, read `reference/craft.md` and pass the remaining argument as the feature description.
+- If invoked with the argument `craft [feature description]`, read `reference/craft.md` and pass the remaining argument as the feature description.
 
 **Teach mode**
-- If invoked as `/impeccable teach`, skip design work and gather design context.
+- If invoked with the argument `teach`, skip design work and gather design context.
 - Explore README/docs, package/config, components, brand assets, tokens, and style guides first.
 - Ask only for missing audience/use case/brand/aesthetic/accessibility facts.
 - Write or update the `.vibe-docs.json.designBrief` document with `## Design Context` (new-project default: `docs/设计简报.md`), then refresh its manifest metadata and document index. Do not create a second design-state file or append duplicate state to `CLAUDE.md`.
 
 **Extract mode**
-- If invoked as `/impeccable extract [target]`, read `reference/extract.md` and extract reusable components, design tokens, and patterns only when repeated use justifies consolidation.
+- If invoked with the argument `extract [target]`, read `reference/extract.md` and extract reusable components, design tokens, and patterns only when repeated use justifies consolidation.

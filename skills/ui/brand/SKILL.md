@@ -1,6 +1,6 @@
 ---
 name: brand
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `brand`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Brand voice, visual identity, messaging frameworks, UI token...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `brand`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Brand voice, visual identity, messaging frameworks, UI tokens, asset organization, and brand consistency review.'
 argument-hint: "[update|review|create] [args]"
 metadata:
   author: claudekit
@@ -52,7 +52,7 @@ node "<skills-root>/skills/ui/brand/scripts/extract-colors.cjs" "<image-path>"
 ## Brand Sync Workflow
 
 ```powershell
-# 1. Edit docs/brand-guidelines.md (or use /brand update)
+# 1. Edit docs/brand-guidelines.md — copy templates/brand-guidelines-starter.md as the starting point when the file does not exist yet (or use /brand update)
 # 2. Sync to design tokens
 node "<skills-root>/skills/ui/brand/scripts/sync-brand-to-tokens.cjs"
 # 3. Verify
@@ -85,7 +85,8 @@ Do not load all references by default. Read only the file matching the active ta
 | Visual identity standards | `references/visual-identity.md` |
 | Messaging framework | `references/messaging-framework.md` |
 | Brand consistency review | `references/consistency-checklist.md` |
-| New guideline document | `references/brand-guideline-template.md` |
+| New guideline document (structure skeleton, fill in the braces) | `references/brand-guideline-template.md` |
+| New brand from scratch (ready-to-copy starter, copy to `docs/brand-guidelines.md`) | `templates/brand-guidelines-starter.md` |
 | Asset naming and storage | `references/asset-organization.md` |
 | Color palette management | `references/color-palette-management.md` |
 | Typography standards | `references/typography-specifications.md` |
@@ -105,7 +106,7 @@ Do not load all references by default. Read only the file matching the active ta
 
 | Template | Purpose |
 |----------|---------|
-| `templates/brand-guidelines-starter.md` | Complete starter template for new brands |
+| `templates/brand-guidelines-starter.md` | Complete starter template for new brands — read it and copy it to `docs/brand-guidelines.md`, then fill in the brand-specific values |
 
 ## Routing
 

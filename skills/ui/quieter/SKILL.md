@@ -1,6 +1,6 @@
 ---
 name: quieter
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `quieter`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user mentions 更克制, 太花, too bold, too loud,...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `quieter`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user mentions 更克制, 太花, too bold, too loud, aggressive, or overstimulating and wants a more refined, approachable aesthetic.'
 version: 2.1.1
 user-invocable: false
 argument-hint: "[target]"
@@ -18,8 +18,8 @@ Reduce visual intensity in designs that are too bold, aggressive, or overstimula
 
 ## MANDATORY PREPARATION
 
-Invoke /impeccable — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST run /impeccable teach first.
-Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip `/impeccable teach`; when context is missing and materially affects the design direction, teach remains mandatory.
+Read `skills/ui/impeccable/SKILL.md` — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST follow that file's `teach` flow first.
+Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip that `teach` flow; when context is missing and materially affects the design direction, teach remains mandatory.
 
 ---
 

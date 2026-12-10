@@ -1,6 +1,6 @@
 ---
 name: adapt
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `adapt`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Adapt designs to work across screen sizes, devices, contexts,...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `adapt`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Adapt designs to work across screen sizes, devices, contexts, platforms, or use cases.'
 version: 2.1.1
 user-invocable: false
 argument-hint: "[target] [context (mobile, tablet, print...)]"
@@ -18,8 +18,8 @@ Adapt existing designs to work effectively across different contexts - different
 
 ## MANDATORY PREPARATION
 
-Invoke /impeccable — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST run /impeccable teach first. Additionally gather: target platforms/devices and usage contexts.
-Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip `/impeccable teach`; when context is missing and materially affects the design direction, teach remains mandatory.
+Read `skills/ui/impeccable/SKILL.md` — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST follow that file's `teach` flow first. Additionally gather: target platforms/devices and usage contexts.
+Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip that `teach` flow; when context is missing and materially affects the design direction, teach remains mandatory.
 
 ---
 

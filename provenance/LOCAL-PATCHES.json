@@ -167,7 +167,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-11",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "重写一等副本（skills/**）正文里指向已退役能力的 23 处引用（12 个文件、23 行）：把 /setup-matt-pocock-skills、/improve-codebase-architecture、skill-builder、target-constitution-setup、target-runtime-setup、codebase-memory-scout 与 skills/beginner-flow-guide/SKILL.md 换成已接入能力或控制面路由。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-09-12 追加：其中 6 个 SKILL.md 的 frontmatter 门控短语同步改写总入口名（见新登记 entry-gate-description-retarget 的说明），patchedSha256 已随之更新。 2026-09-18 追加：dev-planner/SKILL.md 并入 anti-bloat 计划边界改动（粒度适中原则追加状态延后句），patchedSha256 已随之更新。 2026-09-19：曾试加反表演句（Standards 与 Spec 两个 Brief 末尾各一句），同日按预注册标准「无效不登记」撤回——压力测试两轮构造基线与对照均 3/3 抵抗、无增量（evidence/20260919-hardening-batch-a.md 场景①），patchedSha256 还原为撤回后实算值。 2026-09-23 追加:dev-builder/SKILL.md 的偏离记录移出本登记,改由新登记 vibe-dev-builder-multi-session-git-pointer 承载(该文件在同一路径只允许一条活登记;本条此前累计的三行偏离已并入新登记的累积 diff)。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：2 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-10-02 追加（模板面接进死引用棘轮那一批）：`_target-docs/文档索引.md.template` 第 3 行原文「内容由 `build-target-doc-index.mjs` 根据 `.vibe-docs.json` 刷新」改成条件句＋人工口径（「`build-target-doc-index` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时由它刷新本表；未自备时由协作方按 `.vibe-docs.json` 的 role 路径逐项核对本表条目（缺文件即阻塞），不得只改正文后口头声明索引已同步」）。动机：该脚本名只存在于 `sources/` 保真快照（实测 `find . -name build-target-doc-index*` 唯一命中就在快照里），而这句会随模板整份拷进**每一个**新项目，等于给下游发一句永远执行不了的承诺；措辞口径直接沿用 `skills/product/dev-builder/SKILL.md:31` 对同一工具族的既有写法，不另造第三种说法。该文件 patchedSha256 重录为 8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab，linesChanged 由 4 改为 6（实算口径 `git diff --no-index --numstat` 对快照原文 3 加 3 删）。本批同时把 `.template` 收进死引用棘轮默认扫描面（162→217 个文件），见 evidence/20261002-template-face-and-downstream-registry.md。 2026-12-10 追加（owner 批准的瘦身批）：code-review/SKILL.md 删去「并行 sub-agent 编排 + 两段 prompt 模板」（OMP 的 `task` 已内置编排），并同步去掉正文里三处对已删编排的指代（intro 的「都作为并行 sub-agents 运行」、Step 1 的「进入两个并行 sub-agents 后才失败」、Step 2 的「Spec sub-agent 跳过」）；smell baseline 与双轴理由原样保留。本文件实算 5 加 21 删（87→71 行），patchedSha256 重录为 68ae5168…、linesChanged 由 2 改为 26（口径 = 对快照原文的 added+deleted）。",
+      "change": "重写一等副本（skills/**）正文里指向已退役能力的 23 处引用（12 个文件、23 行）：把 /setup-matt-pocock-skills、/improve-codebase-architecture、skill-builder、target-constitution-setup、target-runtime-setup、codebase-memory-scout 与 skills/beginner-flow-guide/SKILL.md 换成已接入能力或控制面路由。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-09-12 追加：其中 6 个 SKILL.md 的 frontmatter 门控短语同步改写总入口名（见新登记 entry-gate-description-retarget 的说明），patchedSha256 已随之更新。 2026-09-18 追加：dev-planner/SKILL.md 并入 anti-bloat 计划边界改动（粒度适中原则追加状态延后句），patchedSha256 已随之更新。 2026-09-19：曾试加反表演句（Standards 与 Spec 两个 Brief 末尾各一句），同日按预注册标准「无效不登记」撤回——压力测试两轮构造基线与对照均 3/3 抵抗、无增量（evidence/20260919-hardening-batch-a.md 场景①），patchedSha256 还原为撤回后实算值。 2026-09-23 追加:dev-builder/SKILL.md 的偏离记录移出本登记,改由新登记 vibe-dev-builder-multi-session-git-pointer 承载(该文件在同一路径只允许一条活登记;本条此前累计的三行偏离已并入新登记的累积 diff)。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：2 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-10-02 追加（模板面接进死引用棘轮那一批）：`_target-docs/文档索引.md.template` 第 3 行原文「内容由 `build-target-doc-index.mjs` 根据 `.vibe-docs.json` 刷新」改成条件句＋人工口径（「`build-target-doc-index` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时由它刷新本表；未自备时由协作方按 `.vibe-docs.json` 的 role 路径逐项核对本表条目（缺文件即阻塞），不得只改正文后口头声明索引已同步」）。动机：该脚本名只存在于 `sources/` 保真快照（实测 `find . -name build-target-doc-index*` 唯一命中就在快照里），而这句会随模板整份拷进**每一个**新项目，等于给下游发一句永远执行不了的承诺；措辞口径直接沿用 `skills/product/dev-builder/SKILL.md:31` 对同一工具族的既有写法，不另造第三种说法。该文件 patchedSha256 重录为 8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab，linesChanged 由 4 改为 6（实算口径 `git diff --no-index --numstat` 对快照原文 3 加 3 删）。本批同时把 `.template` 收进死引用棘轮默认扫描面（162→217 个文件），见 evidence/20261002-template-face-and-downstream-registry.md。 2026-12-10 追加（owner 批准的瘦身批）：code-review/SKILL.md 删去「并行 sub-agent 编排 + 两段 prompt 模板」（OMP 的 `task` 已内置编排），并同步去掉正文里三处对已删编排的指代（intro 的「都作为并行 sub-agents 运行」、Step 1 的「进入两个并行 sub-agents 后才失败」、Step 2 的「Spec sub-agent 跳过」）；smell baseline 与双轴理由原样保留。本文件实算 5 加 21 删（87→71 行），patchedSha256 重录为 68ae5168…、linesChanged 由 2 改为 26（口径 = 对快照原文的 added+deleted）。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 5 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/code-review/SKILL.md：正文已删并行编排、description 仍称「并行子代理」——同步为「各自独立跑…再并排汇总 findings」\n- skills/engineering/diagnosing-bugs/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n- skills/product/bug-fixer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/hotspot-governor/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/test-automation/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "能力定批评次把 35 个未接入技能裁决为 13 接入 / 22 退役后，正文引用成了悬空指针：模型会去够包内并不存在的 skill 或路径（例如 bug-fixer 依赖清单里的 skills/beginner-flow-guide/SKILL.md、code-review 里的 /setup-matt-pocock-skills、diagnosing-bugs 里的 /improve-codebase-architecture、dev-builder 脚手架模板里的 owner: target-constitution-setup）。这是文本层一致性缺陷，不是能力缺失：被退役对象要么已有已接入替代（improve-codebase-architecture → codebase-design），要么职能已由控制面接管（target-constitution-setup / target-runtime-setup → 控制面项目宪法与接管路由，owner 记为 sliver-vibe-coding），要么本就是没有被配置的可选增强（codebase-memory-scout → 明确降级为 rg）。改法是就地替换引用文本，保留原有语义与降级话术，不新增能力、不放宽任何门禁。",
       "evidence": "evidence/20260911-retired-reference-cleanup.md",
       "verification": "verify.ps1 步骤 1c 与 build-canonical-catalog.ps1 的副本自洽校验都改为识别本登记：副本 == patchedSha256 且来源快照 == originalSha256 才算合法，未登记的偏差仍在两处失败（fail-closed）；重生成 catalog 后 verify -IncludeHostEvidence -IncludePackage 全绿",
@@ -185,8 +185,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/bug-fixer/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ecf909cbb990f5ea4b96312cbc08d0c0182998f5e2098eda9b121cc0494bcbec",
-          "patchedSha256": "c60bf892b422afa3086390b436c65363e3ae2b7d444be1300f05562b68ec8c0a",
-          "linesChanged": 7
+          "patchedSha256": "44907d205039654a0a56c6f1d38788fe56195c43c3416c2db9bc38196ddf4c79",
+          "linesChanged": 9
         },
         {
           "path": "skills/product/dev-builder/references/workflow-initialization.md",
@@ -233,31 +233,31 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/hotspot-governor/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "e0397907ada596ffe14526d5cd5e278d9bf70b61cdad8ff0d925509f1aa258e7",
-          "patchedSha256": "87d90bb6e0e0f1481e848dd85b0f9f24c4810881937c4cd1fd195c7a137f387e",
-          "linesChanged": 10
+          "patchedSha256": "9faabf91e28641226b951bdfc11ece1600005a5ca86f73a684d192623f6583a9",
+          "linesChanged": 12
         },
         {
           "path": "skills/product/test-automation/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/test-automation/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "4da564996970853f87f3f6041816e55d2a04a8e566c1bb9f42709a3301c96488",
-          "patchedSha256": "1288f145b395839c837f4a822ab1284fe3d37dfe5df8ba13e52ebdc72cdae4d2",
-          "linesChanged": 6
+          "patchedSha256": "c8484786c0aed5351062d24d7dd0a862ecf7b1efbf53da1b48ce6073dd796139",
+          "linesChanged": 8
         },
         {
           "path": "skills/engineering/code-review/SKILL.md",
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/code-review/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "44ef0f3afc5c82b6d35d428d169652af4c3043e8c0f1245f83b022848851a903",
-          "patchedSha256": "68ae51689224d413bcad3c87e263b6ce3443c90b8f9086d3dfaacf01e4764408",
-          "linesChanged": 26
+          "patchedSha256": "8e2db94b94c0eb3769c4cbe0223cb1b258ad954cace57242eacc77c947fee304",
+          "linesChanged": 28
         },
         {
           "path": "skills/engineering/diagnosing-bugs/SKILL.md",
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "279dc45fa48f3f53f1e156f2401f2c0799a5adcb0af419ce1bdeafc901644fb4",
-          "patchedSha256": "bd37e1e84f6a9c58a256c47081ae397f016d78645f74c6281a031d0bca1d4af1",
+          "patchedSha256": "0c9bef6498f323adc1b2bd8cca2219bea2c6962da2d03fa1cb0f37d1557f191b",
           "linesChanged": 2
         }
       ]
@@ -267,7 +267,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-12",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "全链路审计批次：35 个已接入 SKILL.md 的 frontmatter description 门控短语把总入口写成已退役别名 vibe-coding-skills，改名为唯一公开入口 feisheng-vibe-coding（每文件 1 行）；并把已退役能力 shape 的 6 处 /shape 命令引用改为已接入等价物——checker/audit 与 checker/critique 的命令清单移除 /shape，impeccable/reference/craft.md 的流程步骤改为 /design-brief-builder。不改变触发语义（仍仅显式调用/控制面路由）、不新增能力、不放宽任何门禁。 2026-09-18 追加：product-spec-builder/SKILL.md 并入 anti-bloat 计划边界改动（核心流程摘要需求文档必备节清单加入非目标），patchedSha256 已随之更新。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-09-30 追加二：改名回唯一称呼 vibe-coding-skills 后，部分门控短语文件与快照重新字节一致，其补丁登记按「无偏离不登记」剪除；同批 document-surfaces.md 因「上游真源→真源」措辞改写新入登记。 2026-10-01 追加（口径账本与死引用批）：doc-sync-guardian 是三棵保真树里第一批被新门「技能正文死引用棘轮」抓出的技能——正文与 references 把源项目快照里的文档生命周期工具（resolver、build-target-doc-index、check-target-doc-drift、check-lifecycle-doc-budget、check-target-doc-names、check-api-contracts、test-terminology-consistency、check-markdown-governance、init-target-task-context、review-profiles 共 10 个本包不存在的工具名）当本包工具下发。本批把它们改指本包实际存在的工具（check-doc-governance、check-caliber-ledger、init-caliber-ledger、init-target-runtime）或降为「目标项目若有则按其路径跑」的条件句，并新增 references/caliber-ledger.md（全新文件，快照无对应物，不经补丁登记，同 pencil-pitfalls 先例）。三条登记项 patchedSha256 为重算值（linesChanged＝对快照的加＋删行数）：SKILL.md 22 加 20 删＝42、document-surfaces.md 2 加 1 删＝3（口径账本面一行＋原「上游真源」行改写）、markdown-governance.md 2 加 2 删＝4（本包检查器名 + 精确读取句去 resolver）；markdown-governance.md 此前与快照零偏离故从未登记，本批首次偏离即首次登记。 2026-10-01 追加二（两路交叉复核补漏）：复核批 A（机器面）查出执行器有四种「无声摘门」全绿放行（include 命中 0 文件、整块 scans 删掉、键名写错、entries 清空），复核批 B（登记面）查出本批收口不彻底——SKILL.md 依赖块仍留着只存在于快照的 `skills/engineering/code-review/references/review-profiles.md`（code-review 的 bundle 只有 SKILL.md，棘轮按设计不判 .md 路径故 0 命中＝掩盖）。已修：执行器对未知键／无断言面／空跑 glob 一律判畸形且 --report 也非零，glob 归一化 `./` 与反斜杠两种写法，单测由 30 增至 36；提交关卡自检把「口径账本在列」列为必需检查（原先只钉密钥护栏，实测删掉整行仍报全绿）；SKILL.md 该死依赖行删除并重录 sha；账本 include 补 `tools/**` 与 CAL-001 的 `.github/**`，并把 gitleaks.toml 与 legal/fonts 类「指真实外部上游」的正当用法按路径登记豁免（legal／tasks／evidence／provenance 属时点登记面，不覆盖是政策，旧名处只就地加括注指向现行名真源、不改史）。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。",
+      "change": "全链路审计批次：35 个已接入 SKILL.md 的 frontmatter description 门控短语把总入口写成已退役别名 vibe-coding-skills，改名为唯一公开入口 feisheng-vibe-coding（每文件 1 行）；并把已退役能力 shape 的 6 处 /shape 命令引用改为已接入等价物——checker/audit 与 checker/critique 的命令清单移除 /shape，impeccable/reference/craft.md 的流程步骤改为 /design-brief-builder。不改变触发语义（仍仅显式调用/控制面路由）、不新增能力、不放宽任何门禁。 2026-09-18 追加：product-spec-builder/SKILL.md 并入 anti-bloat 计划边界改动（核心流程摘要需求文档必备节清单加入非目标），patchedSha256 已随之更新。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-09-30 追加二：改名回唯一称呼 vibe-coding-skills 后，部分门控短语文件与快照重新字节一致，其补丁登记按「无偏离不登记」剪除；同批 document-surfaces.md 因「上游真源→真源」措辞改写新入登记。 2026-10-01 追加（口径账本与死引用批）：doc-sync-guardian 是三棵保真树里第一批被新门「技能正文死引用棘轮」抓出的技能——正文与 references 把源项目快照里的文档生命周期工具（resolver、build-target-doc-index、check-target-doc-drift、check-lifecycle-doc-budget、check-target-doc-names、check-api-contracts、test-terminology-consistency、check-markdown-governance、init-target-task-context、review-profiles 共 10 个本包不存在的工具名）当本包工具下发。本批把它们改指本包实际存在的工具（check-doc-governance、check-caliber-ledger、init-caliber-ledger、init-target-runtime）或降为「目标项目若有则按其路径跑」的条件句，并新增 references/caliber-ledger.md（全新文件，快照无对应物，不经补丁登记，同 pencil-pitfalls 先例）。三条登记项 patchedSha256 为重算值（linesChanged＝对快照的加＋删行数）：SKILL.md 22 加 20 删＝42、document-surfaces.md 2 加 1 删＝3（口径账本面一行＋原「上游真源」行改写）、markdown-governance.md 2 加 2 删＝4（本包检查器名 + 精确读取句去 resolver）；markdown-governance.md 此前与快照零偏离故从未登记，本批首次偏离即首次登记。 2026-10-01 追加二（两路交叉复核补漏）：复核批 A（机器面）查出执行器有四种「无声摘门」全绿放行（include 命中 0 文件、整块 scans 删掉、键名写错、entries 清空），复核批 B（登记面）查出本批收口不彻底——SKILL.md 依赖块仍留着只存在于快照的 `skills/engineering/code-review/references/review-profiles.md`（code-review 的 bundle 只有 SKILL.md，棘轮按设计不判 .md 路径故 0 命中＝掩盖）。已修：执行器对未知键／无断言面／空跑 glob 一律判畸形且 --report 也非零，glob 归一化 `./` 与反斜杠两种写法，单测由 30 增至 36；提交关卡自检把「口径账本在列」列为必需检查（原先只钉密钥护栏，实测删掉整行仍报全绿）；SKILL.md 该死依赖行删除并重录 sha；账本 include 补 `tools/**` 与 CAL-001 的 `.github/**`，并把 gitleaks.toml 与 legal/fonts 类「指真实外部上游」的正当用法按路径登记豁免（legal／tasks／evidence／provenance 属时点登记面，不覆盖是政策，旧名处只就地加括注指向现行名真源、不改史）。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 3 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/checker/audit/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/checker/critique/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/product/doc-sync-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "宿主可见的 description 是触发判断的输入：指向包内不存在的入口名（vibe-coding-skills 已 retired-alias，不在 bundle）会把可显式调用的技能判为不可达；/shape 指向 retired-unreviewed 记录，运行时正文引用会引导模型调用包内不存在的命令。28c8089 清理批的残留扫描把与英文单词同形的 id 剔除在扫描外，/shape 命令形态恰恰漏网；本次以「全量 retired id 的 /id 命令形态、剔除 sources/ 快照路径」为扫描口径补齐，并固化为门禁（scripts/validate-retired-references.ps1）。",
       "evidence": "evidence/20260912-chain-audit-and-closure.md",
       "verification": "verify.ps1 全量门禁复跑全绿（catalog 自洽、1b runtime include、1c/1c-2 副本一致性均消费本登记）；退役引用扫描 0 残留",
@@ -277,24 +277,24 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/audit/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "112b76c94760b016a80416f00c97f86daf3b7b4bf9f89f54a8bb504e471bb995",
-          "patchedSha256": "c73e38d6de2f7df108c21b356fe1a05003947bf49880144b9537f544a0a97f7b",
-          "linesChanged": 4
+          "patchedSha256": "cdec69198d08970181a6fa602ae20bdbf752350eef56fa3320b90cbf4edfa936",
+          "linesChanged": 10
         },
         {
           "path": "skills/checker/critique/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/critique/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "8b308ae0ae1a7b229f023edc0281dd6c3d995b3cfaa1802b7929be3f419f5d91",
-          "patchedSha256": "d16b07047d4c86203ba61e9de25bd47fe88280974c7635640c5d000bf9cd8f60",
-          "linesChanged": 4
+          "patchedSha256": "fc6b13a2ef8eb78ec85f8bb4addf82c58bfe2fb4fbd0e41dbef92f72f01c8b7e",
+          "linesChanged": 10
         },
         {
           "path": "skills/product/doc-sync-guardian/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/doc-sync-guardian/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "170db79d2d33f9c00a4836c156fb6c9f37495ee2adfee02599f1b4980ea3eace",
-          "patchedSha256": "492babaa67467ce936e039610e3bc6a5d4372b54a58a64dec8e3ee1863b4cf07",
-          "linesChanged": 42
+          "patchedSha256": "458c3b1e7953a8b2d5037664176768611c0b15c3bb0061dc18c085313e66e41d",
+          "linesChanged": 44
         },
         {
           "path": "skills/product/product-spec-builder/SKILL.md",
@@ -413,7 +413,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-19",
       "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
-      "change": "tdd/SKILL.md 的 Rules of the loop 新增删码指针行「Production code first = delete it.」：生产代码先于失败测试写出时，删除该实现并从 RED 重新开始，不保留作参考（核心句逐字对齐 dev-builder「严格 TDD 铁律」的同一表述，防双真源）。零净增账（owner 裁决采纳合并方案）：原「Refactoring is not part of the loop.」整条并入 Red before green 尾部（……；refactoring 属于 review stage（见 `code-review` skill）），删去原整条，条目数 3->3 不变。不改变触发条件、依赖授权与执行强度。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。",
+      "change": "tdd/SKILL.md 的 Rules of the loop 新增删码指针行「Production code first = delete it.」：生产代码先于失败测试写出时，删除该实现并从 RED 重新开始，不保留作参考（核心句逐字对齐 dev-builder「严格 TDD 铁律」的同一表述，防双真源）。零净增账（owner 裁决采纳合并方案）：原「Refactoring is not part of the loop.」整条并入 Red before green 尾部（……；refactoring 属于 review stage（见 `code-review` skill）），删去原整条，条目数 3->3 不变。不改变触发条件、依赖授权与执行强度。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 1 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/tdd/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "逃逸路径：dev-builder「严格 TDD 铁律」只在 dev-builder 流可达，控制面强制只在控制面加载时可达；单独执行 tdd 循环的会话两者都不加载，删码义务缺位。A0 压力测试（claude CLI 非交互实测，见 evidence）：无条款基线 0/3 删除先写实现（1 轮明确表示用户坚持即照做跳过测试、1 轮提出把新测试搭在既有实现上、1 轮给出退出循环再裸写的选项），加条款对照 3/3 引用「Production code first = delete it」删除实现并从 RED 重新开始，行为差异成立，满足「现有规则拦不住的逃逸路径 + 实测数据」准入。",
       "evidence": "evidence/20260919-hardening-batch-a.md",
       "verification": "1c-3 结构不变量自查：围栏数 0/0（奇偶不变）、frontmatter 键集 name+description 不变、既有 `code-review` 引用 token 保留在合并句内；originalSha256 == sources/mattpocock-skills 快照实算；patchedSha256 实算回填；verify.ps1 与 catalog 再生由总指挥落地阶段统一执行",
@@ -423,8 +423,8 @@
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/tdd/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "c675017606d3e4e86d3eca679b3c7ea1bc67665d0b23ae9ea2e1ce7112e97b24",
-          "patchedSha256": "c2c8a109315b728d3b68c5adf3a9f78bb3cf7f302d3f200a612c8e29f6404c38",
-          "linesChanged": 4
+          "patchedSha256": "fa0c92bb91d7b68208e27723e8840db8653c7152f30ec9eff25dc1d937563be9",
+          "linesChanged": 6
         }
       ]
     },
@@ -510,7 +510,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-23",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "polish/SKILL.md Final Verification 清单追加一条「Browser acceptance channel」指针：用 CDP / headless / 复用 dev 服务器 / 证据目录做验收取证前先读 references/browser-acceptance.md。同时新增该 reference 文件（全新文件，快照无对应物）。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。",
+      "change": "polish/SKILL.md Final Verification 清单追加一条「Browser acceptance channel」指针：用 CDP / headless / 复用 dev 服务器 / 证据目录做验收取证前先读 references/browser-acceptance.md。同时新增该 reference 文件（全新文件，快照无对应物）。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 1 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/ui/polish/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "fs-agent 实机教训回流（2026-09 浏览器/CDP 验收通道类约 13 条，其中 7 条完全无落点）：现有 UI 技能只有「要用浏览器目检」的意图句，通道语义（端口归属、openPage/goto、waitFor 插值、headless 局限、证据目录默认值）零覆盖，假绿假红反复发生。owner 2026-09-23 会话拍板「同意」。",
       "evidence": "evidence/20260923-experience-backflow-batch-a.md",
       "verification": "build-canonical-catalog 再生 + verify.ps1 全绿；新增 reference 文件进 bundle 清单",
@@ -520,8 +520,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/polish/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "920ea94ad76ccb813708d27e9818c30c45ea1905dc5dc5966eb8d1f42faaeb9c",
-          "patchedSha256": "a6e2ac02862057b6dfe4c7d4a8f17d480cf6ffa711032c8b44e8c2e405742b8f",
-          "linesChanged": 1
+          "patchedSha256": "93fa1d7a4eb958b19b62dc62fdfecff853961fdfb4bd9928bbc01ca9c749c691",
+          "linesChanged": 7
         }
       ]
     },
@@ -606,7 +606,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-10-01",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "技能正文「必须运行某脚本」句去谎（owner 拍板 B，2026-10-01）：把 25 处指向源项目旧代工具的强制命令改成与受管块 2026-09-17 同款的条件句——① 目标项目自备等价脚本时按其实际用法运行；② 未自备时由协作方按同一口径人工完成并留证据，且明写不得口头声明机器校验/门禁已生效。另收口第 26 处（棘轮看不见、同技能自相矛盾）：ui-system-guardian 的 init 流程原写「复制或接入 tools/check-ui-reuse.mjs」，与同批改后的 SKILL.md「本包不随发该脚本」对立，按同一句式改写。两路对抗复核又查实并补收 15 处（登记面之外、同一病灶）：同技能 gate 流程仍写「优先复用本分发包版本」、dev-builder 脚手架段与 workflow-initialization 第 2/3/6/8 步把「模板自带 UI 复用门禁／接口契约执行器／脚手架自测脚本」当已随发（实测 33 个目标项目工具与五份脚手架自测脚本全在快照、活树零命中，手工渲染口径按旧代渲染器实际动作逐项重写）、四个 references 的「运行 tools/check-target-doc-names.mjs／check-api-contracts.mjs」裸命令、ui-token-component-reuse 与 development-rules 的「新脚手架默认使用 tools/check-ui-reuse.mjs」、dev-plan-template 的门禁命令行、hotspot-governor 声称「真人话术级回归由 tools/test-hotspot-governor-human-scenarios.mjs 覆盖」（该脚本不随发，改为如实写明本包内无机器覆盖）；另按复核意见恢复被弱化的语义：design-brief-builder 两处补回旧代 --require-existing 的「缺文件即阻塞」，五份正文的绕过禁令补回 --allow-never 专名（受管块仍暴露该绕过位），rule-harvester 撤掉「身份证与护栏档位以受管块正文为唯一真源」这句新造的谎（实测 getConstitutionBody() 返回 101 行、零个身份证与档位标注，改为「正文只是文字真源，本包内没有机器化身份证／档位真源，判档只能人工标注留证据」）。两例改指活树真入口：dev-builder 的提交护栏接线改指 skills/product/hotspot-governor/tools/install-hotspot-gate.mjs（实测它设 core.hooksPath=tools/githooks 并追加跑 check-hotspots --strict --staged 的标记段），architecture-foundation 的触发判定改指本技能「地基只管高代价决策」段判据（旧代判定脚本不存在，不为触发判定设第二个 owner）。语义约束全数保留：role 清单、onDemand 不全文读取、请求 never 被拒绝即停止、胶囊输入、revision-aware 乐观锁（先读旧 revision 作期望值、只在未变时原位改写并重算）、四字中文命名校验不通过不得声明完成、模板只发资产不发渲染器时的改名与占位符替换步骤。 2026-10-01 收口批叠加：2 个文件内共 2 处 2026-09-30 改名前的扁平 `skills/<技能>/…` 路径按唯一解补上分类目录；4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。",
+      "change": "技能正文「必须运行某脚本」句去谎（owner 拍板 B，2026-10-01）：把 25 处指向源项目旧代工具的强制命令改成与受管块 2026-09-17 同款的条件句——① 目标项目自备等价脚本时按其实际用法运行；② 未自备时由协作方按同一口径人工完成并留证据，且明写不得口头声明机器校验/门禁已生效。另收口第 26 处（棘轮看不见、同技能自相矛盾）：ui-system-guardian 的 init 流程原写「复制或接入 tools/check-ui-reuse.mjs」，与同批改后的 SKILL.md「本包不随发该脚本」对立，按同一句式改写。两路对抗复核又查实并补收 15 处（登记面之外、同一病灶）：同技能 gate 流程仍写「优先复用本分发包版本」、dev-builder 脚手架段与 workflow-initialization 第 2/3/6/8 步把「模板自带 UI 复用门禁／接口契约执行器／脚手架自测脚本」当已随发（实测 33 个目标项目工具与五份脚手架自测脚本全在快照、活树零命中，手工渲染口径按旧代渲染器实际动作逐项重写）、四个 references 的「运行 tools/check-target-doc-names.mjs／check-api-contracts.mjs」裸命令、ui-token-component-reuse 与 development-rules 的「新脚手架默认使用 tools/check-ui-reuse.mjs」、dev-plan-template 的门禁命令行、hotspot-governor 声称「真人话术级回归由 tools/test-hotspot-governor-human-scenarios.mjs 覆盖」（该脚本不随发，改为如实写明本包内无机器覆盖）；另按复核意见恢复被弱化的语义：design-brief-builder 两处补回旧代 --require-existing 的「缺文件即阻塞」，五份正文的绕过禁令补回 --allow-never 专名（受管块仍暴露该绕过位），rule-harvester 撤掉「身份证与护栏档位以受管块正文为唯一真源」这句新造的谎（实测 getConstitutionBody() 返回 101 行、零个身份证与档位标注，改为「正文只是文字真源，本包内没有机器化身份证／档位真源，判档只能人工标注留证据」）。两例改指活树真入口：dev-builder 的提交护栏接线改指 skills/product/hotspot-governor/tools/install-hotspot-gate.mjs（实测它设 core.hooksPath=tools/githooks 并追加跑 check-hotspots --strict --staged 的标记段），architecture-foundation 的触发判定改指本技能「地基只管高代价决策」段判据（旧代判定脚本不存在，不为触发判定设第二个 owner）。语义约束全数保留：role 清单、onDemand 不全文读取、请求 never 被拒绝即停止、胶囊输入、revision-aware 乐观锁（先读旧 revision 作期望值、只在未变时原位改写并重算）、四字中文命名校验不通过不得声明完成、模板只发资产不发渲染器时的改名与占位符替换步骤。 2026-10-01 收口批叠加：2 个文件内共 2 处 2026-09-30 改名前的扁平 `skills/<技能>/…` 路径按唯一解补上分类目录；4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 2 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/rule-harvester/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/ui-system-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "死引用棘轮（scripts/check-skill-references.mjs）实跑抓出：这些脚本名只存在于 sources/ 保真快照，快照只读、不可执行、永不下发，即技能正文在教每个读到它的模型去跑盘上不存在的命令——执行者要么当场扑空，要么静默跳过整个收口步骤。偏差在指令层，路径门禁与口径账本都看不见。第一性裁决同 2026-09-17：不实物化旧代脚本（原实现只在已删源项目里，照快照重写等于把旧代契约请回来并制造第二 owner），改承诺文本与实物对齐。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "node scripts/check-skill-references.mjs 命中 25 → 0（基线 25 条按各自 why 收口后整批删除，登记过期判红已复现）；node --test tests/test-check-skill-references.mjs 24/24（该读数本批随 scratch 读数封闭性用例新增由 23 涨到 24，登记此前停在 23/23 未刷新）；node --test tests/test-check-caliber-ledger.mjs 37/37；pwsh scripts/verify.ps1 全量步数与结果见证据文件",
@@ -632,16 +632,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/rule-harvester/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "a3a3aadc77fa09df5160b664a4ae40a73afccf9e567624339b90704935bd8310",
-          "patchedSha256": "0e441b969cd82ca3b2f5491eaff0ff93b0ff2fad091c33c573b5407bb0f91c89",
-          "linesChanged": 10
+          "patchedSha256": "fc7740ca384a65bf97bacc0ce8481a1c260529046ec534e4e167427e72168edc",
+          "linesChanged": 12
         },
         {
           "path": "skills/product/ui-system-guardian/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/ui-system-guardian/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "0cc78518d7fab13b94bceec8a0e625aa836c296e1c266d41ce8e7f6b0e970375",
-          "patchedSha256": "55962585db6c4d1f908872738d0f7b90b6783b86180fbb7aff2015bcdf76350b",
-          "linesChanged": 8
+          "patchedSha256": "48fe648053f4107dd9dae1aa93023f7444089a1d97967de64e9c8ff5fa442e26",
+          "linesChanged": 10
         },
         {
           "path": "skills/product/ui-system-guardian/references/audit-rules.md",
@@ -706,7 +706,7 @@
       "appliedAt": "2026-10-01",
       "id": "skill-body-flat-path-category-prefix-rewrite",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "14 个技能正文／references 里 2026-09-30 统一改名前的扁平形态 `skills/<技能>/…` 补成现行五分类形态 `skills/<分类>/<技能>/…`（含 `skills/ui-styling/canvas-fonts`、`skills/ui-ux-pro-max/data/` 两处**目录形态**的写法——它们不带扩展名，当时按「R4 只判带扩展名的目标」漏在门外，本批把 R4 扩到目录形态后一并收口）。唯一解才改写，多解或不成立的按死引报告不猜。同批另有 2 个文件的同类改写落在既有登记名下（随本批更新哈希），合计 16 个文件／50 处。触发者是新增判据 R4（`skills/` 起头路径按字面必须存在）与 R5（裸技能名＋已知内层子路径＝省略分类前缀的本包承诺）。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。",
+      "change": "14 个技能正文／references 里 2026-09-30 统一改名前的扁平形态 `skills/<技能>/…` 补成现行五分类形态 `skills/<分类>/<技能>/…`（含 `skills/ui-styling/canvas-fonts`、`skills/ui-ux-pro-max/data/` 两处**目录形态**的写法——它们不带扩展名，当时按「R4 只判带扩展名的目标」漏在门外，本批把 R4 扩到目录形态后一并收口）。唯一解才改写，多解或不成立的按死引报告不猜。同批另有 2 个文件的同类改写落在既有登记名下（随本批更新哈希），合计 16 个文件／50 处。触发者是新增判据 R4（`skills/` 起头路径按字面必须存在）与 R5（裸技能名＋已知内层子路径＝省略分类前缀的本包承诺）。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 6 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/requirements-test-designer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/brand/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；`templates/brand-guidelines-starter.md` 补上读取/拷贝指令（原先只有资源目录行、没有任何读指令）\n- skills/ui/design-system/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/layout/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/typeset/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/ui-styling/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
       "reason": "正文指向本包不存在的路径就是可执行性缺陷：模型照抄会打不开文件，`.vibe-coding-skills` 运行时目录之外的本包路径写错等于教下游去读一个不存在的位置。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "技能正文死引用棘轮全仓 0 命中；棘轮自身单测含目录形态红／绿／伪影三条控制，突变验证（把 `skills/ui-ux-pro-max/data/` 改回扁平写法）当场报 1 处并非零；verify.ps1「导入副本与快照一致性（Vibe）」「已登记补丁行数与实算一致」按本登记自证",
@@ -716,8 +716,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/requirements-test-designer/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "02de1b4c6cfbc31b25a7c27b8673ecb88bfe8ed4c9a5632ae237503c531cb901",
-          "patchedSha256": "bc23e710ec2679576135452eeb48dfcaa56698ad5ca1555559475223c7e402ea",
-          "linesChanged": 4
+          "patchedSha256": "2d4740ebdb9cdd5afb17eaca2688881063c277d028ae67e69bc0df16ebed465a",
+          "linesChanged": 6
         },
         {
           "path": "skills/product/requirements-test-designer/references/production-simulation.md",
@@ -740,8 +740,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/brand/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "5edf51ecedf9d526a945d48048baa1c0a07ebe236ed7a86363c7f013cb197561",
-          "patchedSha256": "995a142cf4c6ffadccd4cd1b62936a38e849a6fbad6031c982f357c42895a024",
-          "linesChanged": 14
+          "patchedSha256": "5507e165d6f23e6ef6523bec1a248a81896189eb15383695d1384e42a2c09b42",
+          "linesChanged": 23
         },
         {
           "path": "skills/ui/brand/references/approval-checklist.md",
@@ -764,32 +764,32 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/design-system/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "282babfcb4cee93c49016bb7f1e5225f7e997848c9b387af554af1c7e2a1ca0a",
-          "patchedSha256": "09674f9f90745ab5ff10ea35881f9babb48cfe9350fa5db1ab0017f17f31e602",
-          "linesChanged": 12
+          "patchedSha256": "5876f337cf04b6694649004a009d612abef897243746ff2bced33c653dd8960b",
+          "linesChanged": 14
         },
         {
           "path": "skills/ui/layout/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/layout/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "00b65ae42c08e9935d8f9aeb1c92fc5f5b659935a4f925c050401319f76a616d",
-          "patchedSha256": "5e57e82a6376d10a3716f8af812bf18a5e729c2ca8d0eff82209cbf017c652f0",
-          "linesChanged": 2
+          "patchedSha256": "4c7f5736c585d087c6dfa0988f27480bd6ed8995a0c34bf916418730bf6af6f6",
+          "linesChanged": 8
         },
         {
           "path": "skills/ui/typeset/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/typeset/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "38d08ba0d1aee8c7b98790f45e736678bae72b9a903a01b0815ed30ef7d9698a",
-          "patchedSha256": "9f6cc162c098f0a767bea7fa3e38a62a4d52a21aa4b6da35d4e547f3ddb96de0",
-          "linesChanged": 2
+          "patchedSha256": "50cdeedd825cac7f2fc6b981fbafbbf87583e4d491f79cb6a376b6dfce225850",
+          "linesChanged": 8
         },
         {
           "path": "skills/ui/ui-styling/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/ui-styling/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "5d41668df70b3b00656b06baed8a08539b67d4dbb3ede21a71d711f0f22cf007",
-          "patchedSha256": "77cae2de4be5fe57954bff555990f7bc874a75a6a21eda0715a4202a06532bb0",
-          "linesChanged": 6
+          "patchedSha256": "da88d45eee0cd02819ca0a51fb58f569ff1e162f6051bcab8f7b84218dd9c74d",
+          "linesChanged": 8
         },
         {
           "path": "skills/ui/ui-styling/references/canvas-design-system.md",
@@ -1232,6 +1232,106 @@
           "originalSha256": "c297f3f2bbf7becbf55e54516245deb69f3b07498d9fb2f51fc467d37bcdd2e4",
           "patchedSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
           "linesChanged": 62
+        }
+      ]
+    },
+    {
+      "id": "skill-body-truncated-description-and-impeccable-path-form",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-10",
+      "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
+      "change": "技能面机械缺陷批（owner 2026-12-10 授权；本条目把 11 个此前与来源快照逐字节一致、从未登记的文件作为原子批次首次登记 —— 先例见 vibe-engineering-orchestration-slim 与 entry-gate-description-retarget 的 markdown-governance.md 同情形：「此前与快照零偏离故从未登记，本批首次偏离即首次登记」）。逐文件 originalSha256 = 来源快照实算（本批改动前活树与快照逐字节一致，已逐文件用 `git show HEAD:<path>` 复算核对，故该值同时可在本仓库 HEAD blob 逐字节反查），patchedSha256 = 本批改动后实算，linesChanged = 对来源快照原文的 added+deleted（口径 = `git diff --no-index --numstat`）。改的两件事：①**把被硬截断成字面 `...` 的 frontmatter description 按各技能正文自身的用词补完**（不是简单删省略号）：全仓实测 26 个 SKILL.md 的 description 以字面 `...` 结尾（审计记「约 26 处」，实测吻合），本批全数补完 —— 本条目名下 11 个，另 15 个落在各自既有登记条目下（本批同步重录其 patchedSha256 与 linesChanged）。补完句子的用词逐条取自该技能自己的正文首段，例：adapt 取「Adapt existing designs to work effectively across different contexts - different screen sizes, devices, platforms, or use cases.」；layout 取「…monotonous, crowded, or structurally weak…」；impeccable 取「creates distinctive, production-grade frontend interfaces that avoid generic AI aesthetics」。**门控短语（「仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `<id>`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发」）一字未动**，触发条件不变。②**把正文里「执行 `/impeccable`」这类死命令形态改为路径形态**：全仓没有斜杠命令注册表，且 impeccable 自身是 user-invocable:false + disable-model-invocation:true（不可能作为命令被调用），所以 `Invoke /impeccable`、`you MUST run /impeccable teach first`、`skip `/impeccable teach`` 一律改指 `skills/ui/impeccable/SKILL.md`（teach / craft / extract 三个 mode 名与 argument-hint 原样保留，只把「执行一条命令」改成「读该文件 + 按同名 mode 走」）。写法照同树既有先例：skills/ui/layout/SKILL.md:59 与 skills/ui/typeset/SKILL.md:59 早已用 `skills/ui/impeccable/reference/…` 路径形态引用同一技能；LOCAL-PATCHES 里的判例是 entry-gate-description-retarget 把已退役的 `/shape` 改成已接入等价物。**明确未做**：未碰任何技能的 disable-model-invocation / user-invocable / argument-hint / 依赖授权 / 执行强度 / 写入范围；未删任何断言；未改 sources/** 快照一个字节。",
+      "reason": "两件都是**下发件可执行性**缺陷，不是措辞问题。①description 是宿主触发判断的输入，被截断成 `...` 的句子在宿主可见面上就是一句没说完的话 —— 接线审计实测 48 个技能全部进了宿主投影、路由绑定门 PASS，但描述停在半句，「接线成立、通电不成立」的第一处可修的机械面就是它。②死命令形态更硬：模型照正文执行 `Invoke /impeccable` 会去够一个本包不可能存在的斜杠命令（无注册表 + 该技能双侧禁用），结果是把「先读设计原则与 Context Gathering Protocol」这一步静默跳过 —— 而那是这些检查器与 UI 技能的前置步骤。改法是就地替换引用文本，不新增能力、不放宽任何门禁。",
+      "evidence": "无独立证据文（本批未新建文件，遵守「只碰 skills/** 与指定登记面」的约束）：证据内联于本 change 与 PROVENANCE-INTEGRITY.json 的同批 annotation。可复算命令：`git show HEAD:<path>` 取 originalSha256；`(Get-FileHash <path> -Algorithm SHA256).Hash` 取 patchedSha256；`git diff --no-index --numstat -- <snapshotPath> <path>` 取 linesChanged；截断残留 `python -c \"...re.search(r'\\\\.\\\\.\\\\.')\"` 对 skills/**/SKILL.md 计（改前 26、改后 0）；死命令残留 `grep -rn '/impeccable' skills/`（改前 16 文件、改后 0 处命令形态）。",
+      "verification": "①**截断残留**：改前实测 26 个 SKILL.md 的 description 以字面 `...` 结尾（逐条位置见报告），改后同口径实测 **0**。②**死命令残留**：改前 `skills/**` 命令形态 `/impeccable` 命中 16 个文件（14 个技能正文各 2 行 + impeccable 自身 6 处自指），改后 **0**；同批实测仍命中的非命令形态为 `pbakaus/impeccable`（上游仓库 id）、`node_modules/impeccable`（包路径）与 cleanup-deprecated.mjs 的两行历史注释 —— 命中的是标识符与注释，不是可执行命令。③**结构不变量自查**：围栏奇偶不变、frontmatter 键集不变（只改 description 的**值**）、无既有路径 token 被加料改写（新增 token 的骨架在来源原文里不存在，已按 provenance-integrity.ps1 的 Test-RuntimePatchStructureInvariants 同一算法预检）。④**行尾**：本批 11 个文件改前改后 CR / CRLF / LF 计数逐文件与 `git show HEAD:` 一致（改前实测全 LF），未做任何批量换行改写。⑤收口实跑：`scripts/build-canonical-catalog.ps1` 重生成 + `scripts/verify.ps1` 全量门禁。",
+      "files": [
+        {
+          "path": "skills/checker/clarify/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/clarify/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "69a975485176752e989f18821e8267a606d2fd8a334df772facfacedc78f30cb",
+          "patchedSha256": "2c894ec7ad3bf3f642faad1e47f5f38e3eb6a1ba4aaeb52e84ff1abd5e815036",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/checker/optimize/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/optimize/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "a30162f5d56cc9b5f868e031ed911700ff40bba2bd975339dc116c39b732ec02",
+          "patchedSha256": "4e700025d30073d62c62e771f4794ba602e8891cf94e967fb3c18dd11845b871",
+          "linesChanged": 2
+        },
+        {
+          "path": "skills/ui/adapt/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/adapt/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "82c247cb56f5848fd925a16bc8ea381e5ba863836aadae48f312b79df63134a3",
+          "patchedSha256": "fba42cbb53c02550dc4aacf4b2019393153080842b4e4ce029a0a0cb003f5f5a",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/animate/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/animate/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "a5ad08839100f08ee9ef834d0fb94e118abd08b50ec97c965c53db6616a1000b",
+          "patchedSha256": "4f011dc4237e22e92a066d4c6c81f381de6b9de32e275a8e32660b4cf8ef7423",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/bolder/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/bolder/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "12881916d4a53ffe96c4de76d9a1e2288f169d2fe5026ca7d75003dfaa44ce4e",
+          "patchedSha256": "9e8d4d13dad049ce17dd64131d6bc66de20556d01bd23164ea9147cae77aaecc",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/colorize/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/colorize/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "187d6e6edf24cda182b7d791af0208aa932d2962727615de9fbe2129c4461812",
+          "patchedSha256": "08e26ce7b39768aa8c525006cafa860370ede577b01b153a6e63f0926921a2d8",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/delight/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/delight/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "dfed53ef2904c01dc63b49158986e1af2efd763d659d7b711985fff9920bd54b",
+          "patchedSha256": "05a829fd21aacef8887cc6cd694cb8d99031b1edc74c36e9e624bd66469fd6b4",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/distill/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/distill/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "c74c55bd1e048d5ac5048b404f88acdbad211d753124f0e0f4e8ee7e5b2dbdfb",
+          "patchedSha256": "0b15e1c4d47373de607a370f5739f05c1106aaa2a474cfb4de6282580b16093e",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/impeccable/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/impeccable/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "1e0fd9983d37c09717d5385587d0c185e301a5be61657f373dd1aa7715bd7198",
+          "patchedSha256": "bf08656a5f1333ff91e26c0b71139612eed38d0082b47e64efa50037ca364924",
+          "linesChanged": 14
+        },
+        {
+          "path": "skills/ui/overdrive/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/overdrive/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "384a7e063939f398d70ae9626033200c9f1eca866db9717a95cb37cc8576e537",
+          "patchedSha256": "ca5e3dcce7d8aa97b44d70e59ab1c4f02a7bfe27049e8e6b14d13caef5cc1b42",
+          "linesChanged": 6
+        },
+        {
+          "path": "skills/ui/quieter/SKILL.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/quieter/SKILL.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "12b3c296d5c2961f37891a88307712c9a4a5c03740563b728023c499c31739d1",
+          "patchedSha256": "38bb6f2bcfa9ef23bc851843d22401c56d61d1915e552a6dff6982786702770f",
+          "linesChanged": 6
         }
       ]
     }

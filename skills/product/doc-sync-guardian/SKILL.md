@@ -1,6 +1,6 @@
 ---
 name: doc-sync-guardian
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `doc-sync-guardian`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；当代码、Skill、Hook、脚本、命令、目录结构或工作流规则发生变化，需要同步更新相关文档并阻止文...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `doc-sync-guardian`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；当代码、Skill、Hook、脚本、命令、目录结构或工作流规则发生变化，需要同步更新相关文档并阻止文档与代码漂移时使用。'
 user-invocable: false
 disable-model-invocation: true
 ---

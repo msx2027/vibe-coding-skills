@@ -1,6 +1,6 @@
 ---
 name: overdrive
-description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `overdrive`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user wants 惊艳, 高阶动效, wow, impress, go...'
+description: '仅当用户先明确调用 `vibe-coding-skills` 总入口并指定 `overdrive`，或由该总入口按指定路由到本 Skill 时使用；不得根据用户自然语言独立触发；Use when the user wants 惊艳, 高阶动效, wow, impress, go beyond conventional limits and push the full power of the browser for maximum impact.'
 version: 2.1.1
 user-invocable: false
 argument-hint: "[target]"
@@ -25,8 +25,8 @@ Push an interface past conventional limits. This isn't just about visual effects
 
 ## MANDATORY PREPARATION
 
-Invoke /impeccable — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST run /impeccable teach first.
-Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip `/impeccable teach`; when context is missing and materially affects the design direction, teach remains mandatory.
+Read `skills/ui/impeccable/SKILL.md` — it contains design principles, anti-patterns, and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no design context exists yet, you MUST follow that file's `teach` flow first.
+Fast-path exception: if the request is an explicit T0/T1 visual tweak with named file/component/screenshot and action, low risk, and no missing design direction decision, do not invoke this Skill; use the UI micro-tweak fast lane. If this Skill was explicitly invoked, use existing context and skip that `teach` flow; when context is missing and materially affects the design direction, teach remains mandatory.
 
 **EXTRA IMPORTANT FOR THIS SKILL**: Context determines what "extraordinary" means. A particle system on a creative portfolio is impressive. The same particle system on a settings page is embarrassing. But a settings page with instant optimistic saves and animated state transitions? That's extraordinary too. Understand the project's personality and goals before deciding what's appropriate.
 

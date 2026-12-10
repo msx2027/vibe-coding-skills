@@ -40,7 +40,7 @@
 | `grilling` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 1 |
 | `harden` | vibe-coding-skills | checker | accepted-checker | none | `directory` | 1 |
 | `hotspot-governor` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 17 |
-| `impeccable` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 13 |
+| `impeccable` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 12 |
 | `layout` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 1 |
 | `optimize` | vibe-coding-skills | checker | accepted-checker | none | `directory` | 1 |
 | `overdrive` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 1 |
@@ -56,9 +56,9 @@
 | `tdd` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 3 |
 | `test-automation` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 4 |
 | `typeset` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 1 |
-| `ui-styling` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 93 |
+| `ui-styling` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 92 |
 | `ui-system-guardian` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 3 |
-| `ui-ux-pro-max` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 38 |
+| `ui-ux-pro-max` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 35 |
 | `wizard` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 2 |
 | `writing-for-agents` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 2 |
 
