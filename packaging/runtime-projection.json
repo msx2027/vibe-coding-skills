@@ -60,7 +60,8 @@
       "runtimeBundleValidation": "UNAVAILABLE; Sliver validate_runtime_bundle requires trusted baseline git object 29695fe099c6b38c9b5c470abbb2e065fc1ff936 which is absent from the local source checkout"
     },
     "omp": {
-      "status": "candidate-unverified; dedicated-host-install",
+      "status": "retired-2026-11-24; candidate-unverified; dedicated-host-install",
+      "statusNote": "2026-12-10 接线审计实测：本段描述的「专用宿主安装位」已不存在——声明的 install.root（<repository-parent>/_adapters/omp/skills）实测为 False。本机 OMP 现走共享根（~/.omp/agent/skills 是指向共享技能根的 junction），config.yml 里的 customDirectories / ignoredSkills 均已移除。runtime-projection-guard.ps1 仍读本段的 overlayFiles（硬前置，缺它即 throw），故本段**只标注退役、不删字段**；build-omp-runtime-projection.ps1 本身仍在 verify.ps1 每次被执行、单测也仍盯着它，但**产物无人消费**（审计：cost=RETIRE，按退役批统一处理）。",
       "skillName": "vibe-coding-skills-omp",
       "overlayFiles": {
         "adapters/omp/SKILL.md": "SKILL.md",
@@ -122,8 +123,10 @@
   "builder": [
     "scripts/build-codex-runtime-projection.ps1",
     "scripts/build-claude-runtime-projection.ps1",
-    "scripts/build-shared-runtime-projection.ps1"
+    "scripts/build-shared-runtime-projection.ps1",
+    "scripts/build-omp-runtime-projection.ps1"
   ],
+  "builderNote": "2026-12-10 修正：本数组此前只列 3 个，漏掉 build-omp-runtime-projection.ps1（接线审计实测：verify.ps1:962-968 的 $projectionTargets 是 4 个）。本字段无任何代码消费者（实测 grep 零命中）——它是手抄副本，抄错没有任何门会响。真源是 verify.ps1 的 $projectionTargets；本数组仅供人读，改动时须与它逐条对齐。",
   "sharedNeutral": {
     "status": "candidate-unverified; static-smoke-only",
     "purpose": "安装进宿主共享技能根（决策 #4）：共享根不能承载宿主专属适配，一个槽位文件放不了两个宿主的内容",
