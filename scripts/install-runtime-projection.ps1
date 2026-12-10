@@ -20,7 +20,14 @@ param(
     [switch]$Force,
 
     [Parameter(Mandatory = $false)]
-    [switch]$Uninstall
+    [switch]$Uninstall,
+
+    # 自查：只比对「已装副本 vs 当前仓库应装内容」，不写任何目标（2026-12-10 加）。
+    # 为什么需要它：精选包是**快照**——仓库改了宿主仍读旧副本，而 verify 只读仓库、看不见这种漂移；
+    # 且 builder 报的 manifestSha256 把 git revision 一并哈希（实测同一内容换一次提交即变），
+    # **不能**当漂移判据。真正的判据是逐文件的 outputSha256。
+    [Parameter(Mandatory = $false)]
+    [switch]$Check
 )
 
 $ErrorActionPreference = 'Stop'
@@ -195,15 +202,15 @@ if ($Uninstall) {
 if (Test-Path -LiteralPath $targetPath) {
     Assert-PhysicalDirectory -Directory $targetPath
     $existing = Get-ManifestMarker -Directory $targetPath
-    if (-not $Force) {
+    if (-not ($Force -or $Check)) {
         throw "安装目标已存在，拒绝覆盖: $targetPath（要替换请加 -Force）"
     }
     if (-not (Test-IsOurInstallMarker -Marker $existing)) {
         throw "拒绝覆盖：$targetPath 不带本仓库任何投影形态的标记（不是我们的安装）。"
     }
     $existingSchema = [string]$existing.schema
-    # DryRun 只读：记录将被替换的形态即可，绝不动目标目录
-    if (-not $DryRun) {
+    # DryRun / Check 只读：记录将被替换的形态即可，绝不动目标目录
+    if (-not ($DryRun -or $Check)) {
         Remove-Item -LiteralPath $targetPath -Recurse -Force
     }
 } else {
@@ -226,6 +233,46 @@ try {
     if ([string]::IsNullOrWhiteSpace($manifestSha)) { throw '构建结果缺少 manifestSha256' }
     $expectedFiles = [int]$build.fileCounts.total
     if ($expectedFiles -le 0) { throw '构建结果缺少 fileCounts.total' }
+
+    if ($Check) {
+        # 只比对，不写目标。判据是逐文件 outputSha256（不是 manifestSha256，后者含 revision、每次提交都变）。
+        if (-not (Test-Path -LiteralPath $targetPath -PathType Container)) {
+            [pscustomobject]@{ status = 'CHECK'; upToDate = $false; reason = 'not-installed'; installPath = $targetPath } | ConvertTo-Json -Depth 6 -Compress
+            exit 2
+        }
+        $installedManifestPath = Join-Path $targetPath $manifestName
+        if (-not (Test-Path -LiteralPath $installedManifestPath -PathType Leaf)) {
+            [pscustomobject]@{ status = 'CHECK'; upToDate = $false; reason = 'installed-manifest-missing'; installPath = $targetPath } | ConvertTo-Json -Depth 6 -Compress
+            exit 2
+        }
+        $installedManifest = Get-Content -Raw -Encoding UTF8 -LiteralPath $installedManifestPath | ConvertFrom-Json
+        $freshMap = @{}
+        foreach ($f in @($manifest.files)) { $freshMap[[string]$f.path] = [string]$f.outputSha256 }
+        $installedMap = @{}
+        foreach ($f in @($installedManifest.files)) { $installedMap[[string]$f.path] = [string]$f.outputSha256 }
+        $differences = @()
+        foreach ($p in @($freshMap.Keys | Sort-Object)) {
+            if (-not $installedMap.ContainsKey($p)) { $differences += ('仅当前仓库有: ' + $p) }
+            elseif ($installedMap[$p] -ne $freshMap[$p]) { $differences += ('内容已变: ' + $p) }
+        }
+        foreach ($p in @($installedMap.Keys | Sort-Object)) {
+            if (-not $freshMap.ContainsKey($p)) { $differences += ('仅已装副本有: ' + $p) }
+        }
+        $upToDate = ($differences.Count -eq 0)
+        [pscustomobject]@{
+            status = 'CHECK'
+            upToDate = $upToDate
+            targetHost = $TargetHost
+            installPath = $targetPath
+            installedFiles = $installedMap.Count
+            freshFiles = $freshMap.Count
+            differenceCount = $differences.Count
+            differences = @($differences | Select-Object -First 20)
+            refreshCommand = ('pwsh -NoProfile -File ''' + $PSCommandPath + ''' -TargetHost ' + $TargetHost + ' -RepositoryRoot ''' + $repoRoot + ''' -Force')
+            sourceRevision = [string]$build.sourceRevision
+        } | ConvertTo-Json -Depth 6 -Compress
+        if ($upToDate) { exit 0 } else { exit 1 }
+    }
 
     if ($DryRun) {
         [pscustomobject]@{

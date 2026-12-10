@@ -558,9 +558,13 @@ pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot '
 pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Uninstall
 
 # ⚠ 宿主读的是【已装的精选投影】，不是仓库本体（2026-12-10 起）
-#    改过 SKILL.md / governance/** / skills/** 之后，宿主仍会读到旧副本，而 verify 照样全绿——
-#    必须重跑安装刷新（幂等）：
+#    改过 SKILL.md / governance/** / skills/** 之后，宿主仍会读到旧副本，而 verify 照样全绿。
+#    自查（只读，不写目标；exit 0=一致 / 1=已漂移并列出差异 / 2=未安装）：
+#      pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -TargetHost Shared -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Check
+#    刷新（幂等，重跑即生效）：
 #      pwsh -NoProfile -File 'scripts/install-runtime-projection.ps1' -RepositoryRoot 'F:\skiils\vibe-coding-skills' -Force
+#    判据是逐文件 outputSha256。**不要**拿 manifestSha256 比——它把 git revision 一并哈希，
+#    同一内容换一次提交就会变，用它比会天天误报（2026-12-10 实测）。
 #    为什么不再直接挂仓库根：那是本机此前的偏差形态，会把 sources/** 三棵保真快照（含源项目原始技能，
 #    其中含已退役条目）一并暴露给宿主，影子入口判据实测判红（2026-12-10 全开档）。
 #    安装形态 = 精选包：SKILL.md + governance/** + 仅已准入记录的 bundle files；无 sources/**。
