@@ -30,6 +30,10 @@ from runtime_required_assets import (
     RuntimeRequiredAssetsError,
     validate_required_runtime_assets,
 )
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 DEFAULT_SOURCE_ROOT = Path(__file__).resolve().parents[1]
 PORTABLE_CORE_HOST_MARKERS = {
@@ -82,8 +86,8 @@ def validate_guardrails(bundle: Path) -> None:
                 "contract",
                 "--skip-private-scan",
             ],
+            **UTF8_SUBPROCESS_KWARGS,
             cwd=bundle,
-            text=True,
             capture_output=True,
             check=False,
             env=child_env,

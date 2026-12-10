@@ -10,6 +10,10 @@ from typing import Any
 
 from runtime_file_set import RuntimeFileSetError, runtime_source_entries
 from runtime_manifest_contract import RuntimeManifestError, load_runtime_manifest
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 class RuntimeIdentityError(ValueError):
@@ -52,15 +56,17 @@ def source_revision(root: Path) -> str:
     try:
         commit = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--verify", "HEAD"],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             check=True,
             capture_output=True,
-            text=True,
         ).stdout.strip()
         status = subprocess.run(
             ["git", "-C", str(root), "status", "--porcelain=v1", "--untracked-files=all"],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             check=True,
             capture_output=True,
-            text=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError) as exc:
         raise RuntimeIdentityError(f"source revision is unavailable: {exc}") from exc

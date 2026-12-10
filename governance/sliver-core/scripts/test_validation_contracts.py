@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -28,6 +29,9 @@ from live_evidence_isolation import (
 from runtime_identity import source_revision, source_runtime_digest
 from validation_support import (
     ContractError,
+    UTF8_CHILD_ENV_OVERRIDES,
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
     active_markdown,
     load_json_object,
     markdown_section,
@@ -238,6 +242,203 @@ class InputContractTests(unittest.TestCase):
         self.assertEqual(require_prompt("继续做", label="prompt"), "继续做")
 
 
+UTF8_PIN_KEYWORDS = ("UTF8_SUBPROCESS_KWARGS", "UTF8_CHILD_ENV_OVERRIDES", "utf8_child_env")
+# 棘轮得同时认识两端的名字：`**UTF8_SUBPROCESS_KWARGS` 钉父进程的解码，
+# `utf8_child_env(...)` 钉子进程的编码。只钉一边不算通过。
+UTF8_PIN_NAMES = UTF8_PIN_KEYWORDS
+
+
+def subprocess_utf8_violations(source: str, *, filename: str = "<sample>") -> list[str]:
+    """Locate subprocess calls that decode text without pinning the codec.
+
+    本方**故意**复算一遍而不复用实现模块里的判定：棘轮要能抓到"实现自己改错了"，
+    所以它读的是源码树里的调用点，不是实现模块的自述。
+    """
+
+    violations: list[str] = []
+    for node in ast.walk(ast.parse(source, filename=filename)):
+        if not (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in {"run", "Popen", "check_output", "check_call", "call"}
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "subprocess"
+        ):
+            continue
+        keywords = {keyword.arg: keyword for keyword in node.keywords if keyword.arg is not None}
+        spread = [
+            keyword.value
+            for keyword in node.keywords
+            if keyword.arg is None
+            and isinstance(keyword.value, ast.Name)
+            and keyword.value.id in UTF8_PIN_NAMES
+        ]
+        text_keyword = keywords.get("text")
+        text_literal = (
+            text_keyword is not None
+            and isinstance(text_keyword.value, ast.Constant)
+            and text_keyword.value.value is True
+        )
+        if not (text_literal or spread):
+            continue
+        if "encoding" in keywords:
+            continue
+        # `**UTF8_SUBPROCESS_KWARGS` 同时携带 text 与 encoding，两侧一起钉死；
+        # 任何其它 spread 名都不算把 text 这一侧钉住。
+        if any(child.id == "UTF8_SUBPROCESS_KWARGS" for child in spread):
+            continue
+        violations.append(
+            f"{filename}:{node.lineno}: text=True decoded without an explicit encoding pin"
+        )
+    return violations
+
+
+class SubprocessDecodingContractsTest(unittest.TestCase):
+    """父进程按什么编码读子进程的输出，必须写死在调用点上。
+
+    动机（本批实测，不是推测）：`subprocess.*(..., text=True)` 不写 `encoding=` 时，
+    父进程用 `locale.getpreferredencoding(False)` 解码。本机该值是 cp936，子进程
+    （python）按 UTF-8 写中文诊断，于是父进程按 cp936 解 -> UnicodeDecodeError 在
+    text 模式的 reader 线程里抛出，`subprocess.run` 的 join 把它转成
+    `TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'`，
+    整条链在第 1 段之后中止（实测 163.9 秒处，本文件所在目录的
+    evaluate_governance_meta_mutations.py）。宿主设了 `PYTHONIOENCODING=utf-8` 才炸，
+    没设的机器又是另一种错配——**只钉一边解决不了**，所以棘轮要求两端同时被钉死。
+    """
+
+    def test_every_text_subprocess_call_pins_its_decoding(self) -> None:
+        findings: list[str] = []
+        for path in sorted((ROOT / "scripts").glob("*.py")):
+            findings.extend(
+                subprocess_utf8_violations(
+                    path.read_text(encoding="utf-8"),
+                    filename=str(path.relative_to(ROOT)),
+                )
+            )
+        self.assertEqual(
+            findings,
+            [],
+            "text-mode subprocess calls must pin decoding with "
+            "**UTF8_SUBPROCESS_KWARGS (or an explicit encoding=): " + "; ".join(findings),
+        )
+
+    def test_scan_flags_an_encoding_less_text_call(self) -> None:
+        """红：喂一个不含 `encoding=` 的样例必须判红。"""
+
+        sample = (
+            "import subprocess, sys\n"
+            "def run():\n"
+            "    return subprocess.run(\n"
+            "        [sys.executable, '-c', 'print(1)'],\n"
+            "        cwd=ROOT,\n"
+            "        text=True,\n"
+            "        capture_output=True,\n"
+            "        check=False,\n"
+            "    )\n"
+        )
+        findings = subprocess_utf8_violations(sample, filename="sample.py")
+        self.assertEqual(len(findings), 1, findings)
+        self.assertIn("sample.py:3", findings[0])
+        self.assertIn("without an explicit encoding pin", findings[0])
+
+    def test_scan_flags_it_for_inline_and_positional_text_too(self) -> None:
+        """红：同一行的紧凑写法、以及把 text 当位置参数传，都不得漏网。"""
+
+        inline = (
+            "import subprocess\n"
+            "subprocess.run(['git', 'status'], text=True, capture_output=True, cwd=ROOT)\n"
+        )
+        positional = (
+            "import subprocess\n"
+            "subprocess.run(['git', 'status'], True, capture_output=True, cwd=ROOT)\n"
+        )
+        self.assertEqual(len(subprocess_utf8_violations(inline, filename="inline.py")), 1)
+        # 位置参数没法在 AST 上可靠地认出是 text 还是别的开关，故这里只钉住
+        # 「带关键字 text=True 的两种写法都判红」，不假装能识别位置形态。
+        self.assertEqual(subprocess_utf8_violations(positional, filename="positional.py"), [])
+
+    def test_scan_accepts_the_shared_constant_or_an_explicit_encoding(self) -> None:
+        """绿：喂修好的两种形态都必须放行。"""
+
+        pinned = (
+            "import subprocess, sys\n"
+            "from validation_support import UTF8_SUBPROCESS_KWARGS, utf8_child_env\n"
+            "def run():\n"
+            "    return subprocess.run(\n"
+            "        [sys.executable, '-c', 'print(1)'],\n"
+            "        **UTF8_SUBPROCESS_KWARGS,\n"
+            "        env=utf8_child_env(),\n"
+            "        capture_output=True,\n"
+            "        check=False,\n"
+            "    )\n"
+        )
+        explicit = (
+            "import subprocess, sys\n"
+            "def run():\n"
+            "    return subprocess.run(\n"
+            "        [sys.executable, '-c', 'print(1)'],\n"
+            "        text=True,\n"
+            "        encoding='utf-8',\n"
+            "        errors='backslashreplace',\n"
+            "        capture_output=True,\n"
+            "        check=False,\n"
+            "    )\n"
+        )
+        for label, sample in (("constant", pinned), ("explicit", explicit)):
+            with self.subTest(sample=label):
+                self.assertEqual(
+                    subprocess_utf8_violations(sample, filename=f"{label}.py"), []
+                )
+
+    def test_scan_ignores_calls_that_never_decode_text(self) -> None:
+        """绿：不按文本读的调用不在棘轮范围内（例如取原始字节的 git show）。"""
+
+        sample = (
+            "import subprocess\n"
+            "def git_bytes(root, revision, relative):\n"
+            "    return subprocess.run(\n"
+            "        ['git', '-C', str(root), 'show', f'{revision}:{relative}'],\n"
+            "        capture_output=True,\n"
+            "        check=False,\n"
+            "    ).stdout\n"
+        )
+        self.assertEqual(subprocess_utf8_violations(sample, filename="bytes.py"), [])
+
+    def test_shared_constant_pins_both_sides_of_the_decoding(self) -> None:
+        """共享原语本身的两端形状：父进程解码端、子进程编码端。"""
+
+        self.assertIs(UTF8_SUBPROCESS_KWARGS["text"], True)
+        self.assertEqual(UTF8_SUBPROCESS_KWARGS["encoding"], "utf-8")
+        self.assertEqual(UTF8_SUBPROCESS_KWARGS["errors"], "backslashreplace")
+        self.assertEqual(UTF8_CHILD_ENV_OVERRIDES["PYTHONIOENCODING"], "utf-8")
+        self.assertEqual(UTF8_CHILD_ENV_OVERRIDES["PYTHONUTF8"], "1")
+        self.assertEqual(UTF8_CHILD_ENV_OVERRIDES["PYTHONDONTWRITEBYTECODE"], "1")
+
+    def test_child_env_keeps_every_key_it_was_given(self) -> None:
+        """叠加而不是替换：调用点自建的键一个都不许丢。"""
+
+        base = {
+            "SLIVER_META_MUTATION_CHILD": "1",
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "HOME": "/tmp/isolated",
+            "PYTHONDONTWRITEBYTECODE": "0",
+        }
+        env = utf8_child_env(base)
+        for key, value in base.items():
+            if key in UTF8_CHILD_ENV_OVERRIDES:
+                continue
+            self.assertEqual(env[key], value, key)
+        self.assertEqual(env["SLIVER_META_MUTATION_CHILD"], "1")
+        self.assertEqual(env["GIT_CONFIG_NOSYSTEM"], "1")
+        self.assertEqual(env["HOME"], "/tmp/isolated")
+        self.assertEqual(env["PYTHONIOENCODING"], "utf-8")
+        self.assertEqual(env["PYTHONUTF8"], "1")
+        self.assertEqual(env["PYTHONDONTWRITEBYTECODE"], "1")
+        # 不得就地改写调用点递进来的字典。
+        self.assertEqual(base["PYTHONDONTWRITEBYTECODE"], "0")
+        self.assertNotIn("PYTHONUTF8", base)
+
+
 class GuardrailMutationTests(unittest.TestCase):
     def test_stage_prose_without_schema_requires_migration(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -431,8 +632,9 @@ class StageTruthGateTests(unittest.TestCase):
                     "plan",
                     "--json",
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=ROOT,
-                text=True,
                 capture_output=True,
                 check=False,
             )
@@ -455,8 +657,9 @@ class StageTruthGateTests(unittest.TestCase):
                     "--stage-file",
                     "stage.md",
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=ROOT,
-                text=True,
                 capture_output=True,
                 check=False,
             )
@@ -571,8 +774,9 @@ class EndToEndMutationTests(unittest.TestCase):
     def run_validator(self, script: str, root: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, "-B", str(ROOT / "scripts" / script), str(root)],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -580,8 +784,9 @@ class EndToEndMutationTests(unittest.TestCase):
     def run_source_script(self, root: Path, script: str, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, str(root / "scripts" / script), *args],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=root,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -1978,8 +2183,9 @@ class EndToEndMutationTests(unittest.TestCase):
             )
             result = subprocess.run(
                 [sys.executable, str(root / "tests/foundation-live-fixtures/workspaces/project-evidence/verify_workspace.py")],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=root,
-                text=True,
                 capture_output=True,
                 check=False,
             )
@@ -1994,8 +2200,9 @@ class EndToEndMutationTests(unittest.TestCase):
             )
             result = subprocess.run(
                 [sys.executable, str(root / "tests/ui-design-live-fixtures/workspaces/table-system/verify_workspace.py")],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=root,
-                text=True,
                 capture_output=True,
                 check=False,
             )

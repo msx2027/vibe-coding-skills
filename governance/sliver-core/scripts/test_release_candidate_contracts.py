@@ -17,7 +17,11 @@ from unittest import mock
 import validate_release_candidate
 from live_evidence_isolation import build_allowed_inputs, file_sha256, input_manifest_digest
 from release_live_contract import blocking_live_gap_ids, target_verdicts
-from validation_support import ContractError
+from validation_support import (
+    ContractError,
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 from validate_release_candidate import (
     REENTRANCY_GUARD_ENV,
     REENTRANCY_GUARD_VALUE,
@@ -180,8 +184,9 @@ class ReleaseCandidateContractsTest(unittest.TestCase):
     def test_missing_live_packages_only_blocks_full_live_validation(self) -> None:
         result = subprocess.run(
             ["python3", "-B", str(SCRIPT)],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )

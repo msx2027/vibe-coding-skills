@@ -1066,6 +1066,120 @@
           "linesChanged": 156
         }
       ]
+    },
+    {
+      "id": "sliver-subprocess-utf8-pinning",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-10",
+      "sourceRevision": "ddb1d7ad0bf639e848685c5dc8f0e262721d3f7d",
+      "change": "**子进程解码两端都钉死：不让宿主 locale 决定诊断文本能不能被读出来（owner 2026-12-10 拍板；本条目把 17 个文件的改动作为一个原子批次登记）。** 逐文件 originalSha256 = 本批改动前实算（= 相邻上游状态，可在本仓库 HEAD blob 中逐字节反查），patchedSha256 = 本批改动后实算，linesChanged = 对上一状态的 added+deleted（口径 = `git diff --numstat`）。改的是什么：①复用既有共享原语模块 `scripts/validation_support.py`（`runtime_decision_contract.py` 与 `evaluate_execution_backbone.py` 都已 import 它），在其中新增三个东西，**不新建文件**：常量 `UTF8_SUBPROCESS_KWARGS = {\"text\": True, \"encoding\": \"utf-8\", \"errors\": \"backslashreplace\"}`、常量 `UTF8_CHILD_ENV_OVERRIDES = {\"PYTHONIOENCODING\": \"utf-8\", \"PYTHONUTF8\": \"1\", \"PYTHONDONTWRITEBYTECODE\": \"1\"}`、函数 `utf8_child_env(base=None)`（在 base 的副本上叠加上述三项，base 缺省 os.environ；**叠加而非替换**，调用点自建的键一个不丢）。`errors=\"backslashreplace\"` 不是随便挑的：`errors=\"replace\"` 会把读不出来的字节静默变成 `?`，让诊断文本悄悄失真，本仓法条禁止静默失真；`backslashreplace` 把它变成可见的 `\\xNN`。②把 `scripts/*.py` 下**全部 43 处** `subprocess.*(..., text=True, ...)` 调用（本批重新枚举核对：与派单清单的 42 条差 1 条的实测原因是 `test_ui_design_live_contracts.py:109` 那处写成同一行的紧凑形态，同样没有 `encoding=`，一并修复；清单本身逐条命中，无遗漏、无多余）改为展开 `**UTF8_SUBPROCESS_KWARGS` 并显式传 `env=`：原先没有 `env=` 的传 `utf8_child_env()`，原先自带 env 的一律在**其基础上叠加**（`utf8_child_env(env)`），原有键（`SLIVER_META_MUTATION_CHILD`、`GIT_CONFIG_NOSYSTEM`、隔离 `HOME`、`PLUGIN_DATA`、`PYTHONDONTWRITEBYTECODE` 等）逐字保留。两处例外如实登记：③`test_runtime_bundle_safety.py` 的两个调用点**故意**把 `PYTHONDONTWRITEBYTECODE` 从 env 里删掉（第 290 行 `env.pop(...)`），紧跟其后的断言就是「bundle 里没写出 `__pycache__`/`*.pyc`」；若把它们也套上 `utf8_child_env(env)` 就等于把刚删掉的抑制项又加回去，会把一条严格断言变成恒真断言——按「不许为了变绿而放水」，这两处的 `env=` 逐字节保持原样，只加 `**UTF8_SUBPROCESS_KWARGS`。④`test_session_continuity.py:856` 与 `test_governance_baseline_contracts.py:22/101` 原本把 `text=True` 写在其它参数之前，展开常量后与之重复；`**kwargs` 与同名显式关键字并存是 `TypeError`（不是覆盖），故删掉那三处**冗余**的 `text=True` 字面量——值未变，只是改由常量携带（`test_session_continuity.py` 删整行，另两处按行内 token 删除，其余参数一字未动）。⑤`scripts/test_validation_contracts.py` 就近新增棘轮测试类 `SubprocessDecodingContractsTest`（7 例：全树扫描 + 红/绿用例 + 原语两端形状 + `env` 叠加不丢键），逐字断言「任何 `text=True` 的 subprocess 调用，同一调用里必须有显式 `encoding=`，或展开 `**UTF8_SUBPROCESS_KWARGS`」。**明确未做**：未删除、跳过、白名单化任何既有断言；未改任何判定逻辑与退出码；未碰 `scripts/verify.ps1`、`README.md`、`docs/**`、`skills/**`、`sources/**`、`.github/**`、`evidence/**`；未新建任何文件，治理树 fileCount 220 不变。",
+      "reason": "一个已实测的整类缺陷：**43 处 `text=True` 全都没有 `encoding=`**，于是父进程按 `locale.getpreferredencoding(False)` 解码子进程输出。本机实测该值是 cp936，而子进程（python）按 UTF-8 写中文诊断 → `UnicodeDecodeError` 在 text 模式的 reader 线程里抛出、由 `subprocess.run` 的 join 转成 `TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'`。**实测后果**（改前，保留 `PYTHONIOENCODING=utf-8`）：`python -B scripts/evaluate_governance_meta_mutations.py` 在**第 1/6 段**跑完 163.938 秒后即中止（`NESTED [1/6] EXIT 1 in 163.938s`，随后 2 个 reader 线程各抛一次 `UnicodeDecodeError: 'gbk' codec can't decode byte ...`，再抛上述 TypeError），整条 exit 1、总 164.188s——即「这条链在这台机器上跑不出完整读数」。反过来，宿主**没设** `PYTHONIOENCODING` 的机器又是另一种错配：**只钉一边解决不了**，所以必须两端同时钉死——子进程按 UTF-8 说（`PYTHONIOENCODING`/`PYTHONUTF8`），父进程按 UTF-8 读（`encoding=`）。本批把这件事从「每个调用点各自记得写」变成「一个共享常量 + 一道棘轮」：调用点漏写会被机器抓住，而不是等某台机器上跑出 TypeError 才发现。",
+      "evidence": "无独立证据文（本批未新建文件，遵守「不新增文件」约束）：证据内联于本 change 与 PROVENANCE-INTEGRITY.json 的同批 annotation。可复算命令：`git show HEAD:governance/sliver-core/<path>` 取 originalSha256、直接读盘取 patchedSha256、`git diff --numstat -- governance/sliver-core` 取 linesChanged、`Get-SnapshotFileRecords` + `Get-SnapshotTreeHash`（scripts/provenance-integrity.ps1）取 fileCount/treeHash、`python -B scripts/evaluate_governance_meta_mutations.py` 取 6 段读数、`python -B scripts/validate_release_candidate.py --contract-only` 取 39 条逐条 verdict、`python -B -m unittest -v test_validation_contracts.SubprocessDecodingContractsTest` （在 scripts/ 下跑）取棘轮读数、`python -B scripts/test_governance_baseline_contracts.py` 取「7 测 2 红」。",
+      "verification": "逐条实跑留账（全部 python 一律带 -B；所有读数取自本机实测，未标注即未经复算）。①**崩溃复现（改前，保留 `PYTHONIOENCODING=utf-8`）**：`python -B scripts/evaluate_governance_meta_mutations.py` → **exit 1，总 164.188 秒**，只跑完第 1/6 段：`NESTED [1/6] EXIT 1 in 163.938s`，随后 2 个 reader 线程各抛一次 `UnicodeDecodeError: 'gbk' codec can't decode byte 0x99 in position 10790` / `0x80 in position 316`，最后 `TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'`（evaluate_governance_meta_mutations.py:289）——即「这条链在这台机器上跑不出完整读数」。同一崩溃在**顶层总门内部**同样复现（改前顶层跑批的 ENTRY [12] 段）：`NESTED [1/6] EXIT 1 in 141.890s` + 同两处 TypeError，`ENTRY [12] FAIL(exit=1)`。②**改后（同形态）**：→ **exit 1，总 870.219 秒，6 段全跑完**，每段 `NESTED [i/6] EXIT 1 in` 依次 142.594／146.875／145.969／143.015／144.235／146.453 秒，无任何 UnicodeDecodeError／TypeError。3 条 `INVALID_MUTANT` 的成因经独立复算证明与本批无关：`test_session_continuity.py` 在本机 exit 5，报 `ModuleNotFoundError: No module named 'fcntl'`（`python -B -c \"import fcntl\"` 同样失败，fcntl 是 POSIX-only，Windows 无此模块），且在**改前字节上逐个复算得到同一 exit 5**——它之所以此前不可见，是因为 `evaluate_governance_meta_mutations.py` 用 `casefold()` 比对「预期诊断」时被解码崩溃截断在更早处；本轮只是让既有平台性失败第一次显形，脚本自身退出码与判定口径未变（改前改后同为该文件 exit 1、总门 ENTRY [12] 同为 FAIL）。③**不设 `PYTHONIOENCODING` 的形态**（`timed_run.py ... --drop-env`，实测子进程 `PYTHONIOENCODING=None`、`sys.stdout.encoding='gbk'`——即本机真正「没设该变量」的形态）：→ **exit 1，总 866.860 秒，6 段全跑完**，每段 140.031／151.734／145.500／139.328／145.187／143.937 秒，`KILLED_EXPECTED` 3 条、`INVALID_MUTANT` 3 条（同为上述 fcntl 平台性成因）、无 `SURVIVED`，全程无 UnicodeDecodeError／TypeError。**两种形态都能跑完**，且判定构成一致。④**顶层总门逐条 verdict（硬验收）**：改前（HEAD 字节，`git worktree` 独立副本）`python -B scripts/validate_release_candidate.py --contract-only` → **exit 1，577.813 秒**，最长静默 194.078 秒，`ENTRIES: 39 checked` / `SUMMARY: 23 verified, 5 unverified, 11 failed, 39 total`；改后 → **exit 1，1282.204 秒**，最长静默 183.656 秒，同样 39 条与同一 SUMMARY。**逐条比对 `DIFF_COUNT = 0`**（39 条 ENTRY 的 verdict 与标签逐字相同）。耗时差（577.8s → 1282.2s）全部来自 ENTRY [12]：改前它在第 1 段就崩，改后跑满 6 段。⑤**棘轮红/绿**：把实现换回 HEAD 字节后，同一扫描函数判 **43 条违规**（= 本批清单逐条命中），改后判 **0 条**；棘轮测试类 `SubprocessDecodingContractsTest` **7 测全绿 exit 0**（含红用例 2 例、绿用例 2 例、原语两端形状 1 例、env 叠加不丢键 1 例、全树扫描 1 例）。⑥**既有测试零削弱**：`python -B scripts/test_governance_baseline_contracts.py` → 仍 **7 测 2 红**（exit 1，与改前逐条同，未减少）。⑦**保真树自证**：`Get-SnapshotFileRecords` + `Get-SnapshotTreeHash`（scripts/provenance-integrity.ps1）对活树实算 fileCount **220**、treeHash `sha256:f2f25fe8e92d2dc8af9525976627fc6a662a165de024b02ce5492095d3f3d340`，与本文件重录值逐字相等；同一算法在 Python 侧独立复算得到同一值（两条路径交叉核对，且连续三次实算稳定）。改动的 17 个文件 CR 计数逐个 == `git show HEAD:<path>`（**全部 0 == 0，零漂移**）；`Get-ChildItem governance\\sliver-core -Recurse -Force -Directory -Filter __pycache__` 实测 **0** 个目录；`git status --untracked-files=all` 在治理树内 **0** 个未跟踪文件。",
+      "files": [
+        {
+          "path": "scripts/evaluate_governance_meta_mutations.py",
+          "originalSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
+          "patchedSha256": "d9e2cae245d3de73f4ea697029de0b464f0d4e18e05133bf92647b01c6c1366b",
+          "linesChanged": 8
+        },
+        {
+          "path": "scripts/evaluate_governance_mutations.py",
+          "originalSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
+          "patchedSha256": "cc56488077b126b2ea444abaf13ed83ab502725466aa55a82e67fc1603d8b251",
+          "linesChanged": 20
+        },
+        {
+          "path": "scripts/governance_baseline.py",
+          "originalSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
+          "patchedSha256": "75d201fd0c37f3e67a6fd20f3cc6a3d193c2aacb2f8735bce91ffc7a455e51ce",
+          "linesChanged": 7
+        },
+        {
+          "path": "scripts/runtime_identity.py",
+          "originalSha256": "14c1a6e87c2979ae47023537e0a5461b15fe2157f54bf29ca92c200898f1e2f0",
+          "patchedSha256": "e6131dfa38529c4373752f36c2dd2a2ff8128f00ed2f55166149fd920df303f6",
+          "linesChanged": 10
+        },
+        {
+          "path": "scripts/test_capability_baseline_contracts.py",
+          "originalSha256": "08488391b35bc4072bbb8f5ef547c7edeb3f8638ea78a9e615117adefe521a06",
+          "patchedSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
+          "linesChanged": 12
+        },
+        {
+          "path": "scripts/test_governance_baseline_contracts.py",
+          "originalSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
+          "patchedSha256": "650c0502458fd16c3c8a15bdce17ac7d9babca7bc3fbe13a8b378ee15fdc8c91",
+          "linesChanged": 10
+        },
+        {
+          "path": "scripts/test_governance_semantic_projection_contracts.py",
+          "originalSha256": "8c4dcbbea1dbe5486c0cc103980a17ba44bce4840f5f7c5b21b28cbee048f9c6",
+          "patchedSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
+          "linesChanged": 21
+        },
+        {
+          "path": "scripts/test_release_candidate_contracts.py",
+          "originalSha256": "c7b2eb50f27483d425fc2076e668435d1688caf99f96b38c3fbe896f5a4b87df",
+          "patchedSha256": "7f92a66ae4bf157087375154b180b2d707a7f64e715bdfc1d6880f670b332022",
+          "linesChanged": 9
+        },
+        {
+          "path": "scripts/test_runtime_bundle_safety.py",
+          "originalSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
+          "patchedSha256": "8fcde1f1f3d36e00f08243e3d22d9fb28b010ed89a24f817599f6fafe4579f33",
+          "linesChanged": 26
+        },
+        {
+          "path": "scripts/test_session_continuity.py",
+          "originalSha256": "f291b5c165bca1457d5c8f62865a239c8a975137dcd7895f6e6cfb741b8e3fe1",
+          "patchedSha256": "88fa66c73f7a4c680312700053ca5b7d0d453eb1bb1146bd01d6af2e56036295",
+          "linesChanged": 12
+        },
+        {
+          "path": "scripts/test_stage_v2_contracts.py",
+          "originalSha256": "8d487c53c74b85366e798835819327d9aeffcd20d215490f83ef7291cb43b796",
+          "patchedSha256": "4a8867b362cebd97975544e3db407f59ebb0377708ec60c71e6ec76314d1d9d4",
+          "linesChanged": 13
+        },
+        {
+          "path": "scripts/test_studio_live_contracts.py",
+          "originalSha256": "895754f4acc3baebf4dcfbfc3c6d7276c5dde0a27c5a3c6f4bb0ff190d80cfed",
+          "patchedSha256": "1aa4d288b4d57e598574aafdf016b9478a313c2da1f1cc22f0861ef3cc372f76",
+          "linesChanged": 7
+        },
+        {
+          "path": "scripts/test_task_decision_live_contracts.py",
+          "originalSha256": "1b01db78e5163442a27d0472f8126e54f9eace2a5eff0e8f86ad436d461f6cd2",
+          "patchedSha256": "15c726a96b4e1485af6d5b6fd2d6e506c528aa96db18f82d98fa4b46fc3c2db3",
+          "linesChanged": 16
+        },
+        {
+          "path": "scripts/test_ui_design_live_contracts.py",
+          "originalSha256": "056d227ab2c2a5d82c0e563014afcd8ff7e90274977045c6422b4799ed49232e",
+          "patchedSha256": "8d0cb4ee3a06d3d5acaee9033669ac7e8ba62b93991f9c2a8abf848d640132e4",
+          "linesChanged": 6
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "originalSha256": "4b3a106a5d4aa05a2e468eb79573d1dae9093b0a9d33f63dec6966fe3c7d4e8a",
+          "patchedSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "linesChanged": 219
+        },
+        {
+          "path": "scripts/validate_runtime_bundle.py",
+          "originalSha256": "84d269d452c4c5d931e68fe19b4fe7b5558439562d5fb57ea7b211e71f3edfe2",
+          "patchedSha256": "99f5ef4a7c5705a9825ba9d2f7031cc2d390917be8f17f97ce6b0510f2a13f80",
+          "linesChanged": 6
+        },
+        {
+          "path": "scripts/validation_support.py",
+          "originalSha256": "957d561694264ae67a25563126150c225dc7280c15eb9ccd574c53981005a24f",
+          "patchedSha256": "33f874933bf8e8f578fea7d3a6f20a06c1ebdd0c5945979ce483647435f5930f",
+          "linesChanged": 47
+        }
+      ]
     }
   ]
 }

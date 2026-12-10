@@ -12,6 +12,10 @@ import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -291,11 +295,11 @@ def fetch_bound_revision(
     try:
         result = subprocess.run(
             command,
+            **UTF8_SUBPROCESS_KWARGS,
             cwd=destination,
-            env=env,
+            env=utf8_child_env(env),
             check=False,
             capture_output=True,
-            text=True,
             timeout=timeout,
         )
     except subprocess.TimeoutExpired as exc:
@@ -358,11 +362,11 @@ def copy_source(source_root: Path, destination: Path, *, env: dict[str, str]) ->
         try:
             result = subprocess.run(
                 command,
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=destination,
-                text=True,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
                 timeout=REMOTE_FETCH_TIMEOUT_SECONDS if is_remote_fetch else None,
             )
         except subprocess.TimeoutExpired as exc:
@@ -444,11 +448,11 @@ def run_mutations(source_root: Path, data: dict[str, Any]) -> None:
             command = gate_command(checkout, mutation)
             control = subprocess.run(
                 command,
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=checkout,
-                text=True,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
                 timeout=180,
             )
             if control.returncode != 0:
@@ -459,11 +463,11 @@ def run_mutations(source_root: Path, data: dict[str, Any]) -> None:
             apply_mutation(checkout, mutation)
             result = subprocess.run(
                 command,
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=checkout,
-                text=True,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
                 timeout=180,
             )
             if result.returncode == 0:

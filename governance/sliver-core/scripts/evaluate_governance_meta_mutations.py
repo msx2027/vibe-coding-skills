@@ -12,6 +12,10 @@ import tempfile
 import time
 from pathlib import Path
 from typing import Callable
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -273,11 +277,11 @@ def main() -> int:
             started = time.monotonic()
             result = subprocess.run(
                 command,
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=source,
-                text=True,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
                 timeout=NESTED_GATE_TIMEOUT_SECONDS,
             )
             print(

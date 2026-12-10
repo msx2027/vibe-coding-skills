@@ -20,6 +20,10 @@ from runtime_governance_contract import (
     DELIVERY_SHAPE_SCHEMA,
     delivery_shape_pre_lock_digest,
 )
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -106,7 +110,7 @@ def structured_contract_png(
 
 class UIDesignLiveContractsTest(unittest.TestCase):
     def run_evaluator(self, *args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["python3", "-B", str(EVALUATOR), *args], cwd=ROOT, text=True, capture_output=True, check=False)
+        return subprocess.run(["python3", "-B", str(EVALUATOR), *args], **UTF8_SUBPROCESS_KWARGS, env=utf8_child_env(), cwd=ROOT, capture_output=True, check=False)
 
     def make_valid_results(self, directory: Path) -> Path:
         cases = json.loads(CASES.read_text(encoding="utf-8"))["cases"]

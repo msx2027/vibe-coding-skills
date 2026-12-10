@@ -19,6 +19,10 @@ from compare_capability_baseline import (
     load_registry,
     _python_unittest_records,
 )
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 class CapabilityBaselineContractsTest(unittest.TestCase):
@@ -90,8 +94,9 @@ class CapabilityBaselineContractsTest(unittest.TestCase):
             )
             revision = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=source,
-                text=True,
                 capture_output=True,
                 check=True,
             ).stdout.strip()
@@ -161,8 +166,9 @@ class CapabilityBaselineContractsTest(unittest.TestCase):
             subprocess.run(["git", "commit", "--quiet", "-m", "baseline"], cwd=source, check=True)
             revision = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=source,
-                text=True,
                 capture_output=True,
                 check=True,
             ).stdout.strip()
@@ -200,7 +206,7 @@ class CapabilityBaselineContractsTest(unittest.TestCase):
             subprocess.run(["git", "add", "--all"], cwd=source, check=True)
             subprocess.run(["git", "commit", "--quiet", "-m", "baseline"], cwd=source, check=True)
             revision = subprocess.run(
-                ["git", "rev-parse", "HEAD"], cwd=source, text=True,
+                ["git", "rev-parse", "HEAD"], **UTF8_SUBPROCESS_KWARGS, env=utf8_child_env(), cwd=source,
                 capture_output=True, check=True,
             ).stdout.strip()
             (source / registry["baseline_manifest"]).write_text(

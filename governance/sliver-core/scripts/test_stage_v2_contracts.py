@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_project_guardrails  # noqa: E402
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 def stage_v2_text(
@@ -200,8 +204,9 @@ class StageV2ContractTests(unittest.TestCase):
                 gate,
                 "--json",
             ],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -480,8 +485,9 @@ class StageV2MigrationTests(unittest.TestCase):
                 str(ROOT / "scripts/migrate_stage_contract.py"),
                 str(source),
             ],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -536,8 +542,9 @@ class StageV2MigrationTests(unittest.TestCase):
                     "plan",
                     "--json",
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=ROOT,
-                text=True,
                 capture_output=True,
                 check=False,
             )

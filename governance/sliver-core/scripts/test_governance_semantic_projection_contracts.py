@@ -19,7 +19,12 @@ from governance_semantic_projection import (
     SemanticProjectionError,
     compare_projection,
 )
-from validation_support import markdown_section, split_table_row
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    markdown_section,
+    split_table_row,
+    utf8_child_env,
+)
 from governance_route_projection import (
     build_governance_route_catalog,
     build_governance_route_projection,
@@ -36,8 +41,9 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
                 str(ROOT / "scripts/runtime_decision_contract.py"),
                 *arguments,
             ],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -159,8 +165,9 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
     def test_ui_loading_budget_includes_lens_catalog_and_selected_lens(self) -> None:
         result = subprocess.run(
             ["python3", "-B", str(ROOT / "scripts/evaluate_execution_backbone.py")],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -225,8 +232,9 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
     def test_bounded_project_audit_budget_counts_exact_progressive_projection(self) -> None:
         result = subprocess.run(
             ["python3", "-B", str(ROOT / "scripts/evaluate_execution_backbone.py")],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -471,7 +479,7 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
         subprocess.run(["git", "add", "--all"], cwd=source, check=True)
         subprocess.run(["git", "commit", "--quiet", "-m", "baseline"], cwd=source, check=True)
         revision = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=source, text=True,
+            ["git", "rev-parse", "HEAD"], **UTF8_SUBPROCESS_KWARGS, env=utf8_child_env(), cwd=source,
             capture_output=True, check=True,
         ).stdout.strip()
         manifest = source / "semantic-baseline.json"
@@ -489,8 +497,9 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
             source, manifest = self.fixture(raw)
             revision = subprocess.run(
                 ["git", "rev-parse", "HEAD"],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=source,
-                text=True,
                 capture_output=True,
                 check=True,
             ).stdout.strip()

@@ -9,6 +9,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,8 +25,9 @@ class GovernanceBaselineContractsTest(unittest.TestCase):
     def run_verify(self, manifest: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             [sys.executable, "-B", str(SCRIPT), "--verify", str(manifest)],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -100,7 +105,8 @@ class GovernanceBaselineContractsTest(unittest.TestCase):
         # 使「对象存在却声明不可得」成为唯一被触发的判据（否则先撞 gate 漂移那条）。
         data["source_commit"] = subprocess.run(
             ["git", "-C", str(ROOT), "rev-parse", "HEAD"],
-            text=True,
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             capture_output=True,
             check=True,
         ).stdout.strip()

@@ -3,13 +3,58 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 
 class ContractError(ValueError):
     """Raised when a validation contract is malformed or ambiguous."""
+
+
+# ── 子进程解码：两端都钉死，不取决于宿主 locale ──────────────────────────────
+#
+# 事实（本批实测）：`subprocess.*(..., text=True)` 不写 `encoding=` 时，父进程用
+# `locale.getpreferredencoding(False)` 解码子进程输出。本机该值是 cp936，而子进程
+# （python）按 UTF-8 写中文诊断 —— 父进程按 cp936 解 → UnicodeDecodeError，在 text
+# 模式的 reader 线程里抛出、由 subprocess.run 的 join 转成 TypeError，整条链在第 1 段
+# 之后中止（实测 evaluate_governance_meta_mutations.py 第 1/6 段跑完 163.9s 即崩）。
+# 反过来，宿主没设 `PYTHONIOENCODING` 的机器会得到另一种错配。**只钉一边解决不了**：
+# 所以下面两个原语必须成对使用 —— 子进程按 UTF-8 说，父进程按 UTF-8 读。
+#
+# `errors="backslashreplace"` 不是随便挑的：`errors="replace"` 会把读不出来的字节
+# 静默变成 `?`，让诊断文本悄悄失真；本仓法条禁止静默失真。`backslashreplace` 把它
+# 变成可见的 `\xNN`（`surrogateescape` 虽然可逆，但在文本里完全不可见，且一旦经过
+# 任何会重新编码的边界就静默损坏）。宁可读到难看的可见转义，也不读到漂亮的假文本。
+#
+# 注意：本常量自带 `text=True`。调用点若已显式写 `text=True`，那一处必须删掉 ——
+# 同一调用里 `**kwargs` 与显式同名关键字并存是 TypeError，不是覆盖。
+UTF8_SUBPROCESS_KWARGS: dict[str, Any] = {
+    "text": True,
+    "encoding": "utf-8",
+    "errors": "backslashreplace",
+}
+
+# 强制子进程按 UTF-8 写，且不留字节码：子进程的诊断文本是本层唯一的信息来源，
+# 它的编码不能由调用它的 shell 决定。
+UTF8_CHILD_ENV_OVERRIDES: dict[str, str] = {
+    "PYTHONIOENCODING": "utf-8",
+    "PYTHONUTF8": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+}
+
+
+def utf8_child_env(base: Optional[Mapping[str, str]] = None) -> dict[str, str]:
+    """`base`（缺省 `os.environ`）的副本，叠加 UTF-8 子进程强制项。
+
+    在**已有** env 之上叠加而不是替换：调用点自建的键（`SLIVER_META_MUTATION_CHILD`、
+    `GIT_CONFIG_NOSYSTEM`、隔离 `HOME` 等）必须原样保留，否则本原语会顺手改掉判据。
+    """
+
+    env = dict(os.environ if base is None else base)
+    env.update(UTF8_CHILD_ENV_OVERRIDES)
+    return env
 
 
 def read_utf8(path: Path) -> str:

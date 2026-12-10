@@ -15,6 +15,10 @@ from typing import Any, Callable
 
 from live_evidence_isolation import build_allowed_inputs, input_manifest_digest
 from runtime_identity import source_revision, source_runtime_digest
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,8 +62,9 @@ class StudioLiveContractsTest(unittest.TestCase):
     def run_evaluator(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["python3", "-B", str(SCRIPT), *args],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )

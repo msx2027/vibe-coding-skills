@@ -13,6 +13,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -829,11 +833,11 @@ class SessionContinuityTests(unittest.TestCase):
 
         result = subprocess.run(
             [sys.executable, "-B", str(HOOK_SCRIPT)],
+            **UTF8_SUBPROCESS_KWARGS,
             input=json.dumps(payload),
-            text=True,
             capture_output=True,
             check=False,
-            env=env,
+            env=utf8_child_env(env),
         )
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -855,10 +859,10 @@ class SessionContinuityTests(unittest.TestCase):
 
         result = subprocess.run(
             [sys.executable, "-B", str(HOOK_SCRIPT), "--purge"],
-            text=True,
+            **UTF8_SUBPROCESS_KWARGS,
             capture_output=True,
             check=False,
-            env=env,
+            env=utf8_child_env(env),
         )
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

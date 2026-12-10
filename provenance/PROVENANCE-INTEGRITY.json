@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:8c512121688756154827d882f58af424e7d4d8a7005d48546b3fe62c847a1b2c",
+      "treeHash": "sha256:f2f25fe8e92d2dc8af9525976627fc6a662a165de024b02ce5492095d3f3d340",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -118,21 +118,27 @@
         },
         {
           "path": "scripts/evaluate_governance_meta_mutations.py",
-          "patchedSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
-          "originalSha256": "2a8c195aa002724d20bd54d9389d8cbc4fc6573ffece057b4d9ad615cb157d7a",
-          "patchId": "sliver-nested-gate-progress-and-baseline-fetch-timeout"
+          "patchedSha256": "d9e2cae245d3de73f4ea697029de0b464f0d4e18e05133bf92647b01c6c1366b",
+          "originalSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/evaluate_governance_mutations.py",
-          "patchedSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
-          "originalSha256": "dffb9aef12bbf40e8c51d71f2643df06c9e0b366fad28eca5ea7eb7ff778c109",
-          "patchId": "sliver-nested-gate-progress-and-baseline-fetch-timeout"
+          "patchedSha256": "cc56488077b126b2ea444abaf13ed83ab502725466aa55a82e67fc1603d8b251",
+          "originalSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/governance_baseline.py",
-          "patchedSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
-          "originalSha256": "657c1c16c02951a2c2ce3e3d8c6d05f30aa341767e79ec43b08df545b6514aa5",
-          "patchId": "sliver-baseline-object-unavailable-declared"
+          "patchedSha256": "75d201fd0c37f3e67a6fd20f3cc6a3d193c2aacb2f8735bce91ffc7a455e51ce",
+          "originalSha256": "01e2289d071227a0237bfc5fbb491bc4e0eff8b972b31a416ff9bf8d9d7f672d",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/runtime_identity.py",
+          "patchedSha256": "e6131dfa38529c4373752f36c2dd2a2ff8128f00ed2f55166149fd920df303f6",
+          "originalSha256": "14c1a6e87c2979ae47023537e0a5461b15fe2157f54bf29ca92c200898f1e2f0",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/runtime_required_assets.py",
@@ -141,10 +147,16 @@
           "patchId": "sliver-baseline-object-unavailable-declared"
         },
         {
+          "path": "scripts/test_capability_baseline_contracts.py",
+          "patchedSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
+          "originalSha256": "08488391b35bc4072bbb8f5ef547c7edeb3f8638ea78a9e615117adefe521a06",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
           "path": "scripts/test_governance_baseline_contracts.py",
-          "patchedSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
-          "originalSha256": "87ac4344eb31c585172879e12db23a70ba87f76df2c4a3b53dd17a8a07081f4b",
-          "patchId": "sliver-baseline-object-unavailable-declared"
+          "patchedSha256": "650c0502458fd16c3c8a15bdce17ac7d9babca7bc3fbe13a8b378ee15fdc8c91",
+          "originalSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/test_governance_mutation_contracts.py",
@@ -153,16 +165,58 @@
           "patchId": "sliver-nested-gate-progress-and-baseline-fetch-timeout"
         },
         {
+          "path": "scripts/test_governance_semantic_projection_contracts.py",
+          "patchedSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
+          "originalSha256": "8c4dcbbea1dbe5486c0cc103980a17ba44bce4840f5f7c5b21b28cbee048f9c6",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
           "path": "scripts/test_release_candidate_contracts.py",
-          "patchedSha256": "c7b2eb50f27483d425fc2076e668435d1688caf99f96b38c3fbe896f5a4b87df",
-          "originalSha256": "d181e918ba949d16362f8b17c51867eb35b073f688f3b64894c54aa5444934ca",
-          "patchId": "sliver-release-gate-reentrancy-guard"
+          "patchedSha256": "7f92a66ae4bf157087375154b180b2d707a7f64e715bdfc1d6880f670b332022",
+          "originalSha256": "c7b2eb50f27483d425fc2076e668435d1688caf99f96b38c3fbe896f5a4b87df",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/test_runtime_bundle_safety.py",
-          "patchedSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
-          "originalSha256": "84d94ef4b364ef2c9a5175647a0a8a7bb5182916dc6bccbd583d9b6e56deda82",
-          "patchId": "sliver-baseline-object-unavailable-declared"
+          "patchedSha256": "8fcde1f1f3d36e00f08243e3d22d9fb28b010ed89a24f817599f6fafe4579f33",
+          "originalSha256": "b0195aef7fbf1ec4eeeed5126cd91dfe8515d57805ca29a817b4f3b7e3271731",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_session_continuity.py",
+          "patchedSha256": "88fa66c73f7a4c680312700053ca5b7d0d453eb1bb1146bd01d6af2e56036295",
+          "originalSha256": "f291b5c165bca1457d5c8f62865a239c8a975137dcd7895f6e6cfb741b8e3fe1",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_stage_v2_contracts.py",
+          "patchedSha256": "4a8867b362cebd97975544e3db407f59ebb0377708ec60c71e6ec76314d1d9d4",
+          "originalSha256": "8d487c53c74b85366e798835819327d9aeffcd20d215490f83ef7291cb43b796",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_studio_live_contracts.py",
+          "patchedSha256": "1aa4d288b4d57e598574aafdf016b9478a313c2da1f1cc22f0861ef3cc372f76",
+          "originalSha256": "895754f4acc3baebf4dcfbfc3c6d7276c5dde0a27c5a3c6f4bb0ff190d80cfed",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_task_decision_live_contracts.py",
+          "patchedSha256": "15c726a96b4e1485af6d5b6fd2d6e506c528aa96db18f82d98fa4b46fc3c2db3",
+          "originalSha256": "1b01db78e5163442a27d0472f8126e54f9eace2a5eff0e8f86ad436d461f6cd2",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_ui_design_live_contracts.py",
+          "patchedSha256": "8d0cb4ee3a06d3d5acaee9033669ac7e8ba62b93991f9c2a8abf848d640132e4",
+          "originalSha256": "056d227ab2c2a5d82c0e563014afcd8ff7e90274977045c6422b4799ed49232e",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "patchedSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "originalSha256": "4b3a106a5d4aa05a2e468eb79573d1dae9093b0a9d33f63dec6966fe3c7d4e8a",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/validate_release_candidate.py",
@@ -172,9 +226,15 @@
         },
         {
           "path": "scripts/validate_runtime_bundle.py",
-          "patchedSha256": "84d269d452c4c5d931e68fe19b4fe7b5558439562d5fb57ea7b211e71f3edfe2",
-          "originalSha256": "ca133c882b3a14eeb9cf92ad5ec02cda6c5dce3841c6f3df08cd84b026409a4d",
-          "patchId": "sliver-baseline-object-unavailable-declared"
+          "patchedSha256": "99f5ef4a7c5705a9825ba9d2f7031cc2d390917be8f17f97ce6b0510f2a13f80",
+          "originalSha256": "84d269d452c4c5d931e68fe19b4fe7b5558439562d5fb57ea7b211e71f3edfe2",
+          "patchId": "sliver-subprocess-utf8-pinning"
+        },
+        {
+          "path": "scripts/validation_support.py",
+          "patchedSha256": "33f874933bf8e8f578fea7d3a6f20a06c1ebdd0c5945979ce483647435f5930f",
+          "originalSha256": "957d561694264ae67a25563126150c225dc7280c15eb9ccd574c53981005a24f",
+          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "tests/execution-backbone-cases.json",
@@ -264,6 +324,11 @@
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "嵌套跑批进度行 + `copy_source` fetch 超时（补丁 `sliver-nested-gate-progress-and-baseline-fetch-timeout`）后重录：本批改动治理树 3 个文件（scripts/evaluate_governance_meta_mutations.py、scripts/evaluate_governance_mutations.py、scripts/test_governance_mutation_contracts.py），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:e3d4e0ecb9f57aa6… 更新为 sha256:8c512121688756154…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合。locallyPatchedPaths 新增 1 行（patchId `sliver-nested-gate-progress-and-baseline-fetch-timeout`：scripts/evaluate_governance_meta_mutations.py，该路径此前从未打过补丁，故其 originalSha256 与 patchedSha256 的原文侧同为真实上游 2a8c195a…，可在 tests/governance/baseline-1.0.0.json 的 contract_inputs 与本仓库 HEAD blob 两处逐字节反查），并重录 2 行——`scripts/evaluate_governance_mutations.py` 的 patchedSha256 由 b9dfc108… 改为 f0ed6fd1…、`scripts/test_governance_mutation_contracts.py` 的 patchedSha256 由 8aca86fd… 改为 6d11deda…：这两条路径上一批已被 `sliver-release-gate-reentrancy-guard` 登记，活树字节变了就必须重录，否则登记过期；两条的 originalSha256（dffb9aef…／c5e21d3c…）保持真实上游一字未动。同批在 LOCAL-PATCHES.json 里同步：新条目 3 行的 originalSha256 = 各自改动前实算（= 本仓库 HEAD blob）、patchedSha256 = 改动后实算；旧条目 `sliver-release-gate-reentrancy-guard` 的这 2 行也重录为 f0ed6fd1…／6d11deda… 并在其 change 末尾加「2026-12-10 追加」说明——因为 Get-LocalPatches 对同一 path 按文件序取**最后一个**条目，不在旧条目上重录就会让机器读到旧字节。事实与判据（先结论后依据）：①**静默段实测**——CI 形态（管道 + 默认块缓冲）下改前最长静默 **840.5 秒**（整段 ENTRY [12]），改后 **185.0 秒**（ENTRY [12] 段内 141.7 秒，被两行 flush=True 的进度行夹住）；②**判定零漂移**——改前/改后两次顶层跑批逐条 verdict **0 处 DIFF**（39 条同为 23 verified / 5 unverified / 11 failed，exit 1），改后总耗时 1273.6 秒 vs 改前 1254.8 秒（多出的部分全部是新增的两行打印与统计，没有改变任何一条的跑法）；③**本机环境事实（如实登记）**：本会话的宿主环境设置了 `PYTHONIOENCODING=utf-8`，而 `evaluate_governance_meta_mutations.py` 用 `subprocess.run(text=True)`（未指定 encoding）按 locale（cp936）解码嵌套总门输出——两者不一致时该脚本的reader 线程抛 UnicodeDecodeError、`result.stdout` 变 None，进而在 `output = result.stdout + result.stderr` 处 TypeError，ENTRY [12] 只跑完第 1 个嵌套总门就以 exit 1 中止（实测 561.1 秒总时长、该段 142.2 秒）。这是**既有缺陷**（与本批两处改动无关，改前改后同形），本批按「只做指定两件事」未修，仅在此登记复现条件与读数：去掉该环境变量（= CI 形态）后 ENTRY [12] 跑满 6 个嵌套总门，上述 840.5 秒静默与 1254.8 秒总时长即为该形态下的读数。",
       "evidence": "无独立证据文（不碰 evidence/**）：证据内联于本 change 与 LOCAL-PATCHES.json 同批条目。可复算命令：`git show HEAD:governance/sliver-core/<path>`、`git diff --numstat -- governance/sliver-core`、`Get-SnapshotFileRecords`／`Get-SnapshotTreeHash`（scripts/provenance-integrity.ps1）、带时间戳跑 `python -B scripts/validate_release_candidate.py --contract-only`、`python -B scripts/test_governance_mutation_contracts.py`、`pwsh -NoProfile -File scripts/verify.ps1`。"
+    },
+    {
+      "at": "2026-12-10",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "子进程解码两端钉死（补丁 `sliver-subprocess-utf8-pinning`）后重录：本批改动治理树 17 个文件（scripts/validation_support.py 与 16 个调用点文件），**不增不删任何文件**，故 fileCount 仍为 220；树摘要由 sha256:8c51212168875615… 更新为 sha256:f2f25fe8e92d2dc8…，并与本仓门禁自身算法 Get-SnapshotTreeHash 对活树实算逐字吻合（Python 复算与 PowerShell 实算两条路径得到同一值，已交叉核对）。locallyPatchedPaths 替换 17 行（原先已登记的 17 个路径改指本 patchId，其余 0 个为新增路径），路径集合大小不变。**未新建文件**（`scripts/*.py` 只改内容）；42/43 的清单差异与两处「故意不叠加 env」的例外见 LOCAL-PATCHES.json 同批 change。"
     }
   ]
 }

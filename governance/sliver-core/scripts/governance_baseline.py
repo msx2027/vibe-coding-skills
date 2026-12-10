@@ -13,6 +13,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from git_revision import is_full_lowercase_git_commit
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,9 +67,10 @@ def git_paths(root: Path, revision: str) -> list[str]:
     try:
         output = subprocess.run(
             ["git", "-C", str(root), "ls-tree", "-r", "--name-only", revision],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             check=True,
             capture_output=True,
-            text=True,
         ).stdout
     except (OSError, subprocess.CalledProcessError) as exc:
         raise BaselineError(f"baseline Git tree is unavailable: {revision}") from exc

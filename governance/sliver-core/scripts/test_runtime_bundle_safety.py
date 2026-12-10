@@ -14,7 +14,11 @@ from pathlib import Path
 
 from live_evidence_isolation import required_live_input_paths
 from runtime_identity import RuntimeIdentityError, source_runtime_digest
-from validation_support import ContractError
+from validation_support import (
+    ContractError,
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
@@ -47,11 +51,11 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                 "--output",
                 str(output),
             ],
+            **UTF8_SUBPROCESS_KWARGS,
             cwd=source,
-            text=True,
             capture_output=True,
             check=False,
-            env=env,
+            env=utf8_child_env(env),
         )
 
     def add_internal_file_symlink(self, source: Path) -> Path:
@@ -76,11 +80,11 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         return subprocess.run(
             command,
+            **UTF8_SUBPROCESS_KWARGS,
             cwd=SOURCE_ROOT,
-            text=True,
             capture_output=True,
             check=False,
-            env=env,
+            env=utf8_child_env(env),
         )
 
     def run_validator(
@@ -98,8 +102,9 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                 "--trusted-base-root",
                 str(SOURCE_ROOT),
             ],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=source,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -305,11 +310,11 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                     "--allow-template",
                     "--skip-private-scan",
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=project,
-                text=True,
                 capture_output=True,
                 check=False,
-                env=env,
+                env=utf8_child_env(env),
             )
             self.assertEqual(guardrail.returncode, 0, guardrail.stdout + guardrail.stderr)
             self.assertFalse(list(bundle.rglob("__pycache__")))
@@ -330,8 +335,8 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                     "--trusted-base-root",
                     str(SOURCE_ROOT),
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
                 cwd=project,
-                text=True,
                 capture_output=True,
                 check=False,
                 env=env,
@@ -388,8 +393,9 @@ class RuntimeBundleSafetyTests(unittest.TestCase):
                     "--source-root",
                     str(source),
                 ],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=source,
-                text=True,
                 capture_output=True,
                 check=False,
             )

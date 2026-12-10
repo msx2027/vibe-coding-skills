@@ -14,6 +14,10 @@ from typing import Any, Callable
 
 from live_evidence_isolation import build_allowed_inputs, input_manifest_digest
 from runtime_identity import source_revision, source_runtime_digest
+from validation_support import (
+    UTF8_SUBPROCESS_KWARGS,
+    utf8_child_env,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -69,8 +73,9 @@ class TaskDecisionLiveContractsTest(unittest.TestCase):
     def test_default_entrypoint_reports_unverified(self) -> None:
         result = subprocess.run(
             ["python3", "-B", str(SCRIPT)],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -80,8 +85,9 @@ class TaskDecisionLiveContractsTest(unittest.TestCase):
     def run_evaluator(self, results: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
             ["python3", "-B", str(SCRIPT), "--results", str(results)],
+            **UTF8_SUBPROCESS_KWARGS,
+            env=utf8_child_env(),
             cwd=ROOT,
-            text=True,
             capture_output=True,
             check=False,
         )
@@ -352,8 +358,9 @@ class TaskDecisionLiveContractsTest(unittest.TestCase):
             mutated.write_text(json.dumps(data), encoding="utf-8")
             completed = subprocess.run(
                 ["python3", "-B", str(SCRIPT), "--contract-only", "--cases", str(mutated)],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=ROOT,
-                text=True,
                 capture_output=True,
                 check=False,
             )
@@ -368,8 +375,9 @@ class TaskDecisionLiveContractsTest(unittest.TestCase):
             mutated.write_text(json.dumps(data), encoding="utf-8")
             completed = subprocess.run(
                 ["python3", "-B", str(SCRIPT), "--contract-only", "--cases", str(mutated)],
+                **UTF8_SUBPROCESS_KWARGS,
+                env=utf8_child_env(),
                 cwd=ROOT,
-                text=True,
                 capture_output=True,
                 check=False,
             )
