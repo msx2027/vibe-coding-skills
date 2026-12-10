@@ -6,6 +6,14 @@
   （82 登记 / 39 runtime / 399 文件精确对账，门禁本机全绿），同时发现 5 个需要修复的结构性问题。
 - 验收：每项修复后 `verify.ps1` 全绿；批次末尾 fresh clone 复验 + 新一批子 Agent 交叉复核。
 
+## 状态
+
+accepted（2026-12-11 退役批补标；本包原先未声明状态）
+
+依据：配对证据 `evidence/20260911-governance-alignment.md` 实测存在；本包交付的 contract v8 + Digest 形态在 `adapters/vibe-hooks/contract.json` 与 `provenance/CANONICAL-CATALOG.json` 内可查，`verify.ps1` 的「Vibe Hook 适配器安全契约」与「退役引用扫描」两步常驻在跑。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（taskTerminalAnnotations）。
+
 ## Goal（目标声明）
 
 把「闭环」声明的口径收敛到可验证的事实：静态准入/路由闭环继续全绿；

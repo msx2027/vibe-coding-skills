@@ -4,6 +4,20 @@
 - 背景：批次 14（终态收尾批）中 T1/T2 已完成，T3 CI 因 GitHub 免费计划 runner 配额受限，T4 遗留项 HANDOFF 中标记为完成但代码层未真正补全。
 - 目标：补全四项遗留代码，门禁 14/14，提交并推送，记录 CI 真实状态。
 
+## 状态
+
+accepted（2026-12-11 退役批补标；本包原先未声明状态）
+
+依据（T4 四项于 2026-12-11 逐条实跑复核，全中）：
+1. `scripts/verify.ps1:911-923` 有 readiness 漂移校验（status 前缀 ↔ readiness 一致）；
+2. `tests/test-collector-path-resolution.ps1` 存在（8916 B），含 `Get-RecordPathSuffixes` 与 `Find-VisibleMatches`；
+3. `provenance/OWNER-LEDGER.json` 的 `route-catalog.path` = `governance/sliver-core/references/routes-index.md`；
+4. `governance/sliver-core/references/engineering-execution.md` 的「有界 D1 路径注释」块在位。
+
+**未结项（不因标 accepted 而豁免，如实保留）**：本包自述的门禁一节写着「Fresh clone：push 后复验（待执行）」，CI 一节记着 `.github/workflows/release-gate.yml` 的 runner 因免费计划配额未被分配。这两项属当时环境限制，本包未闭环；现行 CI 线为 `release-gate.yml`（推送/PR 必跑档）+ `control-plane-gate.yml`（控制面档，2026-12-10 新增）。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（taskTerminalAnnotations）。
+
 ## 完成项
 
 ### 1. verify 5b readiness 漂移校验

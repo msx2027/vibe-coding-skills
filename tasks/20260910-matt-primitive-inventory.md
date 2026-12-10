@@ -2,7 +2,13 @@
 
 ## 状态
 
-dispatched
+superseded（2026-12-11 退役批补标；原状态 `dispatched`）
+
+为什么不能记 `accepted`：本包从未收到 worker 回执——它声明的写入面 `evidence/20260910-matt-primitive-inventory.md` 实测不存在，按 `docs/AGENT-ORCHESTRATION.md`「不把 worker 自述当作完成证明」不能记 accepted。
+
+取代者：它要产出的第一批 Matt 工程原语接入候选，已由 [`20260910-matt-blocked-followup.md`](20260910-matt-blocked-followup.md) 与 [`20260910-matt-primitive-adoption.md`](20260910-matt-primitive-adoption.md) 两批交付并标 accepted。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——任务包是派发边界与「未收到回执」这一事实的唯一留痕，且 `tasks/` 存量文件数受 `scripts/verify.ps1` 步骤 6b 锚点约束。
 
 ## 唯一目标
 

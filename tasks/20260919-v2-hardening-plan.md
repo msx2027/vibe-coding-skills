@@ -5,6 +5,14 @@
 - 性质：计划方案（战略层）。执行层细节见 [`20260919-v2-hardening-implementation.md`](20260919-v2-hardening-implementation.md)。任务包不是项目真源。
 - 调研来源：4 批 8 个子代理市场调研 + 反方/正方双代理交叉复核 + 9-17/9-18/9-19 三批既有工作对账（`eb00118`、`e22a37d`、`c4fe1b2`）。
 
+## 状态
+
+accepted（2026-12-11 退役批补标；本包原先未声明状态）
+
+依据：本文件是**计划层**文件（正文自述「性质：计划方案（战略层）」）；其规划的批 A/B/C 三份落地证据 `evidence/20260919-hardening-batch-a.md`、`evidence/20260919-hardening-batch-b.md`、`evidence/20260919-hardening-batch-c.md` 实测均存在。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（taskTerminalAnnotations）。
+
 ## 1. 背景与主诉
 
 owner 主诉已确认的需求：让新手小白借助 AI + Agent 做出工程级规范项目。调研定位的两个缺口：

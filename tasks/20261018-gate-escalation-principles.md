@@ -1,6 +1,12 @@
 # Task 20261018-gate-escalation-principles
 
-状态：proposed（仅通用提案；不构成本包任何代码改动授权，实施须 owner 另拍）
+状态：superseded（2026-12-11 退役批补标；原状态 `proposed`）
+
+为什么不能记 `accepted`：正文原就明写「仅通用提案；不构成本包任何代码改动授权，实施须 owner 另拍」，而 owner 从未拍板，仓库内也没有任何实现产物（`docs/` 下无对应原则文档，`scripts/`、`tools/` 全行扫「门禁升档 / 负向用例 / 逃生门」只命中 `scripts/githooks/pre-commit` 的既存逃生门注释）。
+
+取代者：无具名后继任务包——这一点如实写明。判 `superseded` 的依据是它主张的「门禁要有负向用例 / 要检查声称而非文件 / 退役要有复审」正是 2026-12-10 接线审计在验证、并由本退役登记批承接落地的那笔债，故其关切已移交给一个活的承接方（`provenance/RETIREMENT-REGISTRY.json`）。若 owner 认为该原则仍待裁决，正确动作是为它补 owner 拍板并转 `accepted`，而不是让它继续停在 `proposed`。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——删掉就没有「这一族原则曾被提出过」的痕迹，且 `tasks/` 存量文件数受 `scripts/verify.ps1` 步骤 6b 锚点约束。
 
 ## 唯一目标
 

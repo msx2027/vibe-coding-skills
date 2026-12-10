@@ -1,6 +1,12 @@
 # Task 20260910-vibe-product-audit-v4
 
-状态：dispatched-failed（宿主 503，无回执，未补标 accepted）
+状态：superseded（2026-12-11 退役批补标；原状态 `dispatched-failed`）
+
+为什么不能记 `accepted`：宿主 503 再次中断、无回执，`evidence/20260910-vibe-product-audit-v4.md` 实测不存在。v5 才是真正收货的那一轮。
+
+取代者：[`20260910-vibe-independent-audit-v5.md`](20260910-vibe-independent-audit-v5.md) + [`20260911-capability-finalization.md`](20260911-capability-finalization.md)。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——v3/v4 两次失败派发的记录共同解释了为什么需要 v5。
 
 ## 派发记录
 

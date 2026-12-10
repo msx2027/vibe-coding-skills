@@ -1,6 +1,12 @@
 # Task 20260910-vibe-product-audit-v3
 
-状态：dispatched-failed（宿主 503，无回执，未补标 accepted）
+状态：superseded（2026-12-11 退役批补标；原状态 `dispatched-failed`）
+
+为什么不能记 `accepted`：宿主 503 中断、无回执，本包声明的写入面 `evidence/20260910-vibe-product-audit-v3.md` 实测不存在。
+
+取代者：它要审的 29 个产品/checker/user-tool 技能，实际由 [`20260910-vibe-independent-audit-v5.md`](20260910-vibe-independent-audit-v5.md) 独立审计 + 本地审计补齐，并经 [`20260911-capability-finalization.md`](20260911-capability-finalization.md) 收敛到终态。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——失败派发的残骸是「宿主不可用导致交叉审查缺口」的唯一留痕，且 `tasks/` 存量文件数受 `scripts/verify.ps1` 步骤 6b 锚点约束。
 
 ## 派发记录
 

@@ -5,6 +5,14 @@
 - 裁决基础：两批内容分析子 Agent 逐技能提取正文/依赖/重叠后的主 Agent 裁决（见
   `evidence/20260911-capability-finalization.md` §1 完整裁决表）
 
+## 状态
+
+accepted（2026-12-11 退役批补标；本包原先未声明状态）
+
+依据：配对证据 `evidence/20260911-capability-finalization.md` 实测存在；本包目标「把 82 条分类收敛到终态」已达成——`provenance/CANONICAL-CATALOG.json` 现况 82 条 = 49 条 accepted 状态 / 26 条 retired / 6 条 excluded / 1 条 compatibility。本包正文自述的当时口径「52 admitted / 23 retired / 7 excluded|compatibility」是书写时点的快照，退役数其后由 23 增至 26 属后续批次正常推进，不构成本包失实。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（taskTerminalAnnotations）。
+
 ## Goal
 
 把 82 条分类收敛到终态：**52 admitted（39+13）/ 23 retired（1+22）/ 7 excluded|compatibility**，

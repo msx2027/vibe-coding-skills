@@ -1,6 +1,12 @@
 # Task 20260910-vibe-hook-audit
 
-状态：dispatched
+状态：superseded（2026-12-11 退役批补标；原状态 `dispatched`）
+
+为什么不能记 `accepted`：配对证据 `evidence/20260910-vibe-hook-audit.md` 自述 `review-unavailable`（低成本复核代理未返回，只留主 Agent 本地审计，并明写「不能视为独立交叉审查通过」），按 `docs/AGENT-ORCHESTRATION.md` 不能记 accepted。
+
+取代者：它要审计的 Hook 面后来由 [`20260911-governance-alignment-batch.md`](20260911-governance-alignment-batch.md) 以 contract v8 + Digest 形态落地（见 `evidence/20260911-governance-alignment.md`）。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——这份「派发了却拿不到独立回执」的记录正是本仓「不把 worker 自述当完成证明」纪律的实证。
 
 ## 目标
 

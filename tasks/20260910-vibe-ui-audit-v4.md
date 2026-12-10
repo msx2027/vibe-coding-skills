@@ -1,6 +1,12 @@
 # Task 20260910-vibe-ui-audit-v4
 
-状态：dispatched-failed（宿主 503，无回执，未补标 accepted）
+状态：superseded（2026-12-11 退役批补标；原状态 `dispatched-failed`）
+
+为什么不能记 `accepted`：宿主 503 再次中断、无回执，`evidence/20260910-vibe-ui-audit-v4.md` 实测不存在。
+
+取代者：[`20260910-vibe-independent-audit-v5.md`](20260910-vibe-independent-audit-v5.md) + [`20260911-capability-finalization.md`](20260911-capability-finalization.md)。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（class G / taskTerminalAnnotations）。本文件不删——失败留痕；`tasks/` 存量文件数受 `scripts/verify.ps1` 步骤 6b 锚点约束。
 
 ## 派发记录
 

@@ -5,6 +5,14 @@
 - 上游计划：[`20260919-v2-hardening-plan.md`](20260919-v2-hardening-plan.md)（目标/非目标/合规义务以计划为准，本文件不重复）
 - 约束提醒：所有 vendored 补丁过 `c4fe1b2` 新门禁（围栏奇偶 / frontmatter 键集 / 路径 token 骨架不变量）；行号为 2026-09-19 快照，编辑时以文件实况定位。
 
+## 状态
+
+accepted（2026-12-11 退役批补标；本包原先未声明状态）
+
+依据：本文件是**执行层**文件（批 A/B/C 执行手册）；三批的落地证据 `evidence/20260919-hardening-batch-a.md`、`evidence/20260919-hardening-batch-b.md`、`evidence/20260919-hardening-batch-c.md` 实测均存在。
+
+登记：`provenance/RETIREMENT-REGISTRY.json`（taskTerminalAnnotations）。
+
 ---
 
 ## 批 A：文字与登记层（S，≤1 人日）
