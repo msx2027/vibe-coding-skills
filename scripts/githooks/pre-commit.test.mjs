@@ -73,6 +73,58 @@ if (!/run_check\(\)\s*\{/.test(text)) {
   if (!/exit 1/.test(fn)) failures.push('run_check 失败分支不阻断（缺 exit 1）');
 }
 
+// ⑤ README 的「pre-commit N 项」自称必须与清单块实际项数一致（A7，2026-12-10 接线）。
+// 依据 docs/archive/20261210-ai-governance-benchmark-and-audit.md:309/:333：README 长期写「两项」
+// 而清单块实际三项，无人发现——本测试原先只读 hook、不读 README，同类漂移必然复发。
+const readmePath = path.join(root, 'README.md');
+if (!existsSync(readmePath)) {
+  failures.push('读不到 README.md——提交关卡清单的对外声明无法核对');
+} else {
+  // README 用中文数字（「三项」）书写，这里两种形态都收：只认阿拉伯数字会让本断言静默失效
+  // ——第一次接线时正是这个坑：正则不匹配 → 报「找不到自称」而不是「项数不符」。
+  const CN_NUMERAL = { 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+  const claim = /pre-commit\s*([0-9]+|[一二两三四五六七八九十]+)\s*项/.exec(readFileSync(readmePath, 'utf8'));
+  if (!claim) {
+    failures.push('README 找不到「pre-commit N 项」自称——无法核对该清单的对外声明');
+  } else {
+    const raw = claim[1];
+    const claimed = /^[0-9]+$/.test(raw) ? Number(raw)
+      : raw.split('').reduce((sum, ch) => sum + (CN_NUMERAL[ch] ?? NaN), 0);
+    if (!Number.isFinite(claimed)) {
+      failures.push(`README 的「pre-commit ${raw} 项」无法解析成数字`);
+    } else if (claimed !== declared.length) {
+      failures.push(`README 自称 pre-commit ${claimed} 项，清单块实际 ${declared.length} 项`);
+    }
+  }
+}
+
+// ⑥ 提交关卡部署自证（A2，2026-12-10 接线）：清单写对了 ≠ 关卡挂上了。
+// 实测教训 docs/archive/20261210-ai-governance-benchmark-and-audit.md:42：core.hooksPath 指向
+// .git/hooks 而该目录生效钩子 0 个，三项目标全绿照过——本地防线整体空转且无人收到提示。
+// CI 豁免（有据）：Actions 里没有也不该有本机 hook 安装；豁免会打印出来，不是静默跳过。
+if (process.env.CI || process.env.GITHUB_ACTIONS) {
+  console.log('[pre-commit.test] CI 环境：跳过 core.hooksPath 部署自证（本机 hook 安装不适用于 CI）。');
+} else {
+  try {
+    const { execFileSync } = await import('node:child_process');
+    const hookspath = execFileSync('git', ['config', '--get', 'core.hooksPath'], {
+      cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (!hookspath) {
+      failures.push('core.hooksPath 未设置——提交关卡未部署（修复：git config core.hooksPath scripts/githooks）');
+    } else {
+      const resolved = path.isAbsolute(hookspath) ? hookspath : path.join(root, hookspath);
+      if (!existsSync(resolved)) {
+        failures.push(`core.hooksPath 指向不存在的目录：${hookspath}（git 会静默不执行任何 hook；修复：git config core.hooksPath scripts/githooks）`);
+      } else if (!existsSync(path.join(resolved, 'pre-commit'))) {
+        failures.push(`core.hooksPath 目录里没有 pre-commit：${hookspath}——本地提交关卡空转（修复：git config core.hooksPath scripts/githooks）`);
+      }
+    }
+  } catch {
+    failures.push('读不到 core.hooksPath（git config 调用失败）——提交关卡部署状态未知');
+  }
+}
+
 // 失败信息走 stdout（而非 stderr）：verify 步骤 5d 的 Detail 只捕获 stdout，
 // 阻断语义不受影响（退出码 1），但保证失败明细能进验证留痕。
 if (failures.length > 0) {
