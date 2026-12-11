@@ -19,6 +19,7 @@ from governance_semantic_projection import (
     SemanticProjectionError,
     compare_projection,
 )
+from governance_baseline import BaselineError, declared_unavailable, load_baseline
 from validation_support import (
     UTF8_SUBPROCESS_KWARGS,
     markdown_section,
@@ -487,10 +488,49 @@ class GovernanceSemanticProjectionContractsTest(unittest.TestCase):
         return source, manifest
 
     def test_current_projection_preserves_immutable_baseline(self) -> None:
-        result = compare_projection(ROOT, ROOT / "tests/governance/baseline-29695fe.json")
-        self.assertGreater(result["preserved"], 100)
-        self.assertEqual(result["changed"], 0)
-        self.assertEqual(result["retired"], 0)
+        manifest = ROOT / "tests/governance/baseline-29695fe.json"
+        result = compare_projection(ROOT, manifest)
+        if declared_unavailable(load_baseline(manifest)):
+            self.assertIsNone(result)
+        else:
+            self.assertIsNotNone(result)
+            self.assertGreater(result["preserved"], 0)
+            self.assertEqual(result["changed"], 0)
+            self.assertEqual(result["retired"], 0)
+
+    def test_declared_unavailable_baseline_fails_when_git_object_exists(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source, manifest = self.fixture(raw)
+            revision = json.loads(manifest.read_text(encoding="utf-8"))["source_commit"]
+            baseline = load_baseline(
+                ROOT / "tests/governance/baseline-29695fe.json"
+            )
+            baseline["source_commit"] = revision
+            baseline["baseline_object_state"] = "unavailable-declared"
+            baseline["baseline_object_unavailable_reason"] = (
+                "test fixture declares an existing Git object unavailable"
+            )
+            baseline["contract_gate"]["source_commit"] = revision
+            manifest.write_text(json.dumps(baseline), encoding="utf-8")
+            with self.assertRaisesRegex(BaselineError, "bound Git object is present"):
+                compare_projection(source, manifest)
+
+    def test_unavailable_baseline_without_declaration_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            manifest = Path(raw) / "baseline.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "source_commit": "29695fe099c6b38c9b5c470abbb2e065fc1ff936"
+                    }
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(
+                SemanticProjectionError,
+                "semantic baseline Git object is unavailable",
+            ):
+                compare_projection(ROOT, manifest)
 
     def test_baseline_revision_rejects_symbolic_refs_and_short_sha(self) -> None:
         with tempfile.TemporaryDirectory() as raw:

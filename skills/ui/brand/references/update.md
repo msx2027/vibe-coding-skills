@@ -92,13 +92,13 @@ Output summary:
 
 ```bash
 # Interactive mode
-/brand:update
+brand update through the unified entry
 
 # With theme hint
-/brand:update "Ocean Professional"
+brand update through the unified entry "Ocean Professional"
 
 # Quick preset
-/brand:update "midnight purple"
+brand update through the unified entry "midnight purple"
 ```
 
 ## Color Presets

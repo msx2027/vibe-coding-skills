@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-10T16:01:20.8740882Z",
+  "generatedAt": "2026-12-11T04:00:48.1436901Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -113,7 +113,7 @@
         "files": [
           {
             "path": "skills/checker/audit/SKILL.md",
-            "sha256": "cdec69198d08970181a6fa602ae20bdbf752350eef56fa3320b90cbf4edfa936"
+            "sha256": "d411cd288dd79f411c3eeec90d1360c06996fc18d66ed3cb46cf2bf052a8292d"
           }
         ],
         "excluded": []
@@ -179,7 +179,7 @@
         "files": [
           {
             "path": "skills/ui/brand/SKILL.md",
-            "sha256": "5507e165d6f23e6ef6523bec1a248a81896189eb15383695d1384e42a2c09b42"
+            "sha256": "9fc4a715e728c948d3368c6818e1c57e66142dd107aa64614f824c6acf6948e2"
           },
           {
             "path": "skills/ui/brand/references/approval-checklist.md",
@@ -215,7 +215,7 @@
           },
           {
             "path": "skills/ui/brand/references/update.md",
-            "sha256": "51edfb69245964eee662894aed8423d18b7263930dd9f8e262a4478a76b30cf1"
+            "sha256": "29f8e0d439a4236b13ff9bd321b30777b89ef8830052b36f884d867298a717a0"
           },
           {
             "path": "skills/ui/brand/references/visual-identity.md",
@@ -445,7 +445,7 @@
         "files": [
           {
             "path": "skills/checker/critique/SKILL.md",
-            "sha256": "fc6b13a2ef8eb78ec85f8bb4addf82c58bfe2fb4fbd0e41dbef92f72f01c8b7e"
+            "sha256": "87ad9c128f032d21250cf1ce4b9efa3574acbd1a3ea79a7a4ab6ae131f562399"
           },
           {
             "path": "skills/checker/critique/reference/cognitive-load.md",
@@ -509,7 +509,7 @@
         "files": [
           {
             "path": "skills/product/design-brief-builder/SKILL.md",
-            "sha256": "06a061ebc513771ceaba031208696ae4ecbd24ae747a144f62689520653e1e3e"
+            "sha256": "10ebf6ec62835ad55a6ac780c192b0cbe3794b6249c8127f06d300af101511d1"
           },
           {
             "path": "skills/product/design-brief-builder/templates/design-brief-template.md",
@@ -539,7 +539,7 @@
         "files": [
           {
             "path": "skills/product/design-maker/SKILL.md",
-            "sha256": "02600fe2db8fa0d046008032f71552a42a2e10c0b6acbc2cf067a364ffeeba74"
+            "sha256": "7c2972f0256182aed8a6b7c191bd9226760b050584029880568cab8df7731d8f"
           },
           {
             "path": "skills/product/design-maker/references/pencil-pitfalls.md",
@@ -925,7 +925,7 @@
         "files": [
           {
             "path": "skills/product/dev-planner/SKILL.md",
-            "sha256": "ec1044fa868cd46b702ba7383bd013d768658be7f9a4462280fd3d2408388797"
+            "sha256": "9ef9af3afc54050ffc2c81151a885784cceb4f7fa7427be8b21891d730715333"
           },
           {
             "path": "skills/product/dev-planner/references/analysis-dimensions.md",
@@ -941,7 +941,7 @@
           },
           {
             "path": "skills/product/dev-planner/references/workflow-generation.md",
-            "sha256": "3eb3ec252565549dafbb0a246838e4054331ccabed392ab836b8d2f1e9e6d794"
+            "sha256": "457f9629b3bcdb61b56baf6ba498cf31508c72624939372eb64c6a3c8595e08b"
           },
           {
             "path": "skills/product/dev-planner/references/workflow-iteration.md",
@@ -1476,7 +1476,7 @@
           },
           {
             "path": "skills/ui/impeccable/reference/craft.md",
-            "sha256": "e5949177ee84ff9012cbc66b57756afa7c0199055f466b2e0399d982efe92f68"
+            "sha256": "2f3a0befeb5a2534ab1de165fd964ed4bf1fa25504002b18ff3a3577632bff0b"
           },
           {
             "path": "skills/ui/impeccable/reference/extract.md",
@@ -1834,7 +1834,7 @@
         "files": [
           {
             "path": "skills/product/release-builder/SKILL.md",
-            "sha256": "25e5634a4710044b997cc047d8610884f29571c2213d4537b1d05d118843da5b"
+            "sha256": "6226ca4134255e93067be070cb3edd13ec4ba94a239aa9ed982f0b406a23c18f"
           }
         ],
         "excluded": []
@@ -2253,7 +2253,7 @@
           },
           {
             "path": "governance/sliver-core/references/engineering-execution.md",
-            "sha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816"
+            "sha256": "dc71c18b6d48429f06627423476b3ae1fb193dcd16facb2d64a18e11760c1c8d"
           },
           {
             "path": "governance/sliver-core/references/execution-liveness.md",

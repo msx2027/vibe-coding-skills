@@ -166,6 +166,6 @@
              共 N 个 Phase，覆盖 Spec 中除「非目标」外的全部 X 个功能（Y 项已被非目标显式排除，不生成 Phase）。
 
              接下来：
-             - 调用 /dev-builder 按 Phase 开始开发
-             - 或先调用 /design-brief-builder 确定视觉方向（如还没做）
+             - 由统一入口路由到 `dev-builder`，按 Phase 开始开发
+             - 如尚未确定视觉方向，先由统一入口路由到 `design-brief-builder`
              - 想调整 Phase 粒度或顺序？直接告诉我。"

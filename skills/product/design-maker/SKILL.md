@@ -11,8 +11,8 @@ disable-model-invocation: true
     Skill 启动时第一步自动执行。
 
     必需：
-    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先调用 /product-spec-builder
-    - 目标项目设计简报 → 优先用 `.vibe-docs.json` 的 `designBrief`，新项目默认 `docs/设计简报.md`；若它声明为 Markdown 门面，先读导航，再用 `--markdown` 精确读取本次页面涉及的正文分卷，禁止整目录加载；legacy `Design-Brief.md` 只作为读取迁移输入，缺失则提示先调用 /design-brief-builder
+    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先由统一入口补齐需求规格
+    - 目标项目设计简报 → 优先用 `.vibe-docs.json` 的 `designBrief`，新项目默认 `docs/设计简报.md`；若它声明为 Markdown 门面，先读导航，再用 `--markdown` 精确读取本次页面涉及的正文分卷，禁止整目录加载；legacy `Design-Brief.md` 只作为读取迁移输入，缺失则提示先由统一入口补齐设计简报
     - 设计工具 MCP → 见下方设计工具检测流程
 
     设计工具检测流程：
@@ -174,7 +174,7 @@ disable-model-invocation: true
             "设计稿已完成。
 
              接下来：
-             - 默认先调用 /dev-planner 制定开发计划（会参照设计稿）
+             - 默认先由统一入口路由到 `dev-planner` 制定开发计划（会参照设计稿）
              - 如果你明确要做 critique / audit / polish / 布局 / 排版 / 打磨，再接 `impeccable` / `audit` / `critique` / `polish` / `layout` / `typeset`
              - 其他 `impeccable` 内建技能只保留手动调用
              - 或直接对话调整设计细节"

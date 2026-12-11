@@ -159,7 +159,7 @@ For each issue, tag with **P0-P3 severity** (consult [heuristics-scoring](refere
 - **[P?] What**: Name the problem clearly
 - **Why it matters**: How this hurts users or undermines goals
 - **Fix**: What to do about it (be concrete)
-- **Suggested command**: Which command could address this (from: /animate, /quieter, /optimize, /adapt, /clarify, /layout, /distill, /delight, /audit, /harden, /polish, /bolder, /typeset, /critique, /colorize, /overdrive)
+- **Suggested next step**: Describe the recommended fix in plain language; let the `vibe-coding-skills` entry select the matching follow-up route.
 
 #### Persona Red Flags
 > *Consult [personas](reference/personas.md)*
@@ -217,24 +217,24 @@ Ask questions along these lines (adapt to the specific findings; do NOT ask gene
 
 #### Action Summary
 
-List recommended commands in priority order, based on the user's answers:
+List recommended actions in priority order, based on the user's answers:
 
-1. **`/command-name`**: Brief description of what to fix (specific context from critique findings)
-2. **`/command-name`**: Brief description (specific context)
+1. **Recommended action**: Briefly describe what to fix, tied to the specific finding.
+2. **Recommended action**: Briefly describe the next fix, tied to the specific finding.
 ...
 
 **Rules for recommendations**:
-- Only recommend commands from: /animate, /quieter, /optimize, /adapt, /clarify, /layout, /distill, /delight, /audit, /harden, /polish, /bolder, /typeset, /critique, /colorize, /overdrive
+- Describe recommended fixes in ordinary language and route any follow-up through `vibe-coding-skills`; do not emit standalone slash commands.
 - Order by the user's stated priorities first, then by impact
 - Each item's description should carry enough context that the command knows what to focus on
 - Map each Priority Issue to the appropriate command
 - Skip commands that would address zero issues
 - If the user chose a limited scope, only include items within that scope
 - If the user marked areas as off-limits, exclude commands that would touch those areas
-- End with `/polish` as the final step if any fixes were recommended
+- When fixes are recommended, run a final visual check through the unified entry after they are applied.
 
 After presenting the summary, tell the user:
 
 > You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Re-run `/critique` after fixes to see your score improve.
+> After fixes, run the critique again through the unified entry and compare the score.

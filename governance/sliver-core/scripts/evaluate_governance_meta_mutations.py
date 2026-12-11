@@ -215,13 +215,103 @@ def load_cases(path: Path = DEFAULT_CASES) -> tuple[tuple[str, Callable[[Path], 
 CASES = load_cases()
 
 
-def copy_source(destination: Path) -> None:
+def copy_source(
+    destination: Path,
+    *,
+    source_root: Path = ROOT,
+    env: dict[str, str] | None = None,
+    rebind: tuple[str, ...] | None = None,
+) -> None:
     shutil.copytree(
-        ROOT,
+        source_root,
         destination,
         symlinks=True,
-        ignore=shutil.ignore_patterns("dist", "__pycache__", "*.pyc", ".DS_Store"),
+        ignore=shutil.ignore_patterns(".git", "dist", "__pycache__", "*.pyc", ".DS_Store"),
     )
+    for command in (
+        ["git", "init", "--quiet", "--template="],
+        ["git", "add", "--all"],
+        [
+            "git",
+            "-c",
+            "user.name=Sliver Meta Mutation Gate",
+            "-c",
+            "user.email=meta-mutation-gate@example.invalid",
+            "commit",
+            "--quiet",
+            "-m",
+            "mutation baseline",
+        ],
+    ):
+        result = subprocess.run(
+            command,
+            **UTF8_SUBPROCESS_KWARGS,
+            cwd=destination,
+            capture_output=True,
+            check=False,
+            env=utf8_child_env(env),
+        )
+        if result.returncode != 0:
+            raise MetaMutationError(
+                "failed to initialize isolated meta-mutation checkout: "
+                + (result.stdout + result.stderr)[-500:]
+            )
+    if rebind == ():
+        return
+    revision_result = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        **UTF8_SUBPROCESS_KWARGS,
+        cwd=destination,
+        capture_output=True,
+        check=False,
+        env=utf8_child_env(env),
+    )
+    if revision_result.returncode != 0:
+        raise MetaMutationError(
+            "failed to read isolated meta-mutation baseline revision: "
+            + (revision_result.stdout + revision_result.stderr)[-500:]
+        )
+    baseline_result = subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            "scripts/governance_baseline.py",
+            "--emit",
+            revision_result.stdout.strip(),
+        ],
+        **UTF8_SUBPROCESS_KWARGS,
+        cwd=destination,
+        capture_output=True,
+        check=False,
+        env=utf8_child_env(env),
+    )
+    if baseline_result.returncode != 0:
+        raise MetaMutationError(
+            "failed to emit isolated meta-mutation baseline: "
+            + (baseline_result.stdout + baseline_result.stderr)[-500:]
+        )
+    try:
+        baseline = json.loads(baseline_result.stdout)
+    except json.JSONDecodeError as exc:
+        raise MetaMutationError(
+            "isolated meta-mutation baseline output is not JSON"
+        ) from exc
+    baseline["baseline_object_state"] = "available"
+    baseline["baseline_object_unavailable_reason"] = None
+    encoded_baseline = json.dumps(baseline, ensure_ascii=False, indent=2) + "\n"
+    if rebind is not None:
+        for relative in rebind:
+            (destination / relative).write_text(encoded_baseline, encoding="utf-8")
+        return
+    for path in (destination / "tests/governance").glob("baseline-*.json"):
+        try:
+            current = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise MetaMutationError(
+                f"isolated meta-mutation baseline manifest is unreadable: {path.name}"
+            ) from exc
+        if current.get("schema") == baseline.get("schema"):
+            path.write_text(encoded_baseline, encoding="utf-8")
 
 
 def nested_progress_label(index: int, total: int) -> str:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from copy import deepcopy
@@ -61,7 +62,7 @@ def isolation_manifest(revision: str, runtime_digest: str) -> dict[str, Any]:
 class StudioLiveContractsTest(unittest.TestCase):
     def run_evaluator(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["python3", "-B", str(SCRIPT), *args],
+            [sys.executable, "-B", str(SCRIPT), *args],
             **UTF8_SUBPROCESS_KWARGS,
             env=utf8_child_env(),
             cwd=ROOT,

@@ -14,6 +14,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
+from validation_support import UTF8_SUBPROCESS_KWARGS, utf8_child_env
 
 import evaluate_governance_meta_mutations
 import evaluate_governance_mutations
@@ -26,6 +27,7 @@ from evaluate_governance_mutations import (
     validate_source,
 )
 from evaluate_governance_meta_mutations import CASES as META_CASES
+from runtime_identity import source_revision
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -341,6 +343,90 @@ class NestedGateProgressContractsTest(unittest.TestCase):
             self.assertIn(str(root), message)
             self.assertIn("a" * 40, message)
             self.assertEqual(len(commands), 2, "git init 之后紧接着就该是那一次 fetch")
+
+    def test_meta_mutation_copy_source_has_a_git_revision(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = Path(raw) / "source"
+            source.mkdir()
+            (source / "README.md").write_text("fixture\n", encoding="utf-8")
+            destination = Path(raw) / "checkout"
+
+            evaluate_governance_meta_mutations.copy_source(destination)
+
+            self.assertRegex(source_revision(destination), r"^git:[0-9a-f]{40}:dirty$")
+
+    def test_meta_mutation_copy_source_binds_an_available_local_baseline(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            source = Path(raw) / "source"
+            source.mkdir()
+            (source / "README.md").write_text("fixture\n", encoding="utf-8")
+            destination = Path(raw) / "checkout"
+
+            evaluate_governance_meta_mutations.copy_source(destination)
+
+            manifest_paths = sorted(
+                (destination / "tests/governance").glob("baseline-*.json")
+            )
+            self.assertGreaterEqual(len(manifest_paths), 2)
+            bound_revision = source_revision(destination).split(":", 2)[1]
+            bound_commits: set[str] = set()
+            checked = 0
+            for manifest_path in manifest_paths:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if manifest.get("schema") != "sliver-governance-baseline/v1":
+                    continue
+                checked += 1
+                self.assertEqual(manifest["baseline_object_state"], "available")
+                self.assertIsNone(manifest["baseline_object_unavailable_reason"])
+                self.assertEqual(manifest["source_commit"], bound_revision)
+                bound_commits.add(manifest["source_commit"])
+            self.assertEqual(len(bound_commits), 1)
+            self.assertEqual(checked, 2)
+
+    def test_static_mutation_checkout_rebinds_only_declared_unavailable_baselines(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            destination = Path(raw) / "checkout"
+            env = os.environ.copy()
+            evaluate_governance_mutations.copy_source(ROOT, destination, env=env)
+
+            revision = source_revision(destination).split(":", 2)[1]
+            manifest_paths = sorted(
+                (destination / "tests/governance").glob("baseline-*.json")
+            )
+            checked = 0
+            for manifest_path in manifest_paths:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if manifest.get("schema") != "sliver-governance-baseline/v1":
+                    continue
+                checked += 1
+                self.assertEqual(manifest["baseline_object_state"], "available")
+                self.assertEqual(manifest["source_commit"], revision)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        "scripts/governance_baseline.py",
+                        "--verify",
+                        str(manifest_path.relative_to(destination)),
+                    ],
+                    **UTF8_SUBPROCESS_KWARGS,
+                    cwd=destination,
+                    capture_output=True,
+                    check=False,
+                    env=utf8_child_env(env),
+                )
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(checked, 2)
+
+            comparison = subprocess.run(
+                [sys.executable, "-B", "scripts/compare_capability_baseline.py"],
+                **UTF8_SUBPROCESS_KWARGS,
+                cwd=destination,
+                capture_output=True,
+                check=False,
+                env=utf8_child_env(env),
+            )
+            self.assertEqual(comparison.returncode, 0, comparison.stdout + comparison.stderr)
 
     def test_progress_and_timeout_are_wired_into_the_real_call_sites(self) -> None:
         """回归锚：格式函数与常量只写在辅助里不算修好，调用点必须真的走它们。"""

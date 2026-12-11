@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:e87cace69f0cf498c44731ae02d212bbebba7ce0564661144ab30e040c9d243a",
+      "treeHash": "sha256:3324b2cadc4cacca5a6ee4fa6b9931a0d99e1eefc326549b911abc95b9419b76",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -111,28 +111,10 @@
           "patchId": "sliver-windows-platform-portability"
         },
         {
-          "path": "references/engineering-execution.md",
-          "patchedSha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816",
-          "originalSha256": "79071c1d56fa32b230913cad71c4140587dbf7eb50c3ce7305dfbb282312b340",
-          "patchId": "sliver-route-binding-capability-providers"
-        },
-        {
           "path": "references/question-bank.md",
           "patchedSha256": "d92b4a864fcbf0a9b7d48c055e46dd9580ebdddb0c859624440909fe18e6f3c1",
           "originalSha256": "a4491bd28284372d06b2aff56938e855cfdb996d89bd52b4be5c607a673d5e62",
           "patchId": "sliver-question-bank-ask-medium"
-        },
-        {
-          "path": "scripts/evaluate_governance_meta_mutations.py",
-          "patchedSha256": "d9e2cae245d3de73f4ea697029de0b464f0d4e18e05133bf92647b01c6c1366b",
-          "originalSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
-          "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
-          "path": "scripts/evaluate_governance_mutations.py",
-          "patchedSha256": "cc56488077b126b2ea444abaf13ed83ab502725466aa55a82e67fc1603d8b251",
-          "originalSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
-          "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "scripts/evaluate_task_decision_contract.py",
@@ -165,30 +147,6 @@
           "patchId": "sliver-baseline-object-unavailable-declared"
         },
         {
-          "path": "scripts/test_capability_baseline_contracts.py",
-          "patchedSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
-          "originalSha256": "08488391b35bc4072bbb8f5ef547c7edeb3f8638ea78a9e615117adefe521a06",
-          "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
-          "path": "scripts/test_governance_baseline_contracts.py",
-          "patchedSha256": "650c0502458fd16c3c8a15bdce17ac7d9babca7bc3fbe13a8b378ee15fdc8c91",
-          "originalSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
-          "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
-          "path": "scripts/test_governance_mutation_contracts.py",
-          "patchedSha256": "6d11deda3286c126964231a3e027c14f8e8622803ed53da6569b5ae23d59d95c",
-          "originalSha256": "c5e21d3c6763914ddecdcd59ae9e8f3c2086fdcbe879f2a4a50ff4e3e8ab2a86",
-          "patchId": "sliver-nested-gate-progress-and-baseline-fetch-timeout"
-        },
-        {
-          "path": "scripts/test_governance_semantic_projection_contracts.py",
-          "patchedSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
-          "originalSha256": "8c4dcbbea1dbe5486c0cc103980a17ba44bce4840f5f7c5b21b28cbee048f9c6",
-          "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
           "path": "scripts/test_release_candidate_contracts.py",
           "patchedSha256": "7f92a66ae4bf157087375154b180b2d707a7f64e715bdfc1d6880f670b332022",
           "originalSha256": "c7b2eb50f27483d425fc2076e668435d1688caf99f96b38c3fbe896f5a4b87df",
@@ -213,12 +171,6 @@
           "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
-          "path": "scripts/test_studio_live_contracts.py",
-          "patchedSha256": "1aa4d288b4d57e598574aafdf016b9478a313c2da1f1cc22f0861ef3cc372f76",
-          "originalSha256": "895754f4acc3baebf4dcfbfc3c6d7276c5dde0a27c5a3c6f4bb0ff190d80cfed",
-          "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
           "path": "scripts/test_task_decision_live_contracts.py",
           "patchedSha256": "15c726a96b4e1485af6d5b6fd2d6e506c528aa96db18f82d98fa4b46fc3c2db3",
           "originalSha256": "1b01db78e5163442a27d0472f8126e54f9eace2a5eff0e8f86ad436d461f6cd2",
@@ -229,12 +181,6 @@
           "patchedSha256": "8d0cb4ee3a06d3d5acaee9033669ac7e8ba62b93991f9c2a8abf848d640132e4",
           "originalSha256": "056d227ab2c2a5d82c0e563014afcd8ff7e90274977045c6422b4799ed49232e",
           "patchId": "sliver-subprocess-utf8-pinning"
-        },
-        {
-          "path": "scripts/test_validation_contracts.py",
-          "patchedSha256": "f40750aecef2d22cbdecbb62d7dbc162c93d6f94d04657b882a4918b2551e557",
-          "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
-          "patchId": "sliver-windows-platform-portability"
         },
         {
           "path": "scripts/validate_release_candidate.py",
@@ -277,6 +223,72 @@
           "patchedSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
           "originalSha256": "c297f3f2bbf7becbf55e54516245deb69f3b07498d9fb2f51fc467d37bcdd2e4",
           "patchId": "sliver-windows-platform-portability"
+        },
+        {
+          "path": "references/engineering-execution.md",
+          "patchedSha256": "dc71c18b6d48429f06627423476b3ae1fb193dcd16facb2d64a18e11760c1c8d",
+          "originalSha256": "79071c1d56fa32b230913cad71c4140587dbf7eb50c3ce7305dfbb282312b340",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/compare_capability_baseline.py",
+          "patchedSha256": "37aaeace1b28fd81fa68f1dfdc4f19470ce93f66ee4774403638dd8bc5bc74a7",
+          "originalSha256": "5b82f0a987cde558155dd0e9772224d9195e168fd68a9b6f9f5d85c3daf408ba",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/evaluate_governance_meta_mutations.py",
+          "patchedSha256": "c90b8232085d7cd5f8d6683b2cb538e8cde082bdcb29230fb3522628cec4ccbb",
+          "originalSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/evaluate_governance_mutations.py",
+          "patchedSha256": "76324fd97e48485d9e8e885da32457bd34da54de8b58a73d1f27290947f0ae92",
+          "originalSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/governance_semantic_projection.py",
+          "patchedSha256": "c86c116c4848093bd700c4e641f1123bd0af9966ae0405017f93de707a6b7a85",
+          "originalSha256": "78840016c39b774a58b22e06b7716569958d094dc7ec26c23e1f793d95211997",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_capability_baseline_contracts.py",
+          "patchedSha256": "70ae0e1533ff9911707f00caf2bc0242c12871397b0c7174815a3f1525cf4253",
+          "originalSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_governance_baseline_contracts.py",
+          "patchedSha256": "c56510fad481d6918f8de93785b8c98603269d78052dce1c8d672eeee647fa10",
+          "originalSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_governance_mutation_contracts.py",
+          "patchedSha256": "2095fc225fcb3515195900f7f81fca4767698469270ed64f8a29929e815b55ae",
+          "originalSha256": "c5e21d3c6763914ddecdcd59ae9e8f3c2086fdcbe879f2a4a50ff4e3e8ab2a86",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_governance_semantic_projection_contracts.py",
+          "patchedSha256": "49a52582d623b32b3cc5009d073922d30e9369927f64d7522bdee12742b88c45",
+          "originalSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_studio_live_contracts.py",
+          "patchedSha256": "9f8d5939b26a7d2e6a5e30599153d8ed582f55a9224736701cf18513eca04216",
+          "originalSha256": "895754f4acc3baebf4dcfbfc3c6d7276c5dde0a27c5a3c6f4bb0ff190d80cfed",
+          "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "patchedSha256": "deaa6348b360a0abc3ea60c580b22430987a563a163f6faffb50ba9fc8a03def",
+          "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "patchId": "sliver-static-mutation-isolation-repair"
         }
       ],
       "importRecord": "provenance/SLIVER-IMPORT.json"
@@ -364,6 +376,36 @@
       "scope": "skills/** 一等副本（本地补丁登记 + catalog 再生）—— 并如实登记「本文件里没有 skills 树摘要」这一前提",
       "change": "技能面机械缺陷批（owner 2026-12-10 授权）后登记。本批只改 `skills/**` 的 29 个 `SKILL.md`，**不增不删任何文件**：改前改后 `skills/**` 均为 **384 个文件**（`git ls-tree -r HEAD -- skills` 与文件系统遍历两条路径实测同数，added 0 / removed 0）。改的三类内容：①26 个 SKILL.md 的 frontmatter `description` 被硬截断成字面 `...`，按各技能正文自身的用词补完（不是简单删省略号；门控短语一字未动，触发条件不变）；②正文里「执行 `/impeccable`」这类死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（全仓无斜杠命令注册表，且 impeccable 自身 user-invocable:false + disable-model-invocation:true）；③`skills/engineering/tdd/SKILL.md` 与 `skills/engineering/diagnosing-bugs/SKILL.md` 的裸名跨技能指针改为路径形态、`skills/engineering/code-review/SKILL.md` 的 description 同步已删的并行编排、`skills/ui/brand/SKILL.md` 给 `templates/brand-guidelines-starter.md` 补上读取/拷贝指令。逐文件 `originalSha256` / `patchedSha256` / `linesChanged` 与 11 个「首次偏离即首次登记」的新条目见 `provenance/LOCAL-PATCHES.json` 同批（runtime-import 命名空间；新条目 id `skill-body-truncated-description-and-impeccable-path-form`，另 18 个文件落在各自既有条目下并重录了哈希与行数）。同批 `provenance/CANONICAL-CATALOG.json` 由 `scripts/build-canonical-catalog.ps1` 重生成（生成物，禁手工编辑）。**本批没有可重录的 skills 树摘要，前提如实登记**：本文件 `snapshots[]` 三项是 `sources/vibe-coding-skills`(546) / `sources/mattpocock-skills`(136) / `governance/sliver-core`(220) 三棵**来源快照**树，`skills/**` 这棵一等副本树**从来不在 `snapshots[]` 里、也没有独立 treeHash 字段**（实测全仓 `\"treeHash\"` 只有上面 3 行）。`skills/**` 的完整性由**逐文件登记**承载：`provenance/VIBE-IMPORT.json`、`provenance/MATT-IMPORT.json` 的来源哈希，加上本批重录的 `provenance/LOCAL-PATCHES.json` runtime-import 逐文件 `patchedSha256`，加上 `provenance/CANONICAL-CATALOG.json` 的 `records[].sourceSha256` 与 `bundle.files[].sha256`；换行可复现性由 `verify.ps1` 步骤 1d 的 `git ls-files --eol -- sources skills governance/sliver-core`（实测 1632 个已跟踪文件）覆盖。**本批不新造一个无人消费的 skills 树摘要**——那会成为第四个会漂的副本、且没有任何门读它；如实登记这一前提差异，比补一个假字段强。为下一批留可比的实测读数（按本仓门禁自身算法 `Get-SnapshotFileRecords` + `Get-SnapshotTreeHash`，Python 复算与 PowerShell 实算两条路径得到同一值，并已用 `governance/sliver-core` 对登记值 `sha256:e87cace6…` 做算法保真校验）：`skills/**` 本批前 = sha256:bc9ed3bd86fba268d11fb2b5bb6ab3d4e25692b965c229ae28a409b93fb92569（384 文件，由 `git show HEAD:<path>` 逐 blob 实算），本批后 = sha256:f8258a9d42d1a66369be461c5c8cd32261f89e02e0da7ef0f30c96435f2652c7（384 文件）。三棵**来源快照**树本批一个字节都没动（本批未碰 `sources/**`、未碰 `governance/sliver-core/**`），故 `snapshots[*].treeHash` 与 `fileCount` 一律保持原值、`locallyPatchedPaths` 不动，`verify.ps1` 步骤 3 照旧实算自证。同批另改 3 份**非保真树**文件（`README.md`、`docs/HANDOFF-NEXT.md`、根 `SKILL.md`），只改数字锚点：`bundle` 447→442、`installed(部署态)` 449→444、codex 投影 452→447、claude 投影 450→445，共 16 处数字位；原因是本批经 `bundlePolicy.directoryExcludedPaths` 从下发包摘除 5 个孤儿件（`skills/ui/impeccable/scripts/cleanup-deprecated.mjs`、`skills/ui/ui-ux-pro-max/data/design.csv`、`data/draft.csv`、`data/_sync_all.py`、`skills/ui/ui-styling/scripts/requirements.txt`），catalog bundle 文件数由 447 变 **442**、共享投影安装态由 449 变 **444**（实测 `build-shared-runtime-projection.ps1 -Mode Validate` 的 `fileCounts.total = 444`）。**树上字节不动**：被摘除的是下发清单，不是工作树文件，故三项 fileCount（546/136/220）与 `skills/**` 的 384 全部不变。 2026-12-10 追加（同批自查修正）：首轮把补完句写成了「截断词 + 补完词」的重复串（如 `UI token UI tokens`、`motion, motion, easing`、`并阻止文并阻止文档与代码漂移`），共 19 处；已在同一批内逐处去重（去重后同口径扫描 `\\b(\\w[\\w /-]{1,20}?)\\s+\\1\\b` 与 `([\\u4e00-\\u9fff]{2,8})\\1` 均为 0 命中），并重录这 19 个文件的 patchedSha256 / linesChanged。故本节记录的 `skills/**` 本批后树摘要以去重后的实算为准（sha256:f8258a9d42d1a66369be461c5c8cd32261f89e02e0da7ef0f30c96435f2652c7，384 文件）；首次写下的 ae7d266e… 是含重复串那一版，已作废。",
       "evidence": "无独立证据文（本批遵守「不新建文件、不碰 evidence/**」的约束）：证据内联于本 annotation 与 `provenance/LOCAL-PATCHES.json` 同批条目。可复算命令见该条目与批报告。"
+    },
+    {
+      "at": "2026-12-11",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "语义投影与能力基线比较改为复用唯一 baseline unavailable helper。新增 4 个本地补丁登记路径；source tree fileCount remains 220; treeHash updated to sha256:c20504ef0c1f0b45a473ee5b22799dd5075369f1bd3022862d5410c9cae7620f. Original and patched file hashes and diff line counts are in provenance/LOCAL-PATCHES.json.",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
+    },
+    {
+      "at": "2026-12-11",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "修正两个反作弊合同测试，使清单结构完整并同步契约门 revision；更新四个补丁文件登记。sliver-core fileCount remains 220; treeHash is sha256:fe1c689a7a22caa46327275527301728ec7e45041046c738173028fa48d00216.",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
+    },
+    {
+      "at": "2026-12-11",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "为新增测试的 Git 子进程补显式 UTF-8 解码参数与输出捕获；更新对应补丁登记。sliver-core fileCount remains 220; treeHash is sha256:8ba21456e2cfd0bd069532d3c619c16f8b3dbca07a89378ea281786f5281f923.",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
+    },
+    {
+      "at": "2026-12-11",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "延续 baseline unavailable 审计后的工作树状态：四个既有路径相对 HEAD 的变化按新补丁批 sliver-unavailable-baseline-test-followup 登记，逐文件 originalSha256、patchedSha256 与 linesChanged 均以本机实算记录。sliver-core fileCount remains 220; treeHash is sha256:165d1a37d0743d9b73ec866ce1efa6b1f322d9cc43c6d21ae377ef0427de1e0a. 来源归档已删除，沿用 annotation 修订通道。",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
+    },
+    {
+      "at": "2026-12-11",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "静态变异夹具隔离修复批（补丁 id sliver-static-mutation-isolation-repair）后重录：本轮改动治理树 11 个文件（references/engineering-execution.md、scripts/compare_capability_baseline.py、scripts/evaluate_governance_meta_mutations.py、scripts/evaluate_governance_mutations.py、scripts/governance_semantic_projection.py、scripts/test_capability_baseline_contracts.py、scripts/test_governance_baseline_contracts.py、scripts/test_governance_mutation_contracts.py、scripts/test_governance_semantic_projection_contracts.py、scripts/test_studio_live_contracts.py、scripts/test_validation_contracts.py），不增不删任何文件，故 sliver-core fileCount remains 220；树摘要按本仓门禁自身算法（Get-SnapshotFileRecords + Get-SnapshotTreeHash，sha256-lines-v1）对活树实算，与 Python 复算两条路径得到同一值 sha256:3324b2cadc4cacca5a6ee4fa6b9931a0d99e1eefc326549b911abc95b9419b76。11 个文件的 originalSha256（取本仓库 HEAD blob 实算）、patchedSha256（取工作树字节实算）与 linesChanged（git diff --no-index --numstat 加删之和）登记在 provenance/LOCAL-PATCHES.json 同批条目；本文件 locallyPatchedPaths 新增/重录这 11 条，全部 patchedSha256 与工作树实算逐字相符（35 条生效登记零不符）。同批实测：evaluate_governance_mutations.py 72/72 static governance mutants killed（exit 0）；test_governance_mutation_contracts.py 19 tests OK（exit 0）；test_governance_semantic_projection_contracts.py 19 tests OK；test_capability_baseline_contracts.py 9 tests OK；test_governance_baseline_contracts.py 8 tests OK；pwsh scripts/verify.ps1 35/35 steps passed、all gates passed；install-runtime-projection.ps1 -Check upToDate=true、installedFiles=443、freshFiles=443、differenceCount=0。发布候选总门 validate_release_candidate.py --contract-only 最终 SUMMARY 为 31 verified / 7 unverified / 1 failed / 39 total，exit 1：唯一 FAIL 是 ENTRY [12] evaluate_governance_meta_mutations.py，原因是被调嵌套总门撞上脚本自身 600 秒硬超时（NESTED_GATE_TIMEOUT_SECONDS）——独立探针对同一用例实测该嵌套总门真实耗时 1243.9 秒、退出码 1 且期望诊断test_independent_oracle_rejects_manifest_omission 确实出现，即断言未失败、变异未存活，是超时预算小于实测耗时；本轮按不回改测试口径的原则保留该 FAIL，不调整超时预算，不把 UNVERIFIED 写成 PASS。7 条 UNVERIFIED 中 4 条为历史基线 Git 对象 29695fe0/fff62091 不存在且 manifest 已声明 unavailable-declared（governance_baseline ×2、governance_semantic_projection、compare_capability_baseline），另 3 条为三目标runtime bundle 的 trusted baseline 同因不可得；ENTRY [9] 的 PLATFORM SKIP: platform lacks mkfifo 按平台差异如实保留。",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
     }
   ]
 }

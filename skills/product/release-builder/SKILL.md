@@ -13,7 +13,7 @@ disable-model-invocation: true
     在需求收集之后、根据用户选择的发布渠道按需执行。
 
     基础检测：
-    - 项目代码已存在 → 无代码则提示先调用 /dev-builder
+    - 项目代码已存在 → 无代码则提示先由统一入口处理开发阶段
     - git 可用（条件依赖：只有 Git tag、GitHub Release、author 检查或工作区提交检查需要；非 Git 目标项目可继续，但必须记录 hazard 限制）
     - 构建工具可用
     - package.json 存在

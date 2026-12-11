@@ -4,11 +4,11 @@ Build a feature with impeccable UX and UI quality through a structured process: 
 
 ## Step 1: Shape the Design
 
-Run /design-brief-builder, passing along whatever feature description the user provided.
+Route the feature description through the `vibe-coding-skills` entry to its `design-brief-builder` capability.
 
 Wait for the design brief to be fully confirmed before proceeding. The brief is your blueprint, and every implementation decision should trace back to it.
 
-If the user has already run /design-brief-builder and has a confirmed design brief, skip this step and use the existing brief.
+If a confirmed design brief already exists, skip this step and use it.
 
 ## Step 2: Load References
 

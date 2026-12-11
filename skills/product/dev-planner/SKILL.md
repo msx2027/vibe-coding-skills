@@ -14,7 +14,7 @@ disable-model-invocation: true
     Skill 启动时第一步自动执行：
 
     必需：
-    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先调用 /product-spec-builder
+    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先由统一入口补齐需求规格
 
     可选（降级模式）：
     - 设计简报 → 优先用 `.vibe-docs.json` 的 `designBrief`，新项目默认 `docs/设计简报.md`；legacy `Design-Brief.md` 只作为读取迁移输入，缺失则标记"无设计规范模式"，视觉相关细节标注 [待 Design Brief 补充]

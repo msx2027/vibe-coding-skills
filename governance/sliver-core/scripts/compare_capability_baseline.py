@@ -11,6 +11,13 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from git_revision import is_full_lowercase_git_commit
+from governance_baseline import (
+    assertion_unavailable,
+    declared_unavailable,
+    BaselineError,
+    load_baseline,
+    validate_shape,
+)
 from governance_route_projection import parse_governance_route_projection
 
 
@@ -196,7 +203,10 @@ def _records(raw: bytes, source: dict[str, Any], *, label: str) -> dict[str, Any
     return _json_records(_load_json_bytes(raw, label=label), source, label=label)
 
 
-def compare_registry(root: Path, registry: dict[str, Any]) -> dict[str, dict[str, list[str]]]:
+def compare_registry(
+    root: Path,
+    registry: dict[str, Any],
+) -> dict[str, dict[str, list[str]]] | None:
     baseline_path = root / registry["baseline_manifest"]
     baseline_manifest = _load_json_bytes(
         baseline_path.read_bytes(),
@@ -207,6 +217,11 @@ def compare_registry(root: Path, registry: dict[str, Any]) -> dict[str, dict[str
         raise CapabilityBaselineError(
             "source_commit must be a full lowercase Git commit"
         )
+    if declared_unavailable(baseline_manifest):
+        baseline_manifest = load_baseline(baseline_path)
+        validate_shape(baseline_manifest)
+    if assertion_unavailable(root, revision, declared_unavailable(baseline_manifest)):
+        return None
 
     matrix: dict[str, dict[str, list[str]]] = {}
     for source in registry["sources"]:
@@ -260,9 +275,12 @@ def main() -> int:
         root = args.source_root.resolve()
         registry = load_registry(args.registry.resolve())
         matrix = compare_registry(root, registry)
-    except (CapabilityBaselineError, OSError, subprocess.SubprocessError) as exc:
+    except (BaselineError, CapabilityBaselineError, OSError, subprocess.SubprocessError) as exc:
         print(f"FAIL: {exc}")
         return 1
+    if matrix is None:
+        print("UNVERIFIED: baseline object unavailable and declared unavailable")
+        return 2
     preserved = sum(len(result["preserved"]) for result in matrix.values())
     changed = sum(len(result["changed"]) for result in matrix.values())
     added = sum(len(result["added"]) for result in matrix.values())

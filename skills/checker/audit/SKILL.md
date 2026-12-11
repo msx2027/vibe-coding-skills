@@ -119,7 +119,7 @@ For each issue, document:
 - **Impact**: How it affects users
 - **WCAG/Standard**: Which standard it violates (if applicable)
 - **Recommendation**: How to fix it
-- **Suggested command**: Which command to use (prefer: /animate, /quieter, /optimize, /adapt, /clarify, /layout, /distill, /delight, /audit, /harden, /polish, /bolder, /typeset, /critique, /colorize, /overdrive)
+- **Suggested next step**: Describe the recommended fix in plain language; let the `vibe-coding-skills` entry select the matching follow-up route.
 
 ### Patterns & Systemic Issues
 
@@ -133,18 +133,18 @@ Note what's working well — good practices to maintain and replicate.
 
 ## Recommended Actions
 
-List recommended commands in priority order (P0 first, then P1, then P2):
+List recommended actions in priority order (P0 first, then P1, then P2):
 
-1. **[P?] `/command-name`** — Brief description (specific context from audit findings)
-2. **[P?] `/command-name`** — Brief description (specific context)
+1. **[P?] Recommended action** — Brief description tied to the specific audit finding.
+2. **[P?] Recommended action** — Brief description tied to the specific audit finding.
 
-**Rules**: Only recommend commands from: /animate, /quieter, /optimize, /adapt, /clarify, /layout, /distill, /delight, /audit, /harden, /polish, /bolder, /typeset, /critique, /colorize, /overdrive. Map findings to the most appropriate command. End with `/polish` as the final step if any fixes were recommended.
+**Rules**: Describe the next action in ordinary language and map each finding to the relevant UI capability. Do not emit standalone slash commands. If fixes were recommended, use the unified entry for a final visual check after they are applied.
 
 After presenting the summary, tell the user:
 
 > You can ask me to run these one at a time, all at once, or in any order you prefer.
 >
-> Re-run `/audit` after fixes to see your score improve.
+> After fixes, run the audit again through the unified entry and compare the score.
 
 **IMPORTANT**: Be thorough but actionable. Too many P3 issues creates noise. Focus on what actually matters.
 

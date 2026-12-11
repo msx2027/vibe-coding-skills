@@ -12,6 +12,13 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 
 from git_revision import is_full_lowercase_git_commit
+from governance_baseline import (
+    BaselineError,
+    assertion_unavailable,
+    declared_unavailable,
+    load_baseline,
+    validate_shape,
+)
 from governance_route_projection import parse_governance_route_projection
 
 
@@ -217,7 +224,7 @@ def build_projection(root: Path, revision: Optional[str] = None) -> dict[str, An
     return records
 
 
-def compare_projection(root: Path, baseline_manifest: Path) -> dict[str, int]:
+def compare_projection(root: Path, baseline_manifest: Path) -> dict[str, int] | None:
     manifest = _json_bytes(
         baseline_manifest.read_bytes(),
         label="governance baseline manifest",
@@ -227,6 +234,11 @@ def compare_projection(root: Path, baseline_manifest: Path) -> dict[str, int]:
         raise SemanticProjectionError(
             "source_commit must be a full lowercase Git commit"
         )
+    if declared_unavailable(manifest):
+        manifest = load_baseline(baseline_manifest)
+        validate_shape(manifest)
+    if assertion_unavailable(root, revision, declared_unavailable(manifest)):
+        return None
     baseline = build_projection(root, revision)
     current = build_projection(root)
     retired = sorted(set(baseline) - set(current))
@@ -257,9 +269,12 @@ def main() -> int:
     args = parser.parse_args()
     try:
         result = compare_projection(args.source_root.resolve(), args.baseline.resolve())
-    except (OSError, subprocess.SubprocessError, SemanticProjectionError) as exc:
+    except (BaselineError, OSError, subprocess.SubprocessError, SemanticProjectionError) as exc:
         print(f"FAIL: {exc}")
         return 1
+    if result is None:
+        print("UNVERIFIED: baseline object unavailable and declared unavailable")
+        return 2
     print(
         "OK: executable governance semantic projection preserved "
         f"{result['preserved']} baseline facts; added={result['added']}, "

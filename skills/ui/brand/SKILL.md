@@ -52,7 +52,7 @@ node "<skills-root>/skills/ui/brand/scripts/extract-colors.cjs" "<image-path>"
 ## Brand Sync Workflow
 
 ```powershell
-# 1. Edit docs/brand-guidelines.md — copy templates/brand-guidelines-starter.md as the starting point when the file does not exist yet (or use /brand update)
+# 1. Edit docs/brand-guidelines.md — copy templates/brand-guidelines-starter.md as the starting point when the file does not exist yet (or route a brand update through the unified entry)
 # 2. Sync to design tokens
 node "<skills-root>/skills/ui/brand/scripts/sync-brand-to-tokens.cjs"
 # 3. Verify
@@ -80,7 +80,7 @@ Do not load all references by default. Read only the file matching the active ta
 
 | 场景 | 读取 |
 |------|------|
-| `/brand update` or full brand refresh | `references/update.md` |
+| Brand update or full brand refresh through the unified entry | `references/update.md` |
 | Voice and tone rules | `references/voice-framework.md` |
 | Visual identity standards | `references/visual-identity.md` |
 | Messaging framework | `references/messaging-framework.md` |

@@ -27,6 +27,7 @@ from live_evidence_isolation import (
     validate_isolation_manifest,
 )
 from runtime_identity import source_revision, source_runtime_digest
+from test_runtime_bundle_safety import make_trusted_baseline_available
 from validation_support import (
     ContractError,
     UTF8_CHILD_ENV_OVERRIDES,
@@ -1476,6 +1477,7 @@ class EndToEndMutationTests(unittest.TestCase):
     def test_runtime_bundle_rejects_source_only_file(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = self.copy_repo(temp)
+            make_trusted_baseline_available(root)
             bundle = Path(temp) / "sliver-vibe-coding"
             built = self.run_source_script(
                 root,
@@ -1496,13 +1498,14 @@ class EndToEndMutationTests(unittest.TestCase):
                 "--source-root",
                 str(root),
                 "--trusted-base-root",
-                str(ROOT),
+                str(root),
             )
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def test_runtime_bundle_rejects_missing_reference(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = self.copy_repo(temp)
+            make_trusted_baseline_available(root)
             bundle = Path(temp) / "sliver-vibe-coding"
             built = self.run_source_script(
                 root,
@@ -1523,13 +1526,14 @@ class EndToEndMutationTests(unittest.TestCase):
                 "--source-root",
                 str(root),
                 "--trusted-base-root",
-                str(ROOT),
+                str(root),
             )
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
 
     def test_runtime_bundle_rejects_host_brand_in_portable_core(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = self.copy_repo(temp)
+            make_trusted_baseline_available(root)
             skill = root / "SKILL.md"
             skill.write_text(
                 skill.read_text(encoding="utf-8")
@@ -1555,14 +1559,15 @@ class EndToEndMutationTests(unittest.TestCase):
                 "--source-root",
                 str(root),
                 "--trusted-base-root",
-                str(ROOT),
+                str(root),
             )
-            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
             self.assertIn("portable runtime core contains", result.stdout)
 
     def test_runtime_validation_does_not_pollute_the_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = self.copy_repo(temp)
+            make_trusted_baseline_available(root)
             bundle = Path(temp) / "sliver-vibe-coding"
             built = self.run_source_script(
                 root,
@@ -1582,7 +1587,7 @@ class EndToEndMutationTests(unittest.TestCase):
                 "--source-root",
                 str(root),
                 "--trusted-base-root",
-                str(ROOT),
+                str(root),
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             pollution = [

@@ -225,8 +225,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "fd168a661f392f6b27b2ae26ee286dee60d4fdee9fcef6888460637ff7b30b12",
-          "patchedSha256": "ec1044fa868cd46b702ba7383bd013d768658be7f9a4462280fd3d2408388797",
-          "linesChanged": 14
+          "patchedSha256": "9ef9af3afc54050ffc2c81151a885784cceb4f7fa7427be8b21891d730715333",
+          "linesChanged": 16
         },
         {
           "path": "skills/product/hotspot-governor/SKILL.md",
@@ -277,16 +277,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/audit/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "112b76c94760b016a80416f00c97f86daf3b7b4bf9f89f54a8bb504e471bb995",
-          "patchedSha256": "cdec69198d08970181a6fa602ae20bdbf752350eef56fa3320b90cbf4edfa936",
-          "linesChanged": 10
+          "patchedSha256": "d411cd288dd79f411c3eeec90d1360c06996fc18d66ed3cb46cf2bf052a8292d",
+          "linesChanged": 18
         },
         {
           "path": "skills/checker/critique/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/critique/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "8b308ae0ae1a7b229f023edc0281dd6c3d995b3cfaa1802b7929be3f419f5d91",
-          "patchedSha256": "fc6b13a2ef8eb78ec85f8bb4addf82c58bfe2fb4fbd0e41dbef92f72f01c8b7e",
-          "linesChanged": 10
+          "patchedSha256": "87ad9c128f032d21250cf1ce4b9efa3574acbd1a3ea79a7a4ab6ae131f562399",
+          "linesChanged": 20
         },
         {
           "path": "skills/product/doc-sync-guardian/SKILL.md",
@@ -309,7 +309,7 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/impeccable/reference/craft.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "0306588fdc1328ffcc363cd3000582c13d9b1d1032f5c74bfdda3e983d1b4a4e",
-          "patchedSha256": "e5949177ee84ff9012cbc66b57756afa7c0199055f466b2e0399d982efe92f68",
+          "patchedSha256": "2f3a0befeb5a2534ab1de165fd964ed4bf1fa25504002b18ff3a3577632bff0b",
           "linesChanged": 4
         },
         {
@@ -379,8 +379,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/workflow-generation.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "a3cb07be7a563ef870c933e99496e9497fcd5cba85aa10310db25e0b5adc6473",
-          "patchedSha256": "3eb3ec252565549dafbb0a246838e4054331ccabed392ab836b8d2f1e9e6d794",
-          "linesChanged": 13
+          "patchedSha256": "457f9629b3bcdb61b56baf6ba498cf31508c72624939372eb64c6a3c8595e08b",
+          "linesChanged": 17
         },
         {
           "path": "skills/product/dev-planner/references/analysis-strategy.md",
@@ -480,8 +480,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/design-maker/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "21263c47b67640e0bd728977fff8ada6e73a74761ab66bac1a66b1d7a3b25fda",
-          "patchedSha256": "02600fe2db8fa0d046008032f71552a42a2e10c0b6acbc2cf067a364ffeeba74",
-          "linesChanged": 1
+          "patchedSha256": "7c2972f0256182aed8a6b7c191bd9226760b050584029880568cab8df7731d8f",
+          "linesChanged": 7
         }
       ]
     },
@@ -616,16 +616,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/design-brief-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "2eefae58bc7c1dcd4b823e4eafd782a7e71ec33b85d76126137f3a65c3a8b181",
-          "patchedSha256": "06a061ebc513771ceaba031208696ae4ecbd24ae747a144f62689520653e1e3e",
-          "linesChanged": 4
+          "patchedSha256": "10ebf6ec62835ad55a6ac780c192b0cbe3794b6249c8127f06d300af101511d1",
+          "linesChanged": 10
         },
         {
           "path": "skills/product/release-builder/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/release-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "1f7616ecf61a3c3bf99ee14b303304b1e51af58a5bdf51dc32f0093d58bc5374",
-          "patchedSha256": "25e5634a4710044b997cc047d8610884f29571c2213d4537b1d05d118843da5b",
-          "linesChanged": 2
+          "patchedSha256": "6226ca4134255e93067be070cb3edd13ec4ba94a239aa9ed982f0b406a23c18f",
+          "linesChanged": 4
         },
         {
           "path": "skills/product/rule-harvester/SKILL.md",
@@ -740,8 +740,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/brand/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "5edf51ecedf9d526a945d48048baa1c0a07ebe236ed7a86363c7f013cb197561",
-          "patchedSha256": "5507e165d6f23e6ef6523bec1a248a81896189eb15383695d1384e42a2c09b42",
-          "linesChanged": 23
+          "patchedSha256": "9fc4a715e728c948d3368c6818e1c57e66142dd107aa64614f824c6acf6948e2",
+          "linesChanged": 25
         },
         {
           "path": "skills/ui/brand/references/approval-checklist.md",
@@ -756,8 +756,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/brand/references/update.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "dc413ceb7e112a182a19bede81d8dca3c4ae601619428ab9d5bbfcec47b61f08",
-          "patchedSha256": "51edfb69245964eee662894aed8423d18b7263930dd9f8e262a4478a76b30cf1",
-          "linesChanged": 4
+          "patchedSha256": "29f8e0d439a4236b13ff9bd321b30777b89ef8830052b36f884d867298a717a0",
+          "linesChanged": 10
         },
         {
           "path": "skills/ui/design-system/SKILL.md",
@@ -1332,6 +1332,175 @@
           "originalSha256": "12b3c296d5c2961f37891a88307712c9a4a5c03740563b728023c499c31739d1",
           "patchedSha256": "38bb6f2bcfa9ef23bc851843d22401c56d61d1915e552a6dff6982786702770f",
           "linesChanged": 6
+        }
+      ]
+    },
+    {
+      "id": "sliver-baseline-unavailable-unification",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-11",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "两个基线比较脚本复用 governance_baseline.py 的 assertion_unavailable / declared_unavailable。只有 manifest 明确标记不可得且对象实查不存在时才返回未验证；主程序输出 UNVERIFIED 并退出 2。声明缺失仍在对象读取处失败，对象存在却声明不可得时由既有 helper 抛错并退出 1。同步覆盖两组合同测试。",
+      "reason": "发布候选总门中，治理语义投影和能力基线比较把同一类已登记且不可恢复的 Git 基线对象缺失报成 FAIL，而 governance_baseline.py 已有唯一 fail-closed 不可得判定。统一入口语义，避免错误失败，同时保持声明不可得的防作弊检查。",
+      "files": [
+        {
+          "path": "scripts/governance_semantic_projection.py",
+          "originalSha256": "78840016c39b774a58b22e06b7716569958d094dc7ec26c23e1f793d95211997",
+          "patchedSha256": "c86c116c4848093bd700c4e641f1123bd0af9966ae0405017f93de707a6b7a85",
+          "linesChanged": 19
+        },
+        {
+          "path": "scripts/compare_capability_baseline.py",
+          "originalSha256": "5b82f0a987cde558155dd0e9772224d9195e168fd68a9b6f9f5d85c3daf408ba",
+          "patchedSha256": "37aaeace1b28fd81fa68f1dfdc4f19470ce93f66ee4774403638dd8bc5bc74a7",
+          "linesChanged": 22
+        },
+        {
+          "path": "scripts/test_governance_semantic_projection_contracts.py",
+          "originalSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
+          "patchedSha256": "c879d5441cf5d868e417e5d254bdd1bfece8a9f1323292c33c1595c3119c265f",
+          "linesChanged": 35
+        },
+        {
+          "path": "scripts/test_capability_baseline_contracts.py",
+          "originalSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
+          "patchedSha256": "56b40e7f4682c11a56963a71f14eaf3a8bc396e2908e132c67afaea1ab4ebef0",
+          "linesChanged": 74
+        }
+      ],
+      "verification": "python -B scripts/test_governance_semantic_projection_contracts.py：19 tests，exit 0；python -B scripts/test_capability_baseline_contracts.py：9 tests，exit 0；子进程 UTF-8 合同扫描 0 命中。两个比较脚本都输出 UNVERIFIED，exit 2。",
+      "evidence": "evidence/20261211-unavailable-baseline-normalization.md"
+    },
+    {
+      "id": "impeccable-cleanup-command-reference",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-11",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "清理脚本历史注释不再把已退役技能写成可执行斜杠命令，避免误导维护者。该脚本仍保留原来的迁移名称与实际逻辑。",
+      "reason": "根入口和技能文档已统一要求通过入口路由；脚本注释若继续写成斜杠命令形式，会重新引入无效调用指引。只改注释，不改变清理行为。",
+      "files": [
+        {
+          "path": "skills/ui/impeccable/scripts/cleanup-deprecated.mjs",
+          "snapshotPath": "sources/vibe-coding-skills/skills/impeccable/scripts/cleanup-deprecated.mjs",
+          "originalSha256": "b37ab725f73b376b7d2a9c0b0dd976f5d4a4ad76b578d1110eb0c28e908b35a4",
+          "patchedSha256": "592f0462717b4d2fa31e30d83b33574bff7837e28bc1f641d1ca91be0bbfb7f3",
+          "linesChanged": 4
+        }
+      ],
+      "evidence": "git diff -- skills/ui/impeccable/scripts/cleanup-deprecated.mjs 显示仅两行注释变化；来源快照为 sources/vibe-coding-skills/skills/impeccable/scripts/cleanup-deprecated.mjs。",
+      "verification": "本条仅含 cleanup-deprecated.mjs 的 runtime-import 登记；originalSha256 与来源快照实算一致，patchedSha256 与工作树实算一致，linesChanged 按 git diff --no-index --numstat 的增删之和实算。"
+    },
+    {
+      "id": "sliver-unavailable-baseline-test-followup",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-11",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "在 2026-12-11 baseline unavailable 审计批后续补记四个已有 sliver-core 路径的工作树修改。哈希以登记时 HEAD 与当前工作树逐字节计算，linesChanged 按 git diff --numstat 的新增与删除之和记录。",
+      "reason": "四个文件在上一次摘要登记之后又有新的工作树修改，导致既有 patchedSha256 和 sliver-core 树摘要落后。分开建一条后续补丁批，保留前一登记版本作为 originalSha256，并保留来源快照 revision。",
+      "evidence": "可复算：git show HEAD:governance/sliver-core/<path>、SHA-256 与当前工作树逐字节比对；git diff --numstat 对四个路径实测合计 139 行变化。treeHash 使用 scripts/provenance-integrity.ps1 的 Get-SnapshotFileRecords 与 Get-SnapshotTreeHash。",
+      "verification": "待本次 pwsh scripts/verify.ps1 新鲜运行确认；登记 treeHash 使用同一仓库算法实算，fileCount=220。",
+      "files": [
+        {
+          "path": "references/engineering-execution.md",
+          "originalSha256": "30f58b4cbde2d6e3a3743c984ea07950ac4ae1d501c77681a3e5f366f510e816",
+          "patchedSha256": "dc71c18b6d48429f06627423476b3ae1fb193dcd16facb2d64a18e11760c1c8d",
+          "linesChanged": 2
+        },
+        {
+          "path": "scripts/evaluate_governance_meta_mutations.py",
+          "originalSha256": "d9e2cae245d3de73f4ea697029de0b464f0d4e18e05133bf92647b01c6c1366b",
+          "patchedSha256": "ff2ed53e675e908bba62c47a79526d9a8fc7fdddaf2f9e1f29ee395cb149e3f1",
+          "linesChanged": 78
+        },
+        {
+          "path": "scripts/test_governance_mutation_contracts.py",
+          "originalSha256": "6d11deda3286c126964231a3e027c14f8e8622803ed53da6569b5ae23d59d95c",
+          "patchedSha256": "7b0d459a8da52f8d799edd6351138bc72053e7aeecfbaaab53ea41e2bccf9fe9",
+          "linesChanged": 40
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "originalSha256": "f40750aecef2d22cbdecbb62d7dbc162c93d6f94d04657b882a4918b2551e557",
+          "patchedSha256": "deaa6348b360a0abc3ea60c580b22430987a563a163f6faffb50ba9fc8a03def",
+          "linesChanged": 19
+        }
+      ]
+    },
+    {
+      "id": "sliver-static-mutation-isolation-repair",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-11",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "修复静态变异夹具的隔离仓库构造和 Windows 子进程环境继承，并调整合同测试使用当前 Python 解释器；登记当前相对 HEAD 的完整文件摘要与增删行数。",
+      "reason": "静态变异门在 Windows 上受到 Python Launcher 子进程环境缺失影响，且每个变异都重建基线造成额外耗时；测试应只验证预期拒绝结果并保持基线与工作树隔离。",
+      "evidence": "python -B scripts/evaluate_governance_mutations.py 报告 72/72 static governance mutants killed with expected diagnostics；python -B scripts/test_governance_mutation_contracts.py 报告 19 tests OK。文件摘要由 Get-FileHash 计算，linesChanged 依据 git diff --numstat。",
+      "verification": "本轮实际结果：python -B scripts/evaluate_governance_mutations.py 报 OK: 72/72 static governance mutants killed with expected diagnostics（exit 0）；python -B scripts/test_governance_mutation_contracts.py 报 Ran 19 tests OK（exit 0）；test_governance_semantic_projection_contracts.py 19 tests OK；test_capability_baseline_contracts.py 9 tests OK；test_governance_baseline_contracts.py 8 tests OK；pwsh scripts/verify.ps1 报 verify: 35/35 steps passed、all gates passed（exit 0）；install-runtime-projection.ps1 -Check 报 upToDate=true、installedFiles=443、freshFiles=443、differenceCount=0（exit 0）。发布候选总门 validate_release_candidate.py --contract-only 最终 SUMMARY 为 31 verified / 7 unverified / 1 failed / 39 total（exit 1），唯一 FAIL 是 ENTRY [12] evaluate_governance_meta_mutations.py 撞上其自身 600 秒嵌套超时；独立探针实测该嵌套总门真实耗时 1243.9 秒、退出码 1 且期望诊断 test_independent_oracle_rejects_manifest_omission 确实出现，属超时预算小于实测耗时，断言未失败、变异未存活。本批不调整该超时预算，FAIL 如实保留。",
+      "files": [
+        {
+          "path": "references/engineering-execution.md",
+          "originalSha256": "79071c1d56fa32b230913cad71c4140587dbf7eb50c3ce7305dfbb282312b340",
+          "patchedSha256": "dc71c18b6d48429f06627423476b3ae1fb193dcd16facb2d64a18e11760c1c8d",
+          "linesChanged": 2
+        },
+        {
+          "path": "scripts/compare_capability_baseline.py",
+          "originalSha256": "5b82f0a987cde558155dd0e9772224d9195e168fd68a9b6f9f5d85c3daf408ba",
+          "patchedSha256": "37aaeace1b28fd81fa68f1dfdc4f19470ce93f66ee4774403638dd8bc5bc74a7",
+          "linesChanged": 22
+        },
+        {
+          "path": "scripts/evaluate_governance_meta_mutations.py",
+          "originalSha256": "a49da56db5e7d34c95b98f43f38dfe1706260d77538ff1b814caacd5e120673a",
+          "patchedSha256": "c90b8232085d7cd5f8d6683b2cb538e8cde082bdcb29230fb3522628cec4ccbb",
+          "linesChanged": 96
+        },
+        {
+          "path": "scripts/evaluate_governance_mutations.py",
+          "originalSha256": "f0ed6fd1e8359370d35ae7f137830fb34f07debecdc637b71aac8a560084adca",
+          "patchedSha256": "76324fd97e48485d9e8e885da32457bd34da54de8b58a73d1f27290947f0ae92",
+          "linesChanged": 235
+        },
+        {
+          "path": "scripts/governance_semantic_projection.py",
+          "originalSha256": "78840016c39b774a58b22e06b7716569958d094dc7ec26c23e1f793d95211997",
+          "patchedSha256": "c86c116c4848093bd700c4e641f1123bd0af9966ae0405017f93de707a6b7a85",
+          "linesChanged": 19
+        },
+        {
+          "path": "scripts/test_capability_baseline_contracts.py",
+          "originalSha256": "46f5ee49cd7a2af65ae0c1f1f5a2e84a28864eeb1a779cdbf70d905241f69e68",
+          "patchedSha256": "70ae0e1533ff9911707f00caf2bc0242c12871397b0c7174815a3f1525cf4253",
+          "linesChanged": 84
+        },
+        {
+          "path": "scripts/test_governance_baseline_contracts.py",
+          "originalSha256": "6ddd51304e06930a2ff862893ac17dfacb7fccafc5e80a2acce7dd551118348e",
+          "patchedSha256": "c56510fad481d6918f8de93785b8c98603269d78052dce1c8d672eeee647fa10",
+          "linesChanged": 127
+        },
+        {
+          "path": "scripts/test_governance_mutation_contracts.py",
+          "originalSha256": "c5e21d3c6763914ddecdcd59ae9e8f3c2086fdcbe879f2a4a50ff4e3e8ab2a86",
+          "patchedSha256": "2095fc225fcb3515195900f7f81fca4767698469270ed64f8a29929e815b55ae",
+          "linesChanged": 86
+        },
+        {
+          "path": "scripts/test_governance_semantic_projection_contracts.py",
+          "originalSha256": "6423d810d67942d99f9a2021ea4b04eb8367b5abe7920fb58eaebeaf6eea003e",
+          "patchedSha256": "49a52582d623b32b3cc5009d073922d30e9369927f64d7522bdee12742b88c45",
+          "linesChanged": 48
+        },
+        {
+          "path": "scripts/test_studio_live_contracts.py",
+          "originalSha256": "895754f4acc3baebf4dcfbfc3c6d7276c5dde0a27c5a3c6f4bb0ff190d80cfed",
+          "patchedSha256": "9f8d5939b26a7d2e6a5e30599153d8ed582f55a9224736701cf18513eca04216",
+          "linesChanged": 3
+        },
+        {
+          "path": "scripts/test_validation_contracts.py",
+          "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
+          "patchedSha256": "deaa6348b360a0abc3ea60c580b22430987a563a163f6faffb50ba9fc8a03def",
+          "linesChanged": 19
         }
       ]
     }

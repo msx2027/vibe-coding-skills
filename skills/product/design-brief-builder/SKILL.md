@@ -11,7 +11,7 @@ disable-model-invocation: true
     Skill 启动时第一步自动执行：
 
     必需：
-    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先调用 /product-spec-builder
+    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，默认 `需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入，缺失则提示先由统一入口补齐需求规格
 
     可选（降级模式）：
     - 设计工具 MCP → 未连接则标记"手动设计模式"，Design Brief 仍然生成，用户自行喂给设计工具
@@ -273,9 +273,9 @@ disable-model-invocation: true
              文件：docs/设计简报.md
 
              接下来：
-             - 默认先调用 /design-maker 生成完整页面设计稿
+             - 默认先由统一入口路由到 `design-maker`，生成完整页面设计稿
              - 如果你现在明确卡在配色 / 字体 / tokens / design-system / 样式体系，再补 `ui-ux-pro-max` / `design-system` / `ui-styling` / `brand`
-             - 页面设计稿完成后默认走 /dev-planner，再进 /dev-builder
+             - 页面设计稿完成后默认由统一入口依次路由到 `dev-planner` 和 `dev-builder`
              - 如果后面要 critique / polish，等页面稿出来后再接 `impeccable` 这一层"
 
 [初始化]

@@ -306,7 +306,7 @@ through this delegation; the condition below, not a user keyword, is its trigger
 | `skills/engineering/prototype/SKILL.md` | a design question is best answered by a throwaway playable prototype (logic/state feel or UI variant exploration), not by discussion |
 | `skills/engineering/resolving-merge-conflicts/SKILL.md` | an in-progress merge or rebase has conflicts to resolve while preserving both sides' intent |
 | `skills/engineering/wizard/SKILL.md` | a human-only procedure (provisioning, credentials, CI secrets, third-party dashboards, one-off migration) needs an interactive guided script |
-| `skills/engineering/writing-for-agents/SKILL.md` | documentation written for agent consumption (AGENTS.md, CLAUDE.md, SKILL.md) is being created or revised |
+| `skills/engineering/writing-for-agents/SKILL.md` | project instructions or Skill documentation written for agent consumption is being created or revised |
 | `skills/product/design-maker/SKILL.md` | a completed design brief must be turned into concrete design deliverables in a design tool (Pencil/Figma MCP) |
 | `skills/checker/clarify/SKILL.md` | UI copy is confusing - labels, error messages, empty states, or CTAs need UX-writing rewrites |
 | `skills/event/experience-elevator/SKILL.md` | a recurring target-project correction must be promoted through the experience ledger (event-driven; explicit invocation only) |

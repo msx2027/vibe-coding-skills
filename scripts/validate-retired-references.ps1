@@ -39,6 +39,19 @@ $retiredIds = @(@($catalog.records) |
     ForEach-Object { [string]$_.id })
 if ($retiredIds.Count -eq 0) { throw 'catalog 中没有 retired 记录（扫描口径异常，请人工复核）' }
 
+$skillsRoot = Join-Path $repoRoot 'skills'
+$internalSkillIds = @()
+foreach ($skillFile in @(Get-ChildItem -LiteralPath $skillsRoot -Recurse -File -Filter 'SKILL.md')) {
+    $frontmatter = Get-Content -Raw -Encoding UTF8 -LiteralPath $skillFile.FullName
+    if ($frontmatter -notmatch '(?s)\A---\s*\r?\n(?<header>.*?)\r?\n---') { continue }
+    $header = $Matches['header']
+    if ($header -notmatch '(?m)^user-invocable:\s*false\s*$') { continue }
+    if ($header -match '(?m)^name:\s*([a-z0-9][a-z0-9-]*)\s*$') {
+        $internalSkillIds += $Matches[1]
+    }
+}
+$internalSkillIds = @($internalSkillIds | Sort-Object -Unique)
+
 $scanRoots = @('skills', 'governance/sliver-core')
 # 文本类型尽量收全：.template/.sh/.yaml/.yml/.py/.mjs/.cjs/.csv 等 runtime 单位可能携带的
 # 引用面都在内；无扩展名文件（LICENSE/VERSION 等）与二进制不入扫（口径：文本模板资产全扫）。
@@ -57,8 +70,15 @@ foreach ($id in $retiredIds) {
     $patternCache[$id] = [regex]::new('(?<![A-Za-z0-9_/])/' + [regex]::Escape($id) + '\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
 }
 
+$internalPatternCache = @{}
+foreach ($id in $internalSkillIds) {
+    # Internal Skills are selected through the unified entry and must not be documented as direct slash commands.
+    $internalPatternCache[$id] = [regex]::new('(?<![A-Za-z0-9_/<:>.>])/' + [regex]::Escape($id) + '(?=\b|:)', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)
+}
+
 $errors = @()
 $filesScanned = 0
+$internalCommandHits = 0
 foreach ($scanRoot in $scanRoots) {
     $rootFull = Join-Path $repoRoot ($scanRoot.Replace('/', [System.IO.Path]::DirectorySeparatorChar))
     if (-not (Test-Path -LiteralPath $rootFull -PathType Container)) {
@@ -84,6 +104,13 @@ foreach ($scanRoot in $scanRoots) {
             }
         }
         $masked = -join $chars
+        foreach ($id in $internalSkillIds) {
+            foreach ($m in $internalPatternCache[$id].Matches($masked)) {
+                $line = $masked.Substring(0, $m.Index).Split([char]10).Count
+                $internalCommandHits++
+                $errors += ($relative + ':' + $line + ' (internal Skill ' + $id + ' is not user-invocable; route through the unified entry)')
+            }
+        }
         foreach ($id in $retiredIds) {
             foreach ($m in $patternCache[$id].Matches($masked)) {
                 $line = 1
@@ -99,6 +126,8 @@ if ($errors.Count -eq 0) { $status = 'PASS' }
 [pscustomobject]@{
     status = $status
     retiredCount = $retiredIds.Count
+    internalSkillCount = $internalSkillIds.Count
+    internalCommandHits = $internalCommandHits
     filesScanned = $filesScanned
     errors = @($errors)
 } | ConvertTo-Json -Depth 4

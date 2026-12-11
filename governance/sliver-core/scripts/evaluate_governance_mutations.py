@@ -16,6 +16,16 @@ from validation_support import (
     UTF8_SUBPROCESS_KWARGS,
     utf8_child_env,
 )
+import evaluate_governance_meta_mutations
+from compare_capability_baseline import CapabilityBaselineError, load_registry
+from governance_baseline import (
+    BaselineError,
+    assertion_unavailable,
+    declared_unavailable,
+    load_baseline,
+    validate_shape,
+)
+from git_revision import is_full_lowercase_git_commit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -314,79 +324,94 @@ def fetch_bound_revision(
 
 
 def copy_source(source_root: Path, destination: Path, *, env: dict[str, str]) -> None:
-    def ignore(directory: str, names: list[str]) -> set[str]:
-        ignored = {name for name in names if name in {".git", "dist", "__pycache__", ".DS_Store"}}
-        ignored.update(name for name in names if name.endswith(".pyc"))
-        return ignored
-
-    shutil.copytree(source_root, destination, symlinks=True, ignore=ignore)
-    try:
-        baseline_manifest = json.loads(
-            (source_root / "tests/governance/baseline-29695fe.json").read_text(
-                encoding="utf-8"
-            )
+    registry_path = source_root / "tests/governance/capability-registry-v1.json"
+    if not registry_path.is_file():
+        # 轻量夹具只覆盖一个基线，用于测试 fetch 的超时边界。
+        shutil.copytree(
+            source_root,
+            destination,
+            symlinks=True,
+            ignore=shutil.ignore_patterns(".git", "dist", "__pycache__", "*.pyc", ".DS_Store"),
         )
-        baseline_revision = baseline_manifest["source_commit"]
-    except (OSError, KeyError, json.JSONDecodeError) as exc:
-        raise MutationError("mutation source baseline manifest is invalid") from exc
-    if not isinstance(baseline_revision, str) or not baseline_revision:
-        raise MutationError("mutation source baseline revision is invalid")
-    for command in (
-        ["git", "init", "--quiet", "--template="],
-        [
-            "git",
-            "fetch",
-            "--quiet",
-            "--no-tags",
-            str(source_root),
-            baseline_revision,
-        ],
-        ["git", "add", "--all"],
-        [
-            "git",
-            "-c",
-            "user.name=Sliver Mutation Gate",
-            "-c",
-            "user.email=mutation-gate@example.invalid",
-            "commit",
-            "--quiet",
-            "-m",
-            "mutation baseline",
-        ],
-    ):
-        # 这四条里只有 fetch 会走出本机（其余是 init/add/commit，纯本地）：只给它写死预算，
-        # 与 fetch_bound_revision 同一口径、同一常量，本地命令保持原样（不加超时＝不扩范围）。
-        # 无超时的远端调用会把整条发布校验链无限期挂住；超时转成含秒数与目标的 MutationError，
-        # 由 main() 打成 FAIL 判红——判红，但不是挂起。
-        is_remote_fetch = command[:2] == ["git", "fetch"]
-        try:
-            result = subprocess.run(
-                command,
-                **UTF8_SUBPROCESS_KWARGS,
-                cwd=destination,
-                capture_output=True,
-                check=False,
-                env=utf8_child_env(env),
-                timeout=REMOTE_FETCH_TIMEOUT_SECONDS if is_remote_fetch else None,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise MutationError(
-                f"remote fetch timed out after {REMOTE_FETCH_TIMEOUT_SECONDS} seconds: "
-                + " ".join(command)
-            ) from exc
-        if result.returncode != 0:
-            raise MutationError(
-                "failed to initialize isolated mutation checkout: "
-                + (result.stdout + result.stderr)[-500:]
-            )
+        baseline_path = source_root / "tests/governance/baseline-29695fe.json"
+        baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+        revision = baseline.get("source_commit")
+        if not isinstance(revision, str) or not revision:
+            raise MutationError("mutation source baseline revision is invalid")
+        for command in (
+            ["git", "init", "--quiet", "--template="],
+            ["git", "fetch", "--quiet", "--no-tags", str(source_root), revision],
+            ["git", "add", "--all"],
+            [
+                "git",
+                "-c",
+                "user.name=Sliver Mutation Gate",
+                "-c",
+                "user.email=mutation-gate@example.invalid",
+                "commit",
+                "--quiet",
+                "-m",
+                "mutation baseline",
+            ],
+        ):
+            is_remote_fetch = command[:2] == ["git", "fetch"]
+            try:
+                result = subprocess.run(
+                    command,
+                    **UTF8_SUBPROCESS_KWARGS,
+                    cwd=destination,
+                    capture_output=True,
+                    check=False,
+                    env=utf8_child_env(env),
+                    timeout=REMOTE_FETCH_TIMEOUT_SECONDS if is_remote_fetch else None,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise MutationError(
+                    f"remote fetch timed out after {REMOTE_FETCH_TIMEOUT_SECONDS} seconds: "
+                    + " ".join(command)
+                ) from exc
+            if result.returncode != 0:
+                raise MutationError(
+                    "failed to initialize isolated mutation checkout: "
+                    + (result.stdout + result.stderr)[-500:]
+                )
+        return
+    registry = load_registry(registry_path)
+    baseline_paths = (
+        "tests/governance/baseline-29695fe.json",
+        registry["baseline_manifest"],
+    )
+    revisions: set[str] = set()
+    unavailable_paths: list[str] = []
+    for relative in dict.fromkeys(baseline_paths):
+        path = source_root / relative
+        if path.is_symlink() or not path.is_file() or not path.resolve().is_relative_to(source_root.resolve()):
+            raise MutationError(f"mutation baseline must be a regular file inside the source: {relative}")
+        baseline = load_baseline(path)
+        validate_shape(baseline)
+        revision = baseline.get("source_commit")
+        if not is_full_lowercase_git_commit(revision):
+            raise MutationError(f"mutation source baseline revision is invalid: {relative}")
+        if assertion_unavailable(source_root, revision, declared_unavailable(baseline)):
+            unavailable_paths.append(relative)
+        else:
+            revisions.add(revision)
 
-
-    registry = json.loads((source_root / "tests/governance/capability-registry-v1.json").read_text())
-    capability_manifest = source_root / normalized_path(registry["baseline_manifest"], label="capability baseline")
-    if capability_manifest.is_symlink() or not capability_manifest.is_file() or not capability_manifest.resolve().is_relative_to(source_root.resolve()):
-        raise MutationError("capability baseline must be a regular file inside the source")
-    capability_revision = json.loads(capability_manifest.read_text())["source_commit"]
-    fetch_bound_revision(destination, source_root, capability_revision, env=env)
+    # 只重绑已声明且确实取不到的历史对象，每个可用基线保留原始绑定。
+    evaluate_governance_meta_mutations.copy_source(
+        destination, source_root=source_root, env=env, rebind=tuple(unavailable_paths)
+    )
+    if registry["baseline_manifest"] in unavailable_paths:
+        capability_revision = next(iter(revisions), None)
+        if capability_revision is not None:
+            fetch_bound_revision(destination, source_root, capability_revision, env=env)
+    else:
+        capability_revision = load_baseline(
+            source_root / registry["baseline_manifest"]
+        )["source_commit"]
+        fetch_bound_revision(destination, source_root, capability_revision, env=env)
+    for revision in sorted(revisions - {capability_revision} if capability_revision else revisions):
+        fetch_bound_revision(destination, source_root, revision, env=env)
 
 
 def apply_mutation(source_root: Path, mutation: dict[str, Any]) -> None:
@@ -422,29 +447,52 @@ def gate_command(source_root: Path, mutation: dict[str, Any]) -> list[str]:
 
 
 def run_mutations(source_root: Path, data: dict[str, Any]) -> None:
+    with tempfile.TemporaryDirectory(prefix="sliver-governance-control-") as raw:
+        temporary = Path(raw)
+        control_source = temporary / "source"
+        copy_source(source_root, control_source, env=isolated_environment(temporary))
+        run_isolated_cases(control_source, data)
+
+
+def isolated_environment(temporary: Path) -> dict[str, str]:
+    env = {
+        key: os.environ[key]
+        for key in (
+            "PATH",
+            "LANG",
+            "LC_ALL",
+            "SYSTEMROOT",
+            "APPDATA",
+            "LOCALAPPDATA",
+            "USERPROFILE",
+            "TEMP",
+            "TMP",
+        )
+        if key in os.environ
+    }
+    isolated_home = temporary / "home"
+    isolated_home.mkdir()
+    env.update(
+        {
+            "HOME": str(isolated_home),
+            "XDG_CONFIG_HOME": str(isolated_home / ".config"),
+            "GIT_CONFIG_GLOBAL": str(isolated_home / ".gitconfig"),
+            "GIT_CONFIG_NOSYSTEM": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        }
+    )
+    return env
+
+
+def run_isolated_cases(control_source: Path, data: dict[str, Any]) -> None:
     survivors: list[str] = []
     invalid_mutants: list[str] = []
     for mutation in data["mutations"]:
         with tempfile.TemporaryDirectory(prefix="sliver-governance-mutant-") as raw:
             temporary = Path(raw)
             checkout = temporary / "source"
-            env = {
-                key: os.environ[key]
-                for key in ("PATH", "LANG", "LC_ALL", "SYSTEMROOT")
-                if key in os.environ
-            }
-            isolated_home = temporary / "home"
-            isolated_home.mkdir()
-            env.update(
-                {
-                    "HOME": str(isolated_home),
-                    "XDG_CONFIG_HOME": str(isolated_home / ".config"),
-                    "GIT_CONFIG_GLOBAL": str(isolated_home / ".gitconfig"),
-                    "GIT_CONFIG_NOSYSTEM": "1",
-                    "PYTHONDONTWRITEBYTECODE": "1",
-                }
-            )
-            copy_source(source_root, checkout, env=env)
+            env = isolated_environment(temporary)
+            shutil.copytree(control_source, checkout, symlinks=True)
             command = gate_command(checkout, mutation)
             control = subprocess.run(
                 command,
@@ -510,7 +558,14 @@ def main() -> int:
             print("OK: static governance invariants validated")
             return 0
         run_mutations(ROOT, data)
-    except (MutationError, OSError, subprocess.SubprocessError) as exc:
+    except (
+        MutationError,
+        BaselineError,
+        CapabilityBaselineError,
+        evaluate_governance_meta_mutations.MetaMutationError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as exc:
         print(f"FAIL: {exc}")
         return 1
     print(

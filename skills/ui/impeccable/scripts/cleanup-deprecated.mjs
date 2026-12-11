@@ -25,11 +25,11 @@ import { fileURLToPath } from 'node:url';
 // Skills that were renamed, merged, or folded in v2.0 and v2.1.
 const DEPRECATED_NAMES = [
   'frontend-design',    // renamed to impeccable (v2.0)
-  'teach-impeccable',   // folded into /impeccable teach (v2.0)
+  'teach-impeccable',   // folded into the impeccable skill teach flow (v2.0)
   'arrange',            // renamed to layout (v2.1)
   'normalize',          // merged into polish (v2.1)
   'onboard',            // merged into harden (v2.1)
-  'extract',            // merged into /impeccable extract (v2.1)
+  'extract',            // merged into the impeccable skill extract flow (v2.1)
 ];
 
 // All known harness directories that may contain a skills/ subfolder.
