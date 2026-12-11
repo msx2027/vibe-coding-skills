@@ -1,4 +1,4 @@
-﻿# 来源快照完整性门禁（共享模块）
+# 来源快照完整性门禁（共享模块）
 #
 # 目的：把「快照未被篡改 / 与来源一致」从一次性审计结论变成**可重复强制**的属性。
 # 单一实现：本模块被 scripts/record-provenance-integrity.ps1（写入基线）与
@@ -657,4 +657,77 @@ function Test-RuntimePatchLineCounts {
         exempt = @($exempt)
         errors = @($errors)
     }
+}
+
+function Get-RetirementBundleAbsenceHits {
+    param(
+        [Parameter(Mandatory = $true)][string]$RepositoryRoot,
+        [Parameter(Mandatory = $true)][string]$ProjectionRoot
+    )
+
+    # 退役登记表的**常驻消费方**（2026-12-12 接线）。
+    #
+    # 为什么要有这个函数：provenance/RETIREMENT-REGISTRY.json 此前「有登记、无执行消费方」——
+    # 它自己的 authority.knownGap 就如实写着这一点，并说明当时 verify.ps1 在禁改面内故留作
+    # owner 待裁。该登记里唯一**可机器复算**的一等声明是 bundleAbsenceEvidence：
+    #   「sources/_quarantine/** 与 governance/sliver-core/.github/workflows/{validate,release-validate}.yml
+    #     不出现在任何 runtime bundle 里。」
+    # 本函数用该声明自带的 readings.pathNameHits 键集，对给定投影产出树做路径名扫描。
+    #
+    # 为什么不新增一步：接在既有投影步（verify.ps1 第 6 步，每个 builder 一个产出树）上，
+    # 4 个投影各扫一次，恰好等于声明里的「任何 runtime bundle」，且不动步数、不引发文档锚点连锁。
+    #
+    # 覆盖边界（检查不了就说检查不了，不假装覆盖）：
+    #   - 本函数只做**路径名**侧扫描。声明里的 contentHits / catalogBundleHits 两侧仍是登记中
+    #     记录的读数（measuredAt 2026-12-11），**不在此重新求值**，不得据此声称那两侧已被常驻强制。
+    #   - 其余 356/383 条退役项的「不许删」意图，由「来源快照完整性」步的逐文件 sha256 与树摘要
+    #     强制（那些路径位于三棵哈希钉死的保真树内），不重复实现。
+    #
+    # fail-closed：登记缺失、结构漂移、键集为空、产出树不存在，一律抛错——「扫不到」不是「干净」。
+
+    $repoRoot = [System.IO.Path]::GetFullPath($RepositoryRoot)
+    $registryPath = Join-Path $repoRoot 'provenance/RETIREMENT-REGISTRY.json'
+    if (-not (Test-Path -LiteralPath $registryPath -PathType Leaf)) {
+        throw '退役登记表缺失：provenance/RETIREMENT-REGISTRY.json（对账前提不成立，不是「没有要扫的」）'
+    }
+    $registry = Get-Content -Raw -Encoding UTF8 -LiteralPath $registryPath | ConvertFrom-Json
+    if (-not ($registry.PSObject.Properties.Name -contains 'bundleAbsenceEvidence')) {
+        throw '退役登记表结构漂移：缺少 bundleAbsenceEvidence 段'
+    }
+    $evidence = $registry.bundleAbsenceEvidence
+    $pathTokens = @()
+    if (($null -ne $evidence.readings) -and ($evidence.readings.PSObject.Properties.Name -contains 'pathNameHits')) {
+        # 必须过滤掉空/null 键名：PowerShell 里 @($null) 的 Count 是 1（含一个 null 元素），
+        # 而 "任意串".IndexOf("") 恒为 0——若不过滤，空键集会让**每个文件**都被判成命中。
+        # 2026-12-12 红/绿方向自测实测到这个假红，故在此显式过滤并在下方对空结果判红。
+        $pathTokens = @($evidence.readings.pathNameHits.PSObject.Properties.Name |
+            Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+    }
+    if ($pathTokens.Count -eq 0) {
+        throw '退役登记表 bundleAbsenceEvidence.readings.pathNameHits 为空（扫描口径塌了，不是「没有要扫的」）'
+    }
+
+    $projectionFull = [System.IO.Path]::GetFullPath($ProjectionRoot)
+    if (-not (Test-Path -LiteralPath $projectionFull -PathType Container)) {
+        throw ('投影产出树不存在：' + $projectionFull)
+    }
+    $prefixLength = $projectionFull.TrimEnd([char[]]@([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)).Length + 1
+
+    $hits = @()
+    $scanned = 0
+    foreach ($item in @(Get-ChildItem -LiteralPath $projectionFull -Recurse -Force -File)) {
+        $scanned++
+        $relative = $item.FullName.Substring($prefixLength).Replace([System.IO.Path]::DirectorySeparatorChar, '/')
+        foreach ($token in $pathTokens) {
+            if ($relative.IndexOf([string]$token, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                $hits += ($relative + ' (路径名命中 ' + [string]$token + ')')
+                break
+            }
+        }
+    }
+    if ($scanned -eq 0) {
+        throw ('投影产出树为空，无法执行退役路径扫描：' + $projectionFull)
+    }
+
+    return @($hits)
 }

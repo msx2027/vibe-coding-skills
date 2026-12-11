@@ -11,7 +11,7 @@
       "runtime bundle 成员：唯一 owner 是 runtime-projection（scripts/runtime-projection-guard.ps1 + packaging/runtime-projection.json），由 CANONICAL-CATALOG.json 的 records[].bundle.files 决定。",
       "source archive terminal state：owner 是 provenance/SOURCE-INVENTORY.json。"
     ],
-    "knownGap": "本登记目前没有常驻门禁消费方（把它变成 '被读的' 需要给 verify.ps1 增一步；scripts/verify.ps1 在本批禁改面内，故留作 owner 待裁）。加它之前，本文件与它所登记的退役件同属『有登记、无执行消费方』一类——这一点如实写下，不假装已闭环。",
+    "knownGap": "本登记自 2026-12-12 起**有常驻门禁消费方**：scripts/verify.ps1 第 6 步（6a）对 4 个 runtime 投影产出树逐个调用 scripts/provenance-integrity.ps1 的 Get-RetirementBundleAbsenceHits，把 bundleAbsenceEvidence 的路径名声明随每次门禁重新求值，命中即判红。红/绿方向均已实测：干净树 0 命中；塞入 sources/_quarantine/x/leak.md 与 governance/sliver-core/.github/workflows/validate.yml 各被抓到；登记缺失／结构漂移／键集为空／产出树缺失四种情况一律抛错（fail-closed）。**覆盖边界如实写明，不假装全覆盖**：本消费方只做**路径名**侧；声明里的 contentHits 与 catalogBundleHits 两侧仍是本登记记录的读数（measuredAt 2026-12-11），**不随门禁重算**，不得据此声称那两侧已被常驻强制。其余 356/383 条退役项（位于 sources/、skills/、governance/sliver-core/ 三棵哈希钉死保真树内）的「不许删」由「来源快照完整性」步的逐文件 sha256 与树摘要强制，不重复实现。故本登记已不再是「有登记、无执行消费方」一类；仍未闭环的内容侧与 catalog 侧如实留在此处。",
     "ownerLedgerNote": "未在 provenance/OWNER-LEDGER.json 增条目：README.md:90/:236 以『另有 9 个仲裁/登记类 owner』的固定措辞引用该账本的 owner 数，而 README.md 在本批禁改面内——增条目会让那处计数失准（制造新漂移）。故本登记的 owner 落点作为待裁项上报，不自行落账。"
   },
   "sources": {

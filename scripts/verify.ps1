@@ -985,6 +985,15 @@ try {
                 if ($LASTEXITCODE -ne 0) { throw 'Oh My Pi 安装契约失败' }
             }
             $projectionTotals[[string]$projectionTarget.Builder] = [int]$validateParsed.fileCounts.total
+            # 6a) 退役登记表的常驻消费方（2026-12-12 接线）：该登记此前「有登记、无执行消费方」
+            #     （其 authority.knownGap 自述），其中唯一可机器复算的一等声明是 bundleAbsenceEvidence
+            #     ——「隔离区与控制面两个 workflow 不出现在任何 runtime bundle 里」。
+            #     在此对每个产出树实测；4 个投影各扫一次，恰等于「任何 runtime bundle」。
+            #     实现单一来源在 scripts/provenance-integrity.ps1，不在本脚本复制一份。
+            $retirementHits = @(Get-RetirementBundleAbsenceHits -RepositoryRoot $repoRoot -ProjectionRoot $outputRoot)
+            if ($retirementHits.Count -gt 0) {
+                throw ('退役登记声明被违反（该路径不得出现在任何 runtime bundle）: ' + (@($retirementHits | Select-Object -First 5) -join '; '))
+            }
             Add-Result -Step $projectionTarget.StepName -Passed $true
         } catch {
             Add-Result -Step $projectionTarget.StepName -Passed $false -Detail $_.Exception.Message
