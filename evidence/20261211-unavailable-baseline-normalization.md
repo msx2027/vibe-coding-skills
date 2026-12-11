@@ -44,13 +44,13 @@
 - ENTRY [5] `governance_semantic_projection.py`：UNVERIFIED（同因）。
 - ENTRY [7] `compare_capability_baseline.py`：UNVERIFIED（同因）。
 - ENTRY [37] [38] [39] bundle:codex / claude-code / gemini-cli：UNVERIFIED（trusted runtime baseline 同一对象不可得）。
-- ENTRY [9] `test_runtime_bundle_safety.py`：PASS，`Ran 21 tests OK (skipped=2)`，其中 1 条为 `PLATFORM SKIP: platform lacks mkfifo`（Windows 无 mkfifo，fifo 用例未在本机验证，不声称跨平台完整）。
-- ENTRY [12] `evaluate_governance_meta_mutations.py`：**FAIL（唯一一条）**。根因：第二个嵌套总门撞上脚本自身的 600 秒硬超时（`NESTED_GATE_TIMEOUT_SECONDS=600`）被 `subprocess.TimeoutExpired` 截断。独立探针对同一用例（`runtime_manifest_and_oracle_shrink_together`）完整跑通实测：该嵌套总门真实耗时 **1207.9s**、退出码 1、期望诊断 `test_independent_oracle_rejects_manifest_omission` 确实出现——即断言未失败、变异未存活，是**超时预算小于实测耗时**。六个 meta-mutation 用例独立实测全部 `KILLED_EXPECTED`（473.3s / 1207.9s / 464.1s / 476.3s / 483.5s / 483.0s），仅 CASE 1 超预算。本轮按「不改测试口径、不调预算换绿」原则保留该 FAIL 如实上报。
+- ENTRY [9] `test_runtime_bundle_safety.py`：PASS，`Ran 21 tests OK (skipped=2)`，其中 1 条为 `PLATFORM SKIP: platform lacks mkfifo`（Windows 无 mkfifo，fifo 用例未在本机验证，不声称跨平台完整）。**该 skip 是 Windows 专有**：CI 的 Linux 跑批为 `Ran 21 tests` + `OK`、无 skipped，fifo 用例在 Linux 上真实执行并通过（见下节）。
+- ENTRY [12] `evaluate_governance_meta_mutations.py`：**本机 FAIL（唯一一条）**，但该 FAIL **不是跨平台失败、也不是断言失败**。根因：第二个嵌套总门撞上脚本自身的 600 秒硬超时（`NESTED_GATE_TIMEOUT_SECONDS=600`）被 `subprocess.TimeoutExpired` 截断。独立探针对同一用例（`runtime_manifest_and_oracle_shrink_together`）完整跑通实测：该嵌套总门真实耗时 **1207.9s**、退出码 1、期望诊断 `test_independent_oracle_rejects_manifest_omission` 确实出现——即断言未失败、变异未存活，是**本机 Windows 耗时超出 600s 预算**。六个 meta-mutation 用例本机独立实测全部 `KILLED_EXPECTED`（473.3s / 1207.9s / 464.1s / 476.3s / 483.5s / 483.0s），仅 CASE 1 超预算。**同一门在 CI（Linux）为 PASS**：6 个嵌套总门分别 133.113s / 280.605s / 132.809s / 132.520s / 132.588s / 132.605s，最长也不到预算一半。故「600s 预算不足」只在 Windows 成立，不可外推为跨平台缺陷。本轮按「不改测试口径、不调预算换绿」原则保留本机 FAIL 如实上报，未调整超时预算。
 
 ## 当前明确未验证项（UNVERIFIED，如实保留）
 
 1. 两个历史 baseline Git 对象缺失导致的 4 条发布门（ENTRY 2/3/5/7）+ 3 条 runtime bundle 门（ENTRY 37/38/39）——对象随源项目删除不可得，manifest 已声明 `unavailable-declared`，永远不可复核。
-2. `test_runtime_bundle_safety.py` 的 fifo 用例——`PLATFORM SKIP: platform lacks mkfifo`，未在本机验证，不声称跨平台完整。
+2. `test_runtime_bundle_safety.py` 的 fifo 用例——仅在 **Windows 本机**为 `PLATFORM SKIP: platform lacks mkfifo`，本机未验证。该缺口已由 CI 的 Linux 跑批补上（`Ran 21 tests` + `OK`，无 skipped），但**本机 Windows 侧仍未验证**，不据此声称「跨平台完整」。
 3. 新会话 live 行为探针（需真实宿主新会话才能证明，未做）：无 Git fixed point 的代码审查新会话行为、CI 密钥人工配置 wizard 新会话行为、grilling 逐项追问新会话行为等——本轮没有为它们伪造测试，也不声称通过。
 4. `provenance/RETIREMENT-REGISTRY.json` 常驻门禁消费方 / owner 最终归属——登记自身声明 `knownGap`，OWNER-LEDGER 保持 13 个 owner 不动，该项留作 owner 待裁，不声称闭环。
 5. 许可证适用范围——`sources/vibe-coding-skills/skills/ui-styling/SKILL.md` frontmatter 写 MIT，同目录 `LICENSE.txt` 是 Apache-2.0 全文（SHA256 `58D1E17F…8BD`，第 190 行 `Copyright [yyyy] [name of copyright owner]` 未填）；远程历史核查 ui-styling/LICENSE.txt 与 Anthropic canvas-design/LICENSE.txt 均为 Apache 2.0。存在许可证元数据与目录许可证正文范围冲突 / 混合来源线索，目前无法可靠界定具体适用范围，**未擅自统一修改许可证**（AGENTS.md 亦明令不得把第三方许可证归并为统一根许可证）。
@@ -89,3 +89,53 @@
 ```
 
 未跟踪新文件：`evidence/20261211-unavailable-baseline-normalization.md`（本文件）。未提交、未 push、未 reset、未改 `sources/**`。
+
+## 跨平台 CI 实测（2026-12-11，提交 c818d8e 推送后）
+
+同一提交 `c818d8e` 推送后，两条工作流在 GitHub Actions 上的实测结果。这一节存在的理由：本机（Windows）读数**不能外推**为跨平台结论，上面若干条判断只有在 CI 的 Linux 读数到手后才站得住。
+
+| 工作流 | 结论 | 耗时 |
+|---|---|---|
+| `release-gate`（快档静态门禁，`scripts/verify.ps1` 单入口） | **success** | 1m33s |
+| `control-plane-gate`（控制面发布候选总门，contract-only） | **failure（exit 2）** | 20m52s |
+
+**control-plane-gate 的 SUMMARY：32 verified / 7 unverified / 0 failed / 39 total，exit 2。**
+
+这里的 exit 2 是该门自身的**设计语义**，门原文为：
+
+```
+UNVERIFIED: 7 of 39 package-release entries were not evaluated (their bound
+baseline Git object never existed in this repository and cannot be recovered
+by any permitted means); the rest passed. Not a pass: ...
+```
+
+即「有 7 条未被求值，其余通过」——不是断言失败。工作流第 72 行用 `set -o pipefail` 直传退出码，所以 job 标红；该工作流文件头部本就写明「它会是红的，而且那是对的」。
+
+**与同一工作流上一次运行（commit `9a94e15`）的对照**：
+
+| 指标 | 上次（9a94e15） | 本次（c818d8e） | 变化 |
+|---|---|---|---|
+| verified | 26 | **32** | +6 |
+| unverified | 5 | **7** | +2 |
+| failed | **8** | **0** | −8 |
+| total | 39 | 39 | — |
+
+FAIL 由 8 条降到 0 条；新增的 2 条 UNVERIFIED 正是本轮把「同一物理原因被报成两种口径」修正后的结果（`governance_semantic_projection.py` 与 `compare_capability_baseline.py` 由 FAIL 改为如实 UNVERIFIED）。**本轮没有引入新红。**
+
+**跨平台耗时差异（同一门、同一用例）**：
+
+| 嵌套总门 | 本机 Windows | CI Linux |
+|---|---|---|
+| NESTED [1/6] | 479.844s / 473.3s | 133.113s |
+| NESTED [2/6] | 1207.9s（超 600s 预算） | 280.605s |
+| NESTED [3/6] | 464.1s | 132.809s |
+| NESTED [4/6] | 476.3s | 132.520s |
+| NESTED [5/6] | 483.5s | 132.588s |
+| NESTED [6/6] | 483.0s | 132.605s |
+| ENTRY [12] 判定 | FAIL（超时截断） | **PASS** |
+
+结论：600s 超时预算**在 Windows 上不足、在 Linux 上充裕**（Linux 最长 280.605s，不到预算一半）。这是本机独有的性能差异，不构成跨平台缺陷；本轮不为此调整任何预算或测试口径。
+
+**CI 上 ENTRY[9] 的 mkfifo 状态**：`Ran 21 tests in 2.369s` + `OK`，**无 skipped**——与本机 Windows 的 `OK (skipped=2)` 不同，fifo 用例在 Linux 上真实执行并通过。
+
+**由此更新的一条判断**：本轮早先「超时预算小于实测耗时」的表述仅对 Windows 本机成立，已在上文与本节一并更正，不外推为跨平台结论。
