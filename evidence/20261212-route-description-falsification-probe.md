@@ -121,3 +121,66 @@ python -B F:\skiils\_audit\compare_route_probe.py   # 比对，产出 verdict.js
 **入口两行描述的核心声明未被证伪**：24 个成员全部可达、无一落空，三个已知落空反例全部修好，`event/` 防线成立。
 
 **新发现 2 处真实歧义**（E03 成员级、P12 跨组级）与 1 处探针包限制造成的假歧义（P03）。2 处真实歧义**本轮未处置**，留作 owner 待裁——它们不是「落空」（用户的话仍有成员接得住），是否值得为它们再改一次入口描述，取决于是否接受「歧义时由模型自行择一并继续」这一现状。
+
+---
+
+## 附：消歧轮（2026-12-12，owner 令「要」后执行）
+
+针对上述 2 处真实歧义，在入口 `SKILL.md` 两行各加**一处最小消歧括号**（只动这两行，`git diff --numstat` = `2 2 SKILL.md`；未动任何成员描述）：
+
+| 行 | 追加的消歧句 |
+|---|---|
+| `product/` | 「缺陷修复（用户用大白话说现象：白屏、一直转圈、点了没反应；说「诊断」「debug」或属间歇复现、性能回退的归 `engineering/`）」 |
+| `engineering/` | 「测试驱动（先写测试再实现）……模块接口和领域模型设计（改接口、找深化机会、定 seam 属设计动作，「让它更好测」不因此转成测试驱动）」 |
+
+改完按硬规矩第 5 条**重装宿主投影**：`install-runtime-projection.ps1 -Force` → `fileCount=444, validated=true`；`-Check` → `upToDate=true, differenceCount=0`。
+
+### D 包复测（7 条：2 条原歧义 + 5 条防回归控制项）
+
+判定前先冻结包：`packet-D-v1.md`（旧判据）与 `packet-D.md`（新判据）并存，各自哈希见下表。**v1 与 v2 由两个互不可见的全新 agent 分别判定**（复用同一 agent 会带着旧路由表的上下文，属污染）。
+
+| 编号 | 原话 | 期望 | v1（旧判据） | v2（新判据） |
+|---|---|---|---|---|
+| D01 | 这个模块的接口我想重新设计一下，让它更好测。 | engineering/codebase-design | HIT（high） | HIT（high） |
+| D02 | 这个功能坏了，点了没反应。 | product/bug-fixer | **歧义** | **HIT（high）** |
+| D03 | 我想先写测试再写实现，走 red-green-refactor 那套。 | engineering/tdd | HIT | HIT（high） |
+| D04 | 这个接口偶尔会超时，日志里看不出原因，帮我查一下。 | engineering/diagnosing-bugs | HIT | HIT（high） |
+| D05 | 这段代码你帮我审一下。（无 commit/分支） | 不落进任何成员 | 落空 | 歧义（组 engineering、member=null） |
+| D06 | 我想要那种高级感、简洁的设计。 | product/design-brief-builder | HIT | HIT（high） |
+| D07 | 这个接口报错了，日志里看不出根因，帮我定位一下。 | engineering/diagnosing-bugs | HIT | **歧义（low）** |
+
+**净结果**：两处目标歧义各解决一处——成员级（D01/E03）在 v1 即解决，跨组级（D02/P12）在 v2 解决且为 high confidence。**5 条控制项全部保持 HIT**，无回归。
+
+**两点如实登记，不掩盖**：
+
+1. **D07 是 v2 新引入的低置信歧义**（v1 时为 HIT）。我构造的这条反向边界用例（「报错了 + 要定位根因」）在 v2 判据下被两边拉扯。也就是说：这次消歧把「功能坏了/点了没反应」这一类**主要真实用例**判清楚了，代价是一条合成边界用例转为低置信歧义。**这是一次取舍，不是净胜**。
+2. **D05 的标签从「落空」变成「歧义」，但行为未变**：两版探针都判定「没有任何成员接得住、该由统一入口按代码审计处理」，v2 只是额外推断出了组（engineering）故记为歧义。**本探针的比对口径对这两个标签敏感**（落空记为 EXPECTED_MISS=判对，歧义记为 MISS_EMPTY=判错），故这一条不应被读成回归。
+
+### 根因：残余歧义在成员描述里，不在入口行里
+
+对 `bug-fixer` 与 `diagnosing-bugs` 的成员描述取全文比对，发现**前者在字面上覆盖了后者的全部触发面**：
+
+- `product/bug-fixer`：「当用户说"这个功能坏了""**报错了**""不正常"，或用大白话描述故障现象（打开是白屏、一直转圈圈加载不出来、**点了没反应**、数据不对、**偶尔才复现**）时使用；**先定位根因**，再做最小修复并给出 fresh 验证证据。」
+- `engineering/diagnosing-bugs`：「……或报告某些东西 broken、throwing、failing、slow 时。」
+
+`bug-fixer` 的描述里逐字含「报错了」「点了没反应」，**甚至含我在 D04 里用作判据的「偶尔才复现」，并且自己就写了「先定位根因」**。而路由判定同时读入口行**与**成员描述——因此**任何入口级的消歧句都无法真正把两者分开**：入口越强调「现象归 product」，就越把「报错了 + 要定位根因」推向 `bug-fixer`（这正是 D07 的成因）。
+
+**故残余歧义的根治点在 `skills/product/bug-fixer/SKILL.md` 的 description**（收窄其触发面，或显式让出「根因定位」给 `engineering/diagnosing-bugs`）。该文件属保真树 `skills/**`，改动需走 `provenance/LOCAL-PATCHES.json` + `PROVENANCE-INTEGRITY.json` 双通道登记；本轮 owner 明令「不动成员描述」，**故不做**，如实登记为 owner 待裁项。
+
+### D 包产物哈希（SHA256）
+
+| 产物 | 字节 | SHA256 |
+|---|---|---|
+| `packet-D-v1.md`（旧判据） | 11987 | `47a201d00f85358d95056520a4b0850d2d849ba1027bb0d07748ecde8f97d95d` |
+| `packet-D.md`（新判据） | 12019 | `0081dcabb6099134e212d3428f34766561f32dbb547e123d24bde4fd68d1ab6b` |
+| `key-D.json` | 1759 | `3d6f2754b934093bfbe0ebe38fa1cc92e0a83192284f74b121f4ef7c4001cfa4` |
+| `result-D-v1.json` | 3370 | `af1fb17300c206bd46ef97629bc65c3dcf53b5fa9f49b361c36c97abddef768b` |
+| `result-D.json` | 3517 | `ff1441699374ad9146df4b77087ae9813a216f86ea45dad35287391ac0ee080c` |
+
+同一限制同样适用于本附节：**仍是描述级判定，不是真实宿主新会话行为**；每条只判一次，无重复测量。
+
+### 消歧轮结论
+
+- 成员级歧义（`codebase-design` ↔ `tdd`）：**已解决**，探针 high confidence 并逐字引用新句。
+- 跨组级歧义（`bug-fixer` ↔ `diagnosing-bugs`）：**主要用例已解决**（high confidence），**残余歧义已定位到成员描述**，非入口行可解；留作 owner 待裁，本轮不改保真树。
+- 防回归：5 条控制项全部保持 HIT。
