@@ -131,7 +131,9 @@ function checkFacadeNavigation(ctx, problems) {
         continue;
       }
       const resolvedRel = posixPath(root, resolved);
-      if (resolvedRel === dirRel || resolvedRel.startsWith(dirRel + '/')) registered.add(normKey(resolvedRel));
+      const resolvedKey = normKey(resolvedRel);
+      const dirKey = normKey(dirRel);
+      if (resolvedKey === dirKey || resolvedKey.startsWith(dirKey + '/')) registered.add(resolvedKey);
     }
     const directChildren = readdirSync(join(root, dirRel), { withFileTypes: true })
       .filter((e) => e.isFile() && e.name.endsWith('.md'))

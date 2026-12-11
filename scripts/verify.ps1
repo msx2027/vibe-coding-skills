@@ -51,7 +51,7 @@ Set-StrictMode -Version Latest
 #   - 提交关卡清单自检（scripts/githooks/pre-commit 检查清单「声明 == 实现」，2026-09-25 接线；
 #     2026-12-10 起同一步并含「部署自证」与「README 项数对账」两条断言，见 pre-commit.test.mjs ⑤⑥）
 #   - 密钥面全仓扫描（CI 侧兜底：本地提交关卡可被 --no-verify 绕过，2026-12-10 接线）
-#   - 治理单测（文档治理 + 经验治理 4 套共 154 例，此前零执行引用，2026-12-10 接线）
+#   - 治理单测（文档治理 + 经验治理 4 套共 156 例，此前零执行引用，2026-12-10 接线）
 #   - 口径账本执行器单测（scripts/check-caliber-ledger.mjs 四类断言行为契约，2026-10-01 接线）
 #   - 口径账本断言（本包自食：tools/caliber-ledger.json 禁出／镜像同步／真源锚点全量跑）
 #   - 技能正文死引用棘轮（scripts/check-skill-references.mjs：正文指向本包不存在的工具，新增即阻断）
@@ -733,6 +733,9 @@ try {
     #        接线前的实测事实：这 4 套共 154 例在 verify.ps1 / CI / pre-commit 三处 grep 全 0，
     #        逐条实跑却全部 exit 0——属「救活了没接线」的活代码，能力退步不会有人发现。
     #        同批被接线的还有它们的修复史（长期全红 → 修到全绿），不接线等于那笔修复白做。
+    #        2026-12-11：文档治理套件 18 → 20 例（新增大小写敏感回归 2 例，合计 156 例），
+    #        起因是 ubuntu runner 首次真跑即红——resolveTarget 把比较键当文件系统路径用，
+    #        Windows 大小写不敏感所以本机永远绿，Linux 上把 HANDOFF.md 折成 handoff.md 判悬空。
     try {
         foreach ($t in @(
             'tests/test-check-doc-governance.mjs',

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { runChecks, findArchiveCandidates, archiveFile, DEFAULT_CONFIG } from '../scripts/check-doc-governance.mjs';
+import { resolveTarget } from '../scripts/doc-gov-shared.mjs';
 
 let root;
 
@@ -150,6 +151,25 @@ test('子卷文件夹（编号卷同名文件夹）内未编号正文不报编�
   w('docs/设计简报/009-画布清单/画布导出图对照.md', '# 画布导出图对照\n');
   const r = runChecks(root, DEFAULT_CONFIG);
   assert.equal(problems(r, 'errors'), '');
+});
+
+// ⑲ 大小写敏感回归（2026-12-11 release-gate 红）：
+// 旧实现 resolveTarget 返回 normKey（小写折叠）并直接喂给 existsSync。Windows 大小写不敏感：
+// 本机 35/35 全绿；ubuntu runner 上 `HANDOFF.md` 被折成 `handoff.md`、mkdtemp 的随机大写目录名
+// 也被折小写 → 每个「门面链接」都判悬空。此用例在小写折叠回归时会红（Linux 上稳定红）。
+test('E5 门面链接按真实大小写解析（大小写敏感文件系统回归）', () => {
+  w('docs/档案.md', '# 档案\n| [HANDOFF](档案/HANDOFF.md) |\n');
+  w('docs/档案/HANDOFF.md', '# HANDOFF\n');
+  const r = runChecks(root, DEFAULT_CONFIG);
+  assert.equal(problems(r, 'errors'), '');
+});
+
+// ⑳ 同一根因的跨平台棘轮：比较键（小写折叠）与文件系统路径（真实大小写）是两种语义，
+// 不得由同一个返回值兼任。本断言在 Windows 上也会红，故不依赖 Linux CI 才能发现回归。
+test('resolveTarget 保留真实大小写，不返回比较键', () => {
+  const abs = resolveTarget(join(root, 'docs', 'ARCHIVE.md'), 'archive/HANDOFF.md');
+  assert.equal(abs, join(root, 'docs', 'archive', 'HANDOFF.md'));
+  assert.equal(typeof abs, 'string');
 });
 
 // ---------- 归档候选检测 ----------

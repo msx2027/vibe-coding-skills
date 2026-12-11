@@ -13,6 +13,10 @@ export const DEFAULT_CONFIG = {
 export const ARCHIVABLE_STATUS = new Set(['completed', 'resolved', 'deprecated']);
 
 export const toPosix = (p) => p.split('\\').join('/');
+// normKey 只用于**比较键**（集合成员、前缀归属、路径等价），绝不可当作文件系统路径使用：
+// 它做了大小写折叠，而 Linux 文件系统大小写敏感。曾经的 `resolveTarget` 返回 normKey，
+// 在本机（Windows 大小写不敏感）永远为真、在 CI（ubuntu）上把 `HANDOFF.md` 折成
+// `handoff.md` 而判「链接悬空」——2026-12-11 release-gate 因此红。见 tests 的 ⑲/⑳。
 export const normKey = (p) => toPosix(p).toLowerCase();
 export const posixJoin = (...parts) => parts.filter((x) => x && x !== '.').join('/').replace(/\/+/g, '/');
 
@@ -71,9 +75,11 @@ export function mdTargets(text) {
   return out;
 }
 
+// 解析门面里的相对链接 → **真实大小写**的绝对路径（供 existsSync/stat 使用）。
+// 需要相等比较时由调用方自己套 normKey，不要把两种语义混在一个返回值里。
 export function resolveTarget(fromFileAbs, target) {
   if (/^(https?:|mailto:|#|\/)/i.test(target)) return null;
-  return normKey(resolve(dirname(fromFileAbs), decodeURIComponent(target)));
+  return resolve(dirname(fromFileAbs), decodeURIComponent(target));
 }
 
 export function mergeConfig(base, patch) {
