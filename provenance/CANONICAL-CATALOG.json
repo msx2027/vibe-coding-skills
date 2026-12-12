@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-11T04:00:48.1436901Z",
+  "generatedAt": "2026-12-11T23:56:30.9361182Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -269,7 +269,7 @@
         "files": [
           {
             "path": "skills/product/bug-fixer/SKILL.md",
-            "sha256": "44907d205039654a0a56c6f1d38788fe56195c43c3416c2db9bc38196ddf4c79"
+            "sha256": "361c655954ed39b13e1d2114b6ab06823ce0a08241494eeb06aaf046c2cbc0a3"
           }
         ],
         "excluded": []
