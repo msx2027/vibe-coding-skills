@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-12T00:22:21.5751799Z",
+  "generatedAt": "2026-12-12T00:56:08.9396949Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -983,7 +983,7 @@
         "files": [
           {
             "path": "skills/engineering/diagnosing-bugs/SKILL.md",
-            "sha256": "3ac62a43eeffff906f33da98e441655dacb7dd9bbc88a71994e884051d25a253"
+            "sha256": "bff131f577cfb209425990c598c43e6db9a447f5b8799cf98c0570fa027b0496"
           },
           {
             "path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",

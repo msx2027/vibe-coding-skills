@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: 面向棘手缺陷和性能回退的诊断循环。适用于用户说 “diagnose” / “debug this”，或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时。用户能用大白话说清哪个功能坏了、要的是把它修好，归 `product/bug-fixer`。
+description: 面向棘手缺陷和性能回退的诊断循环。适用于用户说 “diagnose” / “debug this”，或出现下列**任一**情形时：现象间歇复现；性能回退（响应变慢、耗时或 P99 抬升等指标恶化）；日志看不出原因；需要一轮定位循环。用户能用大白话说清哪个功能坏了、要的是把它修好，归 `product/bug-fixer`。
 ---
 
 # Diagnosing Bugs
