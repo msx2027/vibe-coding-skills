@@ -103,7 +103,16 @@ echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 - `pwsh scripts/verify.ps1` → **`verify: 35/35 steps passed`、`all gates passed`、退出码 0**。
   首次跑出 34/35：本批新增 1 份证据文与 2 个脚本，触发「文档数字与实测一致」步，
   `docs/HANDOFF-NEXT.md` 的存量锚点 `evidence/` 102→103、`scripts/` 40→42 已同步。
-- CI 上的实际红/绿：本次推送后观察，结果补记于本文件。
+- CI 上的实际结果（补记，2026-12-12 14:19 +08:00）：
+  - `control-plane-gate` run 48938472564 → **success**（27m38s，六个步骤全通过）。
+    这是该工作流自 2026-12-10 接线以来的**第一次绿**。
+  - 同一次 run 的 artifact 实测 `32 verified / 0 failed / 7 unverified / 39 total`；
+    逐条 `ENTRY` 与改动前那次（run 48913334675 / c655c39）**差异 0 条** —— 判定确实一字未动。
+  - 判定步骤日志：`判定：绿 —— 0 条失败；7 条未验证精确等于已裁决名单`；同时留下一条
+    **warning 注解**逐条列出那 7 条（可见，但不判红）。
+  - 退出码捕获修复已实证：日志出现 `gate exit code: 2`。旧版此处为空 —— 脚本在 `bash -e`
+    下于 `echo` 之前就被终止，这正是第五节推断链的现场确认。
+  - `release-gate` run 48938472600 → **success**（1m39s）。
 
 ## 八、残余风险
 
