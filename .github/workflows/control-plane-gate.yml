@@ -14,12 +14,23 @@
 #                         的嵌套跑批），塞进每次推送会让反馈环变慢一个数量级。
 #                         故走「定时 + 手动 + 控制面改动触发」。
 #
-# 关于「这个工作流现在是不是红的」——**它会是红的，而且那是对的**：
-#   总门现状为 23 PASS / 5 FAIL / 11 UNVERIFIED（2026-12-10 本机实测）。那 5 条 FAIL 是
-#   真实存在的失败（Windows 平台项 fcntl、跨平台语料写死 POSIX 路径、基线对象不可得等），
-#   不是本工作流的配置问题。本仓法条明令禁止「为了变绿而放水」，故此处不设白名单、
-#   不 continue-on-error：让真红显示为红，是这条链接线之后应有的样子。
-#   11 条 UNVERIFIED 同理——它们是「本机/本环境无法验证」的显式登记，不是通过。
+# 红/绿语义（2026-12-12 owner 裁决后改写；此前是「非 0 即红」）：
+#   总门的退出码是**判定**语义：0 = 全过；2 = 有 UNVERIFIED，即 "Not a pass"；1 = 真失败。
+#   CI 的红/绿是**变更检测**语义：这次推送有没有弄坏东西、有没有人要处理。
+#
+#   本仓登记态下，7 条未验证绑定的是两个在本仓库从未存在过的 Git 对象
+#   （29695fe099c6b38c9b5c470abbb2e065fc1ff936、fff62091f1ac19239af42739d18bc77276426c0a）；
+#   源项目已按 owner 裁决快照后删除、归档亦删除，AGENTS.md 禁止从任何外部副本恢复，
+#   故任何许可手段都取不回。总门于是永远返回 2。照搬「非 0 即红」的后果是 main 永久红——
+#   **永久红等于没有红**：第 8 条真失败出现时，它和今天的红长得一模一样，要丢的正是这个信号。
+#
+#   故：本工作流的红只由**真失败**（或未验证集合发生变化、或有条目被跳过）触发；
+#   总门的判定一字不改 —— 它照旧返回 2、照旧打印 "Not a pass"，step summary 与 artifact
+#   照旧逐条列出未验证条目。判定规则与那 7 条的登记名单在
+#   scripts/ci-release-candidate-verdict.mjs 里；改名单必须走一次可见的 diff。
+#
+#   实测（2026-12-12，commit c655c39）：32 verified / 0 failed / 7 unverified / 39 total，
+#   逐条与上一棵被覆盖的树（c818d8ec）零差异。
 #
 # 本工作流不做的事：不判定发布授权、不装配发布包、不接触任何宿主环境。
 
@@ -36,6 +47,7 @@ on:
     paths:
       - 'governance/sliver-core/**'
       - '.github/workflows/control-plane-gate.yml'
+      - 'scripts/ci-release-candidate-verdict.mjs'
 
 permissions:
   contents: read
@@ -59,6 +71,7 @@ jobs:
         run: |
           python3 --version
           git --version
+          node --version
 
       - name: Release-candidate gate (contract-only)
         id: gate
@@ -66,11 +79,25 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
+          # `set +e` 是必需的：runner 的默认 shell 是 `bash -e`，而总门在本仓登记态下
+          # **必然**返回 2（未验证）。不关掉 errexit，脚本会在捕获退出码之前就被 -e 终止，
+          # 于是 steps.gate.outputs.exit_code 一直是空的、判定也永远只能靠「非 0 即红」。
+          # 这里只负责把总门跑完并把退出码完整捕获；红/绿判定交给下一步（见其头注）。
+          set +e
           set -o pipefail
           # 输出落到 RUNNER_TEMP 而不是工作目录：governance/sliver-core/** 是保真树
           # （逐文件 sha256 登记），在里面落任何未登记字节都会让「来源快照完整性」判红。
           python3 -B scripts/validate_release_candidate.py --contract-only 2>&1 | tee "$RUNNER_TEMP/gate-output.txt"
-          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          code=${PIPESTATUS[0]}
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "gate exit code: $code"
+          exit 0
+
+      - name: Verdict (red only on real failure)
+        run: |
+          node scripts/ci-release-candidate-verdict.mjs \
+            --output "$RUNNER_TEMP/gate-output.txt" \
+            --exit-code "${{ steps.gate.outputs.exit_code }}"
 
       - name: Verdict tally
         if: always()
@@ -79,6 +106,9 @@ jobs:
           echo "### 控制面发布候选总门（contract-only）" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "退出码：\`${{ steps.gate.outputs.exit_code }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "> 本工作流的红只由**真失败**触发；总门判定语义未变 —— exit 2 仍是 \"Not a pass\"。" >> "$GITHUB_STEP_SUMMARY"
+          echo "> 未验证条目不是通过，它们在下面逐条列出，也完整留在 artifact 里。" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "PASS / FAIL / UNVERIFIED / SKIPPED 计数：" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
