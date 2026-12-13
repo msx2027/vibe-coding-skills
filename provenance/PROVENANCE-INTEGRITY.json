@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:3324b2cadc4cacca5a6ee4fa6b9931a0d99e1eefc326549b911abc95b9419b76",
+      "treeHash": "sha256:990b0c35e57561803e1825fd2102578bcc37042b921fba07b1eb466d5fd8b5b5",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -82,9 +82,9 @@
       "locallyPatchedPaths": [
         {
           "path": "SKILL.md",
-          "patchedSha256": "d0f1f1ac6cc1db6cb945117d4a9e9d7bb8c72f10b60dde31f0703b7dca78ef51",
+          "patchedSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
           "originalSha256": "86a54779954efa0aec366550cc501218d351791e5e06fa6d929318392a62b5b0",
-          "patchId": "sliver-operating-law-declared-file-boundary"
+          "patchId": "sliver-vibe-docs-convention-recognition"
         },
         {
           "path": "assets/project-audit/audit-report.md",
@@ -289,6 +289,18 @@
           "patchedSha256": "deaa6348b360a0abc3ea60c580b22430987a563a163f6faffb50ba9fc8a03def",
           "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
           "patchId": "sliver-static-mutation-isolation-repair"
+        },
+        {
+          "path": "references/project-flow.md",
+          "patchedSha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6",
+          "originalSha256": "bc9aa0a1237ae9f9637a75ddada976991df8f809f983092df0152621b7fd8735",
+          "patchId": "sliver-vibe-docs-convention-recognition"
+        },
+        {
+          "path": "references/project-intake.md",
+          "patchedSha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0",
+          "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
+          "patchId": "sliver-vibe-docs-convention-recognition"
         }
       ],
       "importRecord": "provenance/SLIVER-IMPORT.json"
@@ -424,6 +436,12 @@
       "scope": "skills/** 一等副本（本地补丁登记 + catalog 再生）—— 沿用「本文件里没有 skills 树摘要」这一已登记前提",
       "change": "探针升级为重复采样后，**当场抓出上一批（033906b）我自己引入的一处措辞缺陷**并修掉。上一批把 diagnosing-bugs 的判据写成顿号列举「或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时」——中文顿号列举在「或」之后既可读成析取、也可读成合取，实测判定者选了合取：H 包 5 次独立盲测中，对「接口响应时间涨了三倍，P99 很高」这条**层界清楚**的用例，2 次以「既无间歇复现也无日志看不出原因」为由不予落位（1 歧义 + 1 落空），即一句本应命中的性能回退被自己的措辞挡在门外。改为「或出现下列**任一**情形时：现象间歇复现；性能回退（响应变慢、耗时或 P99 抬升等指标恶化）；日志看不出原因；需要一轮定位循环。」——「任一」明写析取、分号断项、并给性能回退补可测例证。对照读数（同样 K=5、同样 5 条用例）：未落位票由 5/25 降到 1/25，落空归零；H01「页面加载很慢」由 2/5 落位转为 5/5 一致（因新措辞把「性能回退」限定为指标恶化，页面级非指标的抱怨自然归 checker/optimize）；H03 由 3/5 升到 4/5；H02/H04/H05 两轮均 5/5。**对最初那个问题的回答**：checker ↔ engineering/diagnosing-bugs 这对边界基本不用修——层界清楚时本来就分得开（H02 两轮 5/5、H03 修复后 4/5），真正的问题是我上一批的措辞。方法学上本批另修两处已知偏差：①补上 checker/ 成员目录（此前各包只给 engineering/product，checker 只能落组级，对它不公平，也是早前 P03/G04 歧义的成因之一）；②同一份包由 5 个互相隔离的判定者各判一次、报分布而非单点。本批自身两处失误如实登记：①首版汇总脚本把判定者写的 checker//optimize（group 多一个尾斜杠）与 checker/optimize 算成两个落点，把一致结果误报成不一致（H02/H04/H05 全被判「不一致」），修法是比较前 strip 归一化——不做这步本批会得出完全相反的结论；②预注册规则 R1 部分命中（H03 非一致）按规则本应「修边界」，实际修的是**措辞**，该偏离如实记下：R1 假定「非一致 ⇒ 边界重叠」，而实测显示非一致的成因可以是**表述歧义**，R1 措辞不够精确。登记面：LOCAL-PATCHES.json 中该 path 的 patchedSha256 由 3ac62a43… 重录为 bff131f5…，linesChanged 仍为 4（description 仍是那一个差异行），originalSha256 未动；登记脚本断言全库只有该条目变化。CANONICAL-CATALOG.json 重生成（82 条）。宿主投影重装：fileCount=444、validated=true，-Check 为 upToDate=true、differenceCount=0。该文件为 CRLF 保真文件，本批保持 CRLF 未改换行（git diff --check 须用 cr-at-eol 口径）。未处置：H03 仍有 1/5 判歧义；H01 在 Hv2 的判定理由里多个判定者仍记下 checker/optimize ↔ checker/audit（修 vs 只出报告）这组**组内**竞争候选——与本批要看的跨组边界不是同一件事，未动。限制同前：描述级静态判定，不是真实宿主新会话行为（维持 UNVERIFIED）；K=5 为小样本，4/5 与 5/5 的差别不宜过度解读；判定者与描述作者同源。",
       "evidence": "evidence/20261212-repeated-sampling-and-disjunction-fix.md"
+    },
+    {
+      "at": "2026-12-12",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "补丁 sliver-vibe-docs-convention-recognition：控制面承认 `.vibe-docs.json` 为既有文档约定（3 文件：SKILL.md 加一句、project-intake.md 新增一节 + 2 处前置判定、project-flow.md 一句），树摘要由 3324b2cadc4cacca5a6ee4fa6b9931a0d99e1eefc326549b911abc95b9419b76 更新为 990b0c35e57561803e1825fd2102578bcc37042b921fba07b1eb466d5fd8b5b5，locallyPatchedPaths 由 35 条增至 37 条并与 LOCAL-PATCHES.json 双向对账。来源已归档、record-provenance-integrity.ps1 按设计 fail-closed（要求与来源逐字节比对），故沿用 2026-09-12 起的 annotation 修订通道。加载预算实测：UI_D0 66,839 → 66,957（预算 67,000），bounded_D1_UI 74,167；首稿 67,221 超预算已按「不得上调预算」裁短。",
+      "evidence": "evidence/20261212-vibe-docs-convention-recognition.md"
     }
   ]
 }

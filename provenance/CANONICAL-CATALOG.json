@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-12T00:56:08.9396949Z",
+  "generatedAt": "2026-12-12T08:58:36.0279498Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -2113,7 +2113,7 @@
           },
           {
             "path": "governance/sliver-core/SKILL.md",
-            "sha256": "d0f1f1ac6cc1db6cb945117d4a9e9d7bb8c72f10b60dde31f0703b7dca78ef51"
+            "sha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9"
           },
           {
             "path": "governance/sliver-core/VERSION",
@@ -2281,11 +2281,11 @@
           },
           {
             "path": "governance/sliver-core/references/project-flow.md",
-            "sha256": "bc9aa0a1237ae9f9637a75ddada976991df8f809f983092df0152621b7fd8735"
+            "sha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6"
           },
           {
             "path": "governance/sliver-core/references/project-intake.md",
-            "sha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e"
+            "sha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0"
           },
           {
             "path": "governance/sliver-core/references/project-templates.md",

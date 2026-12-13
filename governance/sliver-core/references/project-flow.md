@@ -61,7 +61,7 @@ The runtime step has two different meanings: an existing project exposes current
 
 For a new project, help the user create or choose a clear English project folder before coding. Avoid starting from a random desktop, downloads, chat-export, or mixed-material folder.
 
-Use `dev-docs/` as the preferred internal development truth root when no better convention exists. Explain to non-technical users that this folder is the internal "rule repository" for AI and the project team.
+Use `dev-docs/` as the preferred internal development truth root when no better convention exists. A project that carries `.vibe-docs.json` at its root (the vibe-coding-skills docs convention: role → path map, `docs/` lifecycle documents with four-Chinese-character filenames, plus a `文档索引.md` facade) already has that better convention — follow its role map and do not propose `dev-docs/`. Explain to non-technical users that the internal truth root is the internal "rule repository" for AI and the project team.
 
 Do not treat internal truth docs as public product documentation. Before remote push, check whether `dev-docs/`, business plans, real cases, and agent constitution should stay private.
 

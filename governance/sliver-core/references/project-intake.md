@@ -66,17 +66,29 @@ Map the project to one of these:
 
 Use `整理开发资料` when:
 
-- `dev-docs/` does not exist and no narrow standard-path exception below applies.
+- `dev-docs/` does not exist, no narrow standard-path exception below applies, and the project carries no `.vibe-docs.json` convention (see "If The Project Uses The `.vibe-docs.json` Convention" below).
 - `dev-docs/` exists but contains non-development material.
 - Development material is scattered across `docs/`, `README`, root markdown files, chat exports, issue notes, or random folders.
 - Multiple docs disagree about product scope, stack, architecture, schema, or current stage.
 
 Default to read-only audit first. Do not create, move, rename, delete, archive, or rewrite docs until the user approves the target structure, except for the narrow authorized UI prototype path below.
 
+## If The Project Uses The `.vibe-docs.json` Convention
+
+A `.vibe-docs.json` at the project root is the vibe-coding-skills docs convention: it maps roles to paths (`productSpec`, `productSpecChangelog`, `designBrief`, `devPlan`, `currentExecution`, `manualAcceptance`, `interfaceContracts`, …), the lifecycle documents live under `docs/` with four-Chinese-character filenames, and `文档索引.md` is the navigation facade. When it is present:
+
+1. It **is** the repository's existing docs convention. Resolve every truth document through its role map and write new durable conclusions into the mapped owner.
+2. Do not propose `dev-docs/`, do not create one, and do not materialize the bootstrap or adoption template set — that would create a second, parallel truth root.
+3. Run the guardrail script with `--truth-dir <the directory the manifest maps>` instead of the `dev-docs` default.
+4. When a role is missing from the manifest, extend the manifest and the index in the same change instead of inventing a filename.
+5. Keep the naming rule: new lifecycle documents use four-Chinese-character filenames, and root Markdown stays limited to `AGENTS.md`, `CLAUDE.md`, and `文档索引.md`.
+
+If the manifest exists but is incomplete or disagrees with the files on disk, report the drift and ask which side wins before writing.
+
 ## If `dev-docs/` Is Missing
 
-1. Search for existing internal development docs in `docs/`, root markdown files, agent-configuration directories, `README`, architecture docs, design docs, schema/migrations, and planning files.
-2. If no internal-doc convention exists, propose `dev-docs/` as the internal truth root.
+1. Search for existing internal development docs in `docs/`, root markdown files, agent-configuration directories, `README`, architecture docs, design docs, schema/migrations, and planning files — and check for a `.vibe-docs.json` manifest at the project root first: when it exists, the project already has its convention and the section above governs.
+2. If no internal-doc convention exists (no manifest, no established docs root), propose `dev-docs/` as the internal truth root.
 3. Ask for confirmation before creating it. Exception: when the user has already made an authorized UI prototype request, `dev-docs/` is absent and unoccupied, no other internal-doc convention exists, and no privacy, Git, or external-delivery conflict exists, create the minimal `dev-docs/README.md` root index plus the standard `dev-docs/design/` subtree without a second directory-choice question. If the selected truth root already has an index, merge only the design link into that index instead of replacing it.
 4. If the user confirms, choose the correct template set from `references/project-templates.md`: bootstrap templates for empty projects, adoption templates for half-built or inherited projects.
 5. Create only the minimal truth index and the current required truth files. Do not create a pile of empty documents.

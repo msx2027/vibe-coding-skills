@@ -451,7 +451,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-19",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e（sliver-core 快照 revision；本项目录即快照本体，无独立副本）",
-      "change": "catalog 投影偏差登记：governance/sliver-core/SKILL.md 经批 A 快照树补丁 sliver-operating-law-declared-file-boundary（Operating Law ordinary work 条原位追加半句 declared file boundary）后，投影文件偏离 SKILL-INVENTORY 导入事实哈希 35aebac3。本条目使 build-canonical-catalog 自检（runtime-import 命名空间）与快照树补丁（sliver-core 命名空间）双通道对账一致；快照树摘要同批经 PROVENANCE-INTEGRITY annotation 通道重录（2650e940→61137c15）。 2026-12-10 追加（当日加字后整段撤回，投影副本净变更为 0）：当日曾随快照树补丁同批给该文件加两节正文（`## Startup Protocol` 前「按需加载」说明 + 新增 `## Optional Orchestration Layer` 一节，实算 12 加 0 删），同日按 owner 裁决整段撤回，原因与复现读数见 `sliver-operating-law-declared-file-boundary` 的 2026-12-10 记述（该文件在 D0 加载集内、控制面已无余量：预算 67,000 而基线 66,839 已占 99.76%，加字即超；按「不得上调预算、要零净增」法条把规则收到唯一 owner 入口 `SKILL.md`，不复制到控制面）。撤回后投影副本字节回到 d0f1f1ac…，patchedSha256 恢复为该值（= 2026-09-28 LF 重录登记值）；originalSha256 必须保持 35aebac3…——build-canonical-catalog.ps1:320-325 的 Test-RegisteredRuntimeCopyPatch 同时要求 originalSha256 与 SKILL-INVENTORY.json 冻结值吻合、patchedSha256 与实际字节吻合，两者缺一即 throw。按既有先例（2026-09-28 LF 重录时同样「只重录 patchedSha256」）不动 linesChanged：本条目是 Test-RuntimePatchLineCounts 唯一的结构性 exempt 项（snapshotPath == path，见 provenance-integrity.ps1:592-595，门禁把条目原样打印在读数里而非静默通过），活树没有与副本分离的原文；若对登记 originalSha256 取累积实算则为 314（157 加 157）。同批该树树摘要经 annotation 通道重录 f8f7a817→eb5b88fa（撤回后该树只剩 references/engineering-execution.md 一处真实变更），fileCount 220 不变。",
+      "change": "catalog 投影偏差登记：governance/sliver-core/SKILL.md 经批 A 快照树补丁 sliver-operating-law-declared-file-boundary（Operating Law ordinary work 条原位追加半句 declared file boundary）后，投影文件偏离 SKILL-INVENTORY 导入事实哈希 35aebac3。本条目使 build-canonical-catalog 自检（runtime-import 命名空间）与快照树补丁（sliver-core 命名空间）双通道对账一致；快照树摘要同批经 PROVENANCE-INTEGRITY annotation 通道重录（2650e940→61137c15）。 2026-12-10 追加（当日加字后整段撤回，投影副本净变更为 0）：当日曾随快照树补丁同批给该文件加两节正文（`## Startup Protocol` 前「按需加载」说明 + 新增 `## Optional Orchestration Layer` 一节，实算 12 加 0 删），同日按 owner 裁决整段撤回，原因与复现读数见 `sliver-operating-law-declared-file-boundary` 的 2026-12-10 记述（该文件在 D0 加载集内、控制面已无余量：预算 67,000 而基线 66,839 已占 99.76%，加字即超；按「不得上调预算、要零净增」法条把规则收到唯一 owner 入口 `SKILL.md`，不复制到控制面）。撤回后投影副本字节回到 d0f1f1ac…，patchedSha256 恢复为该值（= 2026-09-28 LF 重录登记值）；originalSha256 必须保持 35aebac3…——build-canonical-catalog.ps1:320-325 的 Test-RegisteredRuntimeCopyPatch 同时要求 originalSha256 与 SKILL-INVENTORY.json 冻结值吻合、patchedSha256 与实际字节吻合，两者缺一即 throw。按既有先例（2026-09-28 LF 重录时同样「只重录 patchedSha256」）不动 linesChanged：本条目是 Test-RuntimePatchLineCounts 唯一的结构性 exempt 项（snapshotPath == path，见 provenance-integrity.ps1:592-595，门禁把条目原样打印在读数里而非静默通过），活树没有与副本分离的原文；若对登记 originalSha256 取累积实算则为 314（157 加 157）。同批该树树摘要经 annotation 通道重录 f8f7a817→eb5b88fa（撤回后该树只剩 references/engineering-execution.md 一处真实变更），fileCount 220 不变。 2026-12-12 追加：本批补丁 sliver-vibe-docs-convention-recognition 让控制面承认 `.vibe-docs.json` 为「项目既有文档约定」（同批另改 references/project-intake.md 与 references/project-flow.md，见 sliver-core 命名空间条目）。该文件真源条款加 119 字节短句后字节由 d0f1f1ac… 变为 1e851ccb…，按既有先例只重录 patchedSha256，originalSha256 仍须等于 SKILL-INVENTORY.json 冻结值 35aebac3…。首稿曾在同处写 382 字节，实测 UI_D0=67,221 超预算 67,000，按本仓「不得上调预算、要零净增」法条裁短至 119 字节，实测 UI_D0=66,957。",
       "reason": "逃逸路径：不加载 dev-plan 模板的普通任务没有强制边界声明与收工对账锚点（owner 活案例：复核拆分漂移为改造工具本身 + git 环境连带损伤）。半句把边界声明覆盖到全部执行路径；catalog 投影必须随快照本体同步，故双命名空间各记一半事实。",
       "evidence": "evidence/20260919-hardening-batch-a.md",
       "verification": "originalSha256 == SKILL-INVENTORY 导入事实哈希；patchedSha256 == 实际文件实算；verify.ps1 由总指挥落地阶段统一执行（16 步）",
@@ -460,7 +460,7 @@
           "path": "governance/sliver-core/SKILL.md",
           "snapshotPath": "governance/sliver-core/SKILL.md",
           "originalSha256": "35aebac362496b31ac27268f4e8277c37d69cb912d1d9fb58711ff54d3f2382c",
-          "patchedSha256": "d0f1f1ac6cc1db6cb945117d4a9e9d7bb8c72f10b60dde31f0703b7dca78ef51",
+          "patchedSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
           "linesChanged": 1
         }
       ]
@@ -1501,6 +1501,36 @@
           "originalSha256": "b0cfa9b10debc889ace007bf6da9d5d818f287994e8336d3de786b88e61a9571",
           "patchedSha256": "deaa6348b360a0abc3ea60c580b22430987a563a163f6faffb50ba9fc8a03def",
           "linesChanged": 19
+        }
+      ]
+    },
+    {
+      "id": "sliver-vibe-docs-convention-recognition",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-12",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "控制面承认 `.vibe-docs.json` 为「项目既有文档约定」：SKILL.md 的真源条款加一句（A root `.vibe-docs.json` manifest is such a convention: follow its role map, and do not create a parallel truth root.）；project-intake.md 新增一节 If The Project Uses The `.vibe-docs.json` Convention（5 条：按 role map 落盘／不提议 dev-docs／跑门禁时用 --truth-dir 指向映射目录／缺 role 就同批扩 manifest 与索引／守住四字中文与根目录只留 AGENTS.md·CLAUDE.md·文档索引.md），并在 Development Docs Audit 触发条件与 If `dev-docs/` Is Missing 第 1-2 步各加一处前置判定；project-flow.md 的 Project Space And Internal Truth Root 一节点明带 manifest 的项目已有更好的约定。起因：2026-12-12 session-a1cde173（E:\\fs 飞升项目）在新项目立项时被送进控制面，按 assets/project-bootstrap 建了 dev-docs/ 与英文文件名，用户指出「和 vibe coding skills 里规定的不一样」后才改用 .vibe-docs.json 体系；根因是控制面全树不认这份约定（实测 governance/sliver-core/** 对 `.vibe-docs.json` 零引用），而产品层技能是 user-invocable:false、只能由入口路由，控制面不会转交。",
+      "reason": "两套文档体系（控制面 dev-docs/ 英文名 vs 产品层 `.vibe-docs.json` + docs/ 四字中文）此前没有机器化桥接，空项目默认落进前者。本批把「既有约定」的定义补全，使控制面在 manifest 存在时让位，不再产生平行真源根。首稿在 SKILL.md 写了 382 字节，实测 UI_D0=67,221 超预算 67,000；按本仓法条「不得上调预算、要零净增」改为 119 字节短句，实测 UI_D0=66,957 回到预算内。",
+      "evidence": "evidence/20261212-vibe-docs-convention-recognition.md",
+      "verification": "本批实测读数（2026-12-12）：`python -B governance/sliver-core/scripts/evaluate_execution_backbone.py governance/sliver-core` 报 `OK: static execution contract corpus validated (73 cases); … UI_D0=66957 bytes, bounded_D1_UI=74167 bytes, bounded_project_audit=60095 bytes`（exit 0）；首稿 382 字节时该步报 `FAIL: D0 base loading budget exceeded: 67221 bytes > 67000 bytes`（exit 1），裁短至 119 字节后回绿。`build-canonical-catalog.ps1 -RepoRoot .` 报 `Generated … with 82 records`（exit 0）；`build-capability-index.ps1 -RepositoryRoot .` 报 `Generated … (82 records)`（exit 0）；`install-runtime-projection.ps1 -Force` 报 `{\"status\":\"INSTALLED\",\"targetHost\":\"Shared\",\"fileCount\":444,\"validated\":true,\"sourceRevision\":\"6d086991200045d89311b39179db5cae92fd0ddd\"}`（exit 0），`-Check` 报 `upToDate=true, installedFiles=443, freshFiles=443, differenceCount=0`（exit 0）；`pwsh scripts/verify.ps1 -RepositoryRoot .` 报 `verify: 35/35 steps passed` + `all gates passed`（exit 0）。首轮曾为 34/35，唯一红是「文档数字与实测一致」——本批新增 1 份证据文使 `evidence/` 由 103 变 104，而 `docs/HANDOFF-NEXT.md` 的锚点未刷新；按该门禁设计刷新锚点（行首存量数 + 行尾叙述数两处）后回绿。",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "originalSha256": "d0f1f1ac6cc1db6cb945117d4a9e9d7bb8c72f10b60dde31f0703b7dca78ef51",
+          "patchedSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/project-intake.md",
+          "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
+          "patchedSha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0",
+          "linesChanged": 18
+        },
+        {
+          "path": "references/project-flow.md",
+          "originalSha256": "bc9aa0a1237ae9f9637a75ddada976991df8f809f983092df0152621b7fd8735",
+          "patchedSha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6",
+          "linesChanged": 2
         }
       ]
     }
