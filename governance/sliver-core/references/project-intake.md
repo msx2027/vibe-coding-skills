@@ -81,7 +81,7 @@ A `.vibe-docs.json` at the project root is the vibe-coding-skills docs conventio
 2. Do not propose `dev-docs/`, do not create one, and do not materialize the bootstrap or adoption template set — that would create a second, parallel truth root.
 3. Run the guardrail script with `--truth-dir <the directory the manifest maps>` instead of the `dev-docs` default.
 4. When a role is missing from the manifest, extend the manifest and the index in the same change instead of inventing a filename.
-5. Keep the naming rule: new lifecycle documents use four-Chinese-character filenames, and root Markdown stays limited to `AGENTS.md`, `CLAUDE.md`, and `文档索引.md`.
+5. Keep the naming rule: new lifecycle documents use four-Chinese-character filenames, and the project root keeps only the agent-instruction files the convention allows plus `文档索引.md`.
 
 If the manifest exists but is incomplete or disagrees with the files on disk, report the drift and ask which side wins before writing.
 

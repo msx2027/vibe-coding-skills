@@ -119,7 +119,45 @@ session 记录为 2106 个 zstd 帧拼接的 `session.v4.jsonl.zstd`（3.5 MB / 
 该门禁的锚点正则匹配的是**行首**的 `存量：\`evidence/\` (\d+)…` 那一组数（`scripts/verify.ps1:1135`），
 两处都刷新后回绿。这条正是该门禁「数字必须跟着刷新、抄错即红」的设计意图，不是误判。
 
-## 八、未处置与限制（如实登记）
+## 八、CI 红与返工（2026-12-13）
+
+推送后 `control-plane-gate` 的 **publish 候选总门判红，2 条 ENTRY FAIL**：
+
+```
+FAIL: test_runtime_validation_does_not_pollute_the_bundle (__main__.EndToEndMutationTests)
+AssertionError: 1 != 0 : FAIL: portable runtime core contains Claude host entry: references/project-intake.md
+ENTRY FAIL: /usr/bin/python3 -B scripts/evaluate_governance_mutations.py
+ENTRY FAIL: /usr/bin/python3 -B scripts/test_validation_contracts.py
+```
+
+**根因（我引入的）**：`project-intake.md` 新增节第 5 条把根目录白名单写成
+「`AGENTS.md`, `CLAUDE.md`, `文档索引.md`」。控制面的便携核心检查器
+`validate_runtime_bundle.py` 里 `PORTABLE_CORE_HOST_MARKERS` 有一条
+`"Claude host entry": re.compile(r"\bclaude\.md\b", re.IGNORECASE)` ——
+**宿主入口文件名不得出现在便携核心正文里**（只能出现在 adapter 拥有的文件中）。
+
+本地 `verify.ps1` 35 步全绿也拦不住它：这道检查在 `governance/sliver-core` 自己的
+契约套件里（`test_validation_contracts.py` 的 `EndToEndMutationTests`），不在 35 步面上。
+
+**修法**：把该条改写为不点名任何宿主文件名的等价规则 ——
+`the project root keeps only the agent-instruction files the convention allows plus \`文档索引.md\``。
+改完全树复核：控制面正文（`SKILL.md` / `references/` / `assets/`）对全部 6 条宿主标记
+**0 命中**。
+
+**复跑读数**：
+
+- `python -B scripts/test_validation_contracts.py` → `Ran 124 tests … OK`（exit 0）
+- `python -B scripts/evaluate_governance_mutations.py` → `OK: 72/72 static governance mutants killed with expected diagnostics`（exit 0）
+
+**登记面同步**：`references/project-intake.md` 的 `patchedSha256` 重录为 `68417fa9…`，
+`snapshots[sliver-core].treeHash` 由 `990b0c35…` 重录为 `1204d2c5…`，`annotations` 追加第 24 条。
+
+**记下的教训**：改 `governance/sliver-core/**` 时，`verify.ps1` 的 35 步**不覆盖**
+控制面自带的 python 契约套件；那套要用 `cd governance/sliver-core && python -B scripts/<name>.py`
+单独跑。此前多个历史 run 的红也正是这两条 ENTRY ——本批证明它们对**真实回归**确实有效，
+不是误报。
+
+## 九、未处置与限制（如实登记）
 
 1. **只让控制面「认」约定，未强制新项目「建」约定**：入口已加路由句，但「新项目立项先由产品层建
    `.vibe-docs.json`」仍是**入口判定**，没有机器化强制——若入口仍把立项交给控制面，而项目里又没有 manifest，

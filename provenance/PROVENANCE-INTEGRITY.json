@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:990b0c35e57561803e1825fd2102578bcc37042b921fba07b1eb466d5fd8b5b5",
+      "treeHash": "sha256:1204d2c583df5e90bcb3bbab556d06e1c3a1be5c692ebfb17d9eae3afa633a12",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -298,7 +298,7 @@
         },
         {
           "path": "references/project-intake.md",
-          "patchedSha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0",
+          "patchedSha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd",
           "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
           "patchId": "sliver-vibe-docs-convention-recognition"
         }
@@ -441,6 +441,12 @@
       "at": "2026-12-12",
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "补丁 sliver-vibe-docs-convention-recognition：控制面承认 `.vibe-docs.json` 为既有文档约定（3 文件：SKILL.md 加一句、project-intake.md 新增一节 + 2 处前置判定、project-flow.md 一句），树摘要由 3324b2cadc4cacca5a6ee4fa6b9931a0d99e1eefc326549b911abc95b9419b76 更新为 990b0c35e57561803e1825fd2102578bcc37042b921fba07b1eb466d5fd8b5b5，locallyPatchedPaths 由 35 条增至 37 条并与 LOCAL-PATCHES.json 双向对账。来源已归档、record-provenance-integrity.ps1 按设计 fail-closed（要求与来源逐字节比对），故沿用 2026-09-12 起的 annotation 修订通道。加载预算实测：UI_D0 66,839 → 66,957（预算 67,000），bounded_D1_UI 74,167；首稿 67,221 超预算已按「不得上调预算」裁短。",
+      "evidence": "evidence/20261212-vibe-docs-convention-recognition.md"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "补丁 sliver-vibe-docs-convention-recognition 返工后重录：references/project-intake.md 第 5 条改写为不点名宿主文件名的等价规则（原文写 `CLAUDE.md` 被 PORTABLE_CORE_HOST_MARKERS 判为 Claude host entry，control-plane-gate 的 publish 候选总门因此 2 条 ENTRY FAIL）。树摘要 990b0c35e575… → 1204d2c583df…；locallyPatchedPaths 仍 37 条（只改 intake 的 patchedSha256）。同批复核：控制面正文便携核心标记扫描 0 命中；governance/sliver-core 下 python -B scripts/test_validation_contracts.py 报 124 tests OK。",
       "evidence": "evidence/20261212-vibe-docs-convention-recognition.md"
     }
   ]

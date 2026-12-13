@@ -19,6 +19,26 @@
   },
   "patches": [
     {
+      "id": "vibe-authorized-product-checkpoints",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "执行光标恢复时核对授权和产品验收节点。同步更新 product-spec-builder、dev-planner 和 dev-builder 的既有登记，复用用户确认的决定，工程验证后在授权内连续推进。",
+      "reason": "逐 Phase 重问会打断开发，单凭任务 done 继续又可能跳过待验收成果。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "node --test tests/test-development-flow.mjs",
+      "files": [
+        {
+          "path": "skills/product/dev-planner/templates/current-execution-template.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/templates/current-execution-template.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "305454fe74efe896586463af550f1e4e8dca19aed580f70396e1864056a6e8e1",
+          "patchedSha256": "a6f1ba4281e6722e3c65de1587276b53397fdaae376788eba4e338f15064341c",
+          "linesChanged": 3
+        }
+      ]
+    },
+    {
       "id": "sliver-release-gate-reentrancy-guard",
       "snapshot": "sliver-core",
       "appliedAt": "2026-12-10",
@@ -193,8 +213,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/workflow-initialization.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "8b7a70a21b46d149bd743184096e32ab2b19642f766ffe687a57edcefe707314",
-          "patchedSha256": "e0602b2e48fbe87e3304c965b28e34f51ce8601c9b90a4a92784a15d0cdbdf80",
-          "linesChanged": 14
+          "patchedSha256": "ac037f18301bf4e82ff9471ec9cc267574d9102736ce0496340612384a029aca",
+          "linesChanged": 19
         },
         {
           "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/_vibe-docs.json.template",
@@ -225,8 +245,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "fd168a661f392f6b27b2ae26ee286dee60d4fdee9fcef6888460637ff7b30b12",
-          "patchedSha256": "9ef9af3afc54050ffc2c81151a885784cceb4f7fa7427be8b21891d730715333",
-          "linesChanged": 16
+          "patchedSha256": "1ae88ab02ccfacfe4ee79830e34a7a58745edb625d634db7482ab1a4c8caa55d",
+          "linesChanged": 19
         },
         {
           "path": "skills/product/hotspot-governor/SKILL.md",
@@ -301,8 +321,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ea28e7a526a7301b6f08ffa4de4455cf99ff96e7cb074c0ed84a5cb158fa2f29",
-          "patchedSha256": "1de1ef04f6b5c42c9c61f0a292b2459c8f9cde90220b8247811c3772ab915564",
-          "linesChanged": 6
+          "patchedSha256": "7c8942a03ddf8f6bd593ad20d5e83daa7581ff60332e10dada8528c65cd23521",
+          "linesChanged": 7
         },
         {
           "path": "skills/ui/impeccable/reference/craft.md",
@@ -371,40 +391,40 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/templates/dev-plan-template.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "4523458e0fbfbb2ca802e387339467b76b9aea1e22c94a0bd40c1996914cc7ec",
-          "patchedSha256": "65dcf7e8a345638b7b71b7f6525fb2a9e19c622b6beea4aa2ff38e1db3f658fe",
-          "linesChanged": 17
+          "patchedSha256": "c8dd3eee75e2c704954605294e907091247bc29daa32af92f40dfea4e05d79aa",
+          "linesChanged": 33
         },
         {
           "path": "skills/product/dev-planner/references/workflow-generation.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/workflow-generation.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "a3cb07be7a563ef870c933e99496e9497fcd5cba85aa10310db25e0b5adc6473",
-          "patchedSha256": "457f9629b3bcdb61b56baf6ba498cf31508c72624939372eb64c6a3c8595e08b",
-          "linesChanged": 17
+          "patchedSha256": "be808d491614405948ba704934be7fa8475878b598fd96af6db333db3da5a51a",
+          "linesChanged": 27
         },
         {
           "path": "skills/product/dev-planner/references/analysis-strategy.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/analysis-strategy.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "b0f67fadd3a16759bda6fd7b5eff2242edd3b18468389ed73d27b20815420207",
-          "patchedSha256": "b746a9bb778f3125e57473117cca0399d0c84d9773cf0a29e7353836c5abbb02",
-          "linesChanged": 4
+          "patchedSha256": "15163ab042254aaa8ddb875512cee0284cad4f74fae719a92bb5f436d955e443",
+          "linesChanged": 6
         },
         {
           "path": "skills/product/dev-builder/references/phase-completion.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/phase-completion.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "721c21e27d2cd4e17c882e7d53034e990d120521db7a85ffb22a39c01fdd805c",
-          "patchedSha256": "20de089266d7b45f01d1cbdec5e2f4fc82f288616d188b1b7ac4ae3d7409cb6d",
-          "linesChanged": 6
+          "patchedSha256": "f61052a536785f16bbce9742eb90a0e1525eb52e52da95c0043d3f0b8e04a1cb",
+          "linesChanged": 20
         },
         {
           "path": "skills/product/dev-builder/references/development-rules.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/development-rules.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "573007da3d3721e9bc58d8248516732ecaafbf91fab458d98d5a6f9dc0ea27f1",
-          "patchedSha256": "01cfca5fc32b23d49726564fc23b8c1f819fa6f9828c2b7f1a5849dc822e4de3",
-          "linesChanged": 7
+          "patchedSha256": "54be3c06445ae33eafbc856fa3ba8310ef7ef91ba64b999b7c226f548b28210d",
+          "linesChanged": 13
         }
       ]
     },
@@ -500,8 +520,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "47279c8a3ebfd0707dc0f1052ae48dc2dca341a14db6f5edd4359ac51c6cb8ef",
-          "patchedSha256": "3d00881b3a2d4c751a4176b3f5917c30d029dace78594ea821bb4aa42f6733c4",
-          "linesChanged": 21
+          "patchedSha256": "c5f4802fce9c629426f64a244318d2b5551f5b94f1614adad9e26dc40799a496",
+          "linesChanged": 29
         }
       ]
     },
@@ -680,8 +700,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/workflow-iteration.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "0015c696a2fde6627dfcb905ce293d48f59fbeea096456dc1ff1f06b63e95ed3",
-          "patchedSha256": "d1d8491a7368695d1ae5dd00eb01a7c9b2079f90031726457ea275e57e856417",
-          "linesChanged": 6
+          "patchedSha256": "a3cf5000594e6c797912cb495ee47c15ad81e8de33357b5e73f43c42bdd5207c",
+          "linesChanged": 13
         },
         {
           "path": "skills/product/product-spec-builder/references/workflow-iteration.md",
@@ -900,8 +920,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/development-strategy.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "004aa2fb35bfd6f0b37627bb62ffa09ae44b6c92f82663b925f3fdea286500c3",
-          "patchedSha256": "6d88efa8df1c68696ebe1afff8a7cc966c8b15cc232b9f953f4b6c7600074afd",
-          "linesChanged": 2
+          "patchedSha256": "015ce60104c5e2d51c40ddec865df62a7ddacc1342e1c0fe2c7d44c61eb3fbe5",
+          "linesChanged": 6
         },
         {
           "path": "skills/product/dev-builder/references/file-structure.md",
@@ -924,8 +944,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/workflow-continuous-development.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "5cb7f3a16178623b05870c992d39f8e9295d9d18345f6e9e88e9ed7f06a42bdd",
-          "patchedSha256": "56f91c1da9a3e3a0b54700f818505be50bdb137aab1af1df5747ae500b91f272",
-          "linesChanged": 2
+          "patchedSha256": "278f6727c66678e1c5dab03d2edb9ffe110caa165ea6ca2b8b659465f974f387",
+          "linesChanged": 28
         },
         {
           "path": "skills/product/dev-planner/references/analysis-dimensions.md",
@@ -1509,7 +1529,7 @@
       "snapshot": "sliver-core",
       "appliedAt": "2026-12-12",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
-      "change": "控制面承认 `.vibe-docs.json` 为「项目既有文档约定」：SKILL.md 的真源条款加一句（A root `.vibe-docs.json` manifest is such a convention: follow its role map, and do not create a parallel truth root.）；project-intake.md 新增一节 If The Project Uses The `.vibe-docs.json` Convention（5 条：按 role map 落盘／不提议 dev-docs／跑门禁时用 --truth-dir 指向映射目录／缺 role 就同批扩 manifest 与索引／守住四字中文与根目录只留 AGENTS.md·CLAUDE.md·文档索引.md），并在 Development Docs Audit 触发条件与 If `dev-docs/` Is Missing 第 1-2 步各加一处前置判定；project-flow.md 的 Project Space And Internal Truth Root 一节点明带 manifest 的项目已有更好的约定。起因：2026-12-12 session-a1cde173（E:\\fs 飞升项目）在新项目立项时被送进控制面，按 assets/project-bootstrap 建了 dev-docs/ 与英文文件名，用户指出「和 vibe coding skills 里规定的不一样」后才改用 .vibe-docs.json 体系；根因是控制面全树不认这份约定（实测 governance/sliver-core/** 对 `.vibe-docs.json` 零引用），而产品层技能是 user-invocable:false、只能由入口路由，控制面不会转交。",
+      "change": "控制面承认 `.vibe-docs.json` 为「项目既有文档约定」：SKILL.md 的真源条款加一句（A root `.vibe-docs.json` manifest is such a convention: follow its role map, and do not create a parallel truth root.）；project-intake.md 新增一节 If The Project Uses The `.vibe-docs.json` Convention（5 条：按 role map 落盘／不提议 dev-docs／跑门禁时用 --truth-dir 指向映射目录／缺 role 就同批扩 manifest 与索引／守住四字中文与根目录只留 AGENTS.md·CLAUDE.md·文档索引.md），并在 Development Docs Audit 触发条件与 If `dev-docs/` Is Missing 第 1-2 步各加一处前置判定；project-flow.md 的 Project Space And Internal Truth Root 一节点明带 manifest 的项目已有更好的约定。起因：2026-12-12 session-a1cde173（E:\\fs 飞升项目）在新项目立项时被送进控制面，按 assets/project-bootstrap 建了 dev-docs/ 与英文文件名，用户指出「和 vibe coding skills 里规定的不一样」后才改用 .vibe-docs.json 体系；根因是控制面全树不认这份约定（实测 governance/sliver-core/** 对 `.vibe-docs.json` 零引用），而产品层技能是 user-invocable:false、只能由入口路由，控制面不会转交。 2026-12-13 返工（CI 红后修复）：首版第 5 条把根目录白名单写成「`AGENTS.md`, `CLAUDE.md`, `文档索引.md`」，被 validate_runtime_bundle.py 的 PORTABLE_CORE_HOST_MARKERS（`\\bclaude\\.md\\b` = Claude host entry）判为「便携核心混入宿主专属名」，致 control-plane-gate 的 publish 候选总门 2 条 ENTRY FAIL（test_validation_contracts.py 的 test_runtime_validation_does_not_pollute_the_bundle 与 evaluate_governance_mutations.py）。改法：把该条改写为不点名任何宿主文件名的等价规则——「project root keeps only the agent-instruction files the convention allows plus `文档索引.md`」。教训记档：控制面正文（SKILL.md / references / assets）不得出现 Codex／Claude／Gemini 的产品名与宿主入口文件名，这类名字只能出现在 adapter 拥有的文件里。",
       "reason": "两套文档体系（控制面 dev-docs/ 英文名 vs 产品层 `.vibe-docs.json` + docs/ 四字中文）此前没有机器化桥接，空项目默认落进前者。本批把「既有约定」的定义补全，使控制面在 manifest 存在时让位，不再产生平行真源根。首稿在 SKILL.md 写了 382 字节，实测 UI_D0=67,221 超预算 67,000；按本仓法条「不得上调预算、要零净增」改为 119 字节短句，实测 UI_D0=66,957 回到预算内。",
       "evidence": "evidence/20261212-vibe-docs-convention-recognition.md",
       "verification": "本批实测读数（2026-12-12）：`python -B governance/sliver-core/scripts/evaluate_execution_backbone.py governance/sliver-core` 报 `OK: static execution contract corpus validated (73 cases); … UI_D0=66957 bytes, bounded_D1_UI=74167 bytes, bounded_project_audit=60095 bytes`（exit 0）；首稿 382 字节时该步报 `FAIL: D0 base loading budget exceeded: 67221 bytes > 67000 bytes`（exit 1），裁短至 119 字节后回绿。`build-canonical-catalog.ps1 -RepoRoot .` 报 `Generated … with 82 records`（exit 0）；`build-capability-index.ps1 -RepositoryRoot .` 报 `Generated … (82 records)`（exit 0）；`install-runtime-projection.ps1 -Force` 报 `{\"status\":\"INSTALLED\",\"targetHost\":\"Shared\",\"fileCount\":444,\"validated\":true,\"sourceRevision\":\"6d086991200045d89311b39179db5cae92fd0ddd\"}`（exit 0），`-Check` 报 `upToDate=true, installedFiles=443, freshFiles=443, differenceCount=0`（exit 0）；`pwsh scripts/verify.ps1 -RepositoryRoot .` 报 `verify: 35/35 steps passed` + `all gates passed`（exit 0）。首轮曾为 34/35，唯一红是「文档数字与实测一致」——本批新增 1 份证据文使 `evidence/` 由 103 变 104，而 `docs/HANDOFF-NEXT.md` 的锚点未刷新；按该门禁设计刷新锚点（行首存量数 + 行尾叙述数两处）后回绿。",
@@ -1523,7 +1543,7 @@
         {
           "path": "references/project-intake.md",
           "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
-          "patchedSha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0",
+          "patchedSha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd",
           "linesChanged": 18
         },
         {

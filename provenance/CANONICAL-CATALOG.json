@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-12T08:58:36.0279498Z",
+  "generatedAt": "2026-12-13T03:47:50.6294405Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -639,7 +639,7 @@
         "files": [
           {
             "path": "skills/product/dev-builder/SKILL.md",
-            "sha256": "3d00881b3a2d4c751a4176b3f5917c30d029dace78594ea821bb4aa42f6733c4"
+            "sha256": "c5f4802fce9c629426f64a244318d2b5551f5b94f1614adad9e26dc40799a496"
           },
           {
             "path": "skills/product/dev-builder/references/anti-rationalization.md",
@@ -647,11 +647,11 @@
           },
           {
             "path": "skills/product/dev-builder/references/development-rules.md",
-            "sha256": "01cfca5fc32b23d49726564fc23b8c1f819fa6f9828c2b7f1a5849dc822e4de3"
+            "sha256": "54be3c06445ae33eafbc856fa3ba8310ef7ef91ba64b999b7c226f548b28210d"
           },
           {
             "path": "skills/product/dev-builder/references/development-strategy.md",
-            "sha256": "6d88efa8df1c68696ebe1afff8a7cc966c8b15cc232b9f953f4b6c7600074afd"
+            "sha256": "015ce60104c5e2d51c40ddec865df62a7ddacc1342e1c0fe2c7d44c61eb3fbe5"
           },
           {
             "path": "skills/product/dev-builder/references/file-structure.md",
@@ -667,7 +667,7 @@
           },
           {
             "path": "skills/product/dev-builder/references/phase-completion.md",
-            "sha256": "20de089266d7b45f01d1cbdec5e2f4fc82f288616d188b1b7ac4ae3d7409cb6d"
+            "sha256": "f61052a536785f16bbce9742eb90a0e1525eb52e52da95c0043d3f0b8e04a1cb"
           },
           {
             "path": "skills/product/dev-builder/references/ui-token-component-reuse.md",
@@ -675,11 +675,11 @@
           },
           {
             "path": "skills/product/dev-builder/references/workflow-continuous-development.md",
-            "sha256": "56f91c1da9a3e3a0b54700f818505be50bdb137aab1af1df5747ae500b91f272"
+            "sha256": "278f6727c66678e1c5dab03d2edb9ffe110caa165ea6ca2b8b659465f974f387"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-initialization.md",
-            "sha256": "e0602b2e48fbe87e3304c965b28e34f51ce8601c9b90a4a92784a15d0cdbdf80"
+            "sha256": "ac037f18301bf4e82ff9471ec9cc267574d9102736ce0496340612384a029aca"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_shared-ui/src/shared/ui/button.tsx.template",
@@ -925,7 +925,7 @@
         "files": [
           {
             "path": "skills/product/dev-planner/SKILL.md",
-            "sha256": "9ef9af3afc54050ffc2c81151a885784cceb4f7fa7427be8b21891d730715333"
+            "sha256": "1ae88ab02ccfacfe4ee79830e34a7a58745edb625d634db7482ab1a4c8caa55d"
           },
           {
             "path": "skills/product/dev-planner/references/analysis-dimensions.md",
@@ -933,7 +933,7 @@
           },
           {
             "path": "skills/product/dev-planner/references/analysis-strategy.md",
-            "sha256": "b746a9bb778f3125e57473117cca0399d0c84d9773cf0a29e7353836c5abbb02"
+            "sha256": "15163ab042254aaa8ddb875512cee0284cad4f74fae719a92bb5f436d955e443"
           },
           {
             "path": "skills/product/dev-planner/references/sufficiency-check.md",
@@ -941,19 +941,19 @@
           },
           {
             "path": "skills/product/dev-planner/references/workflow-generation.md",
-            "sha256": "457f9629b3bcdb61b56baf6ba498cf31508c72624939372eb64c6a3c8595e08b"
+            "sha256": "be808d491614405948ba704934be7fa8475878b598fd96af6db333db3da5a51a"
           },
           {
             "path": "skills/product/dev-planner/references/workflow-iteration.md",
-            "sha256": "d1d8491a7368695d1ae5dd00eb01a7c9b2079f90031726457ea275e57e856417"
+            "sha256": "a3cf5000594e6c797912cb495ee47c15ad81e8de33357b5e73f43c42bdd5207c"
           },
           {
             "path": "skills/product/dev-planner/templates/current-execution-template.md",
-            "sha256": "305454fe74efe896586463af550f1e4e8dca19aed580f70396e1864056a6e8e1"
+            "sha256": "a6f1ba4281e6722e3c65de1587276b53397fdaae376788eba4e338f15064341c"
           },
           {
             "path": "skills/product/dev-planner/templates/dev-plan-template.md",
-            "sha256": "65dcf7e8a345638b7b71b7f6525fb2a9e19c622b6beea4aa2ff38e1db3f658fe"
+            "sha256": "c8dd3eee75e2c704954605294e907091247bc29daa32af92f40dfea4e05d79aa"
           },
           {
             "path": "skills/product/dev-planner/templates/phase-detail-template.md",
@@ -1699,7 +1699,7 @@
         "files": [
           {
             "path": "skills/product/product-spec-builder/SKILL.md",
-            "sha256": "1de1ef04f6b5c42c9c61f0a292b2459c8f9cde90220b8247811c3772ab915564"
+            "sha256": "7c8942a03ddf8f6bd593ad20d5e83daa7581ff60332e10dada8528c65cd23521"
           },
           {
             "path": "skills/product/product-spec-builder/references/conversation-strategy.md",
@@ -2285,7 +2285,7 @@
           },
           {
             "path": "governance/sliver-core/references/project-intake.md",
-            "sha256": "f62ee42341439ffa41842ff05d196a9705a3fd1fcc92256ab04f5663e91862e0"
+            "sha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd"
           },
           {
             "path": "governance/sliver-core/references/project-templates.md",
