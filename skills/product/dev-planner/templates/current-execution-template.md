@@ -15,6 +15,7 @@ description: 当前执行状态模板。用于目标项目 docs/plans/执行光�
 - **Current Task Title**: [CURRENT_TASK_TITLE]
 - **Source Plan File**: [SOURCE_PLAN_FILE]
 - **Last Checkpoint**: [LAST_CHECKPOINT]
+- **实施授权与下一验收节点**：[开发计划中的确认依据与节点位置，已到达时写明待验路径或停止原因]
 - **Resume Next Step**: [RESUME_NEXT_STEP]
 - **Touched Files**: [TOUCHED_FILES]
 - **TDD Stage**: [RED / GREEN / REFACTOR / CONTROLLED-VISUAL / EXCEPTION-APPROVED]
@@ -32,7 +33,7 @@ description: 当前执行状态模板。用于目标项目 docs/plans/执行光�
 
 - If Status = doing, treat this task as interrupted on the next session and reconcile it before starting new work.
 - If Status = blocked, resolve the blocker before starting new work.
-- If Status = done or idle, it is safe to move to the next planned task.
+- 即使 Status = done 或 idle，也先核对开发计划、用户最新指令和验收记录。已到验收节点且未确认时保持暂停。仅在授权内、未到停止点且上一步应有的验证通过时续做。旧光标缺字段时从原约定恢复。
 - Do not move from RED to production code until the test has failed for the expected missing-behavior reason. Do not enter REFACTOR until GREEN is fully passing. `CONTROLLED-VISUAL` is only valid for a visual-only T1 with no existing seam and complete before/after evidence.
 - If Manual Acceptance Status = 待用户验收, do not claim manual acceptance passed until the user explicitly confirms real clicking / operation / observation.
 - If Manual Acceptance Status = 需回归复验, inspect 验收记录.md and retest only the affected paths unless automation fully covers the risk.

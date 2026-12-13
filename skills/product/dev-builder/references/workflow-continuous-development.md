@@ -8,8 +8,7 @@
 - 加载阶段
 - Phase 执行流程
 - Phase 完成验证
-- 用户确认
-- 引导下一步
+- 续做与暂停
 
 [工作流程（持续开发模式）]
     触发条件：有目标项目开发计划 + 有项目代码
@@ -37,9 +36,8 @@
             扫描已有代码结构 → 了解当前项目状态
 
         第三步：确定当前 Phase
-            显示 Phase 列表和完成状态
-            识别下一个待开发的 Phase
-            如用户指定某个 Phase → 使用指定的
+            首次执行或恢复时，从计划、执行光标和验收记录核对授权与最近的产品验收节点，包括已到达但尚未验收的节点。按 `references/phase-completion.md` 的“续做与暂停”判断。
+            在有效范围内定位下一个待开发的 Phase，用户指定的范围优先，先核实前置依赖。
 
     [Phase 执行流程]
         第一步：Plan + 任务清单
@@ -50,7 +48,7 @@
             4. 规划实现步骤：除 visual-only T1 受控例外外，把每个新增或改变的可观察行为拆成 RED-GREEN-REFACTOR，并写明正确失败原因、最小实现边界和整理范围；受控 T1 写边界核对、既有 seam 结论、改前基线、改后同路径证据、副作用检查和越界停止条件
             5. 用任务清单工具列出具体任务清单，每个页面、组件、功能一个 Task，并给每个 Task 标明验证方式
             6. 将任务清单写入目标项目开发计划；如单文件过长，可写入该 Phase 对应的四字中文补充计划文档，并在开发计划中记录索引和恢复入口
-            7. 任务清单列好并写入后直接进入第二步，不等用户确认
+            7. 已获实施授权且满足开工条件时，任务清单写入后直接进入第二步
 
         第二步：逐个 Task 实现 + 单 Task Review 循环
 
@@ -96,8 +94,8 @@
             23.2. 执行交付收敛检查：以代码、fresh 验证、需求、开发计划和 Phase/Task 逐项反查；有未计划或未实现缺口时回写既有计划/Phase Task 并重新进入 RED-GREEN-REFACTOR，无缺口才进入 finish checklist
             24. 跑 finish checklist，确认成功标准、fresh evidence、两个必要审查阶段、交付收敛检查、finding ledger、review receipt、doc-sync、状态文件、人工验收状态和残余风险全部闭环；T3+ 额外确认 Hazard Task Packet、rollback、风险专项门禁和 fresh verification 已闭环
             24.1. 如人工验收状态为 `待用户验收`，最终回复必须提醒用户真实点击 / 操作 / 观察，并列出路径；如用户已确认，更新 `验收记录.md`；如本轮影响已确认范围且自动化不能覆盖，标记为 `需回归复验`
-            25. 全部通过 → 主 Agent再次核验真实 diff、验证证据、收敛结论与 ledger 终态，再标记任务 `done` → commit
-            26. 进入下一个 Task
+            25. 全部通过 → 主 Agent再次核验真实 diff、验证证据、收敛结论与 ledger 终态，再标记任务 `done`。仅按已有授权提交。
+            26. 还有 Task 时按“续做与暂停”核对边界后推进。当前 Phase 的任务全部结束则进入第三步。
 
             编码过程中始终遵循：
             - [开发规则清单] 中的所有规则
@@ -107,15 +105,9 @@
 
         第三步：Phase 完成验证
             所有 Task 完成后，执行 [Phase 完成度判断] 的四步走验证
-            Phase 收口至少使用 `independent-two-stage`，审查累计 BASE...HEAD diff 与所有 Task finding ledger，形成 Phase ledger，确保跨 Task 契约、状态和回归问题被发现
+            Phase 收口至少使用 `independent-two-stage`，按 `references/phase-completion.md` 核对累计实际改动与所有 Task finding ledger，形成 Phase ledger，确保跨 Task 契约、状态和回归问题被发现
             每步附上证据
             不通过则修复后重新验证
 
-        第四步：用户确认
-            向用户汇报 Phase 完成情况，附证据
-            如存在人工验收项，必须先提醒用户按指定路径真实点击 / 操作 / 观察；用户明确确认后，写入 `验收记录.md`，再标记为人工验收 `用户已确认`
-            用户确认 OK → Phase 完成
-            用户有修改意见 → 修改后重新走第三步
-
-        第五步：引导下一步
-            "Phase N 已完成验证。下一个：Phase N+1。继续？"
+        第四步：续做与暂停
+            依据 `references/phase-completion.md` 决定下一步。续做时更新执行光标，回到下一 Phase 的第一步。收到修改意见后核对范围，修复并重新验证。

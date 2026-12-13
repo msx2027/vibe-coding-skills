@@ -292,12 +292,12 @@
 
     [Git 工作流]
         原子化提交：
-        - 每完成一个独立功能就 commit，不要攒到 Phase 结束
+        - 在已获提交授权的范围内，按独立功能 commit
         - 一个 commit 只包含一个逻辑变更（一个功能、一个修复、一个配置改动）
         - Phase 内可以有多次 commit，Phase 完成时不需要额外的汇总 commit
 
         Repo-level hook：
-        - 新项目初始化 Git 后，创建 `.githooks/pre-commit`
+        - 先确认已获装配和修改 Git 配置的授权。新项目初始化 Git 后，创建 `.githooks/pre-commit`
         - 立刻执行 `git config core.hooksPath .githooks`
         - pre-commit 至少串起：未完成 review、最小质量问题、结构门禁、文档同步状态
         - 目标是让新手在 commit 时自动被兜底，而不是只靠 Agent 口头提醒
@@ -310,7 +310,7 @@
         - 配置/依赖：`chore: 描述`
 
         Push 策略：
-        - 每次 commit 后立刻 push 到远程仓库
+        - 仅在明确获准推送到指定远端和分支时执行 push，提交授权不含推送授权
         - push 前确认当前分支正确
         - 如远程仓库未设置 → 提醒用户先配置
 

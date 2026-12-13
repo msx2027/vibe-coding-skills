@@ -21,9 +21,10 @@
         运用 [技术栈选择策略]
         根据目标项目开发计划的技术栈表确认方案
         WebSearch 验证框架版本和关键依赖兼容性
-        如有多个合理选项 → 给用户 2-3 个方案选
+        复用已确认且验证仍有效的技术取舍。按“续做与暂停”核对实施授权，只有影响原决定的新情况才提问。
 
     [项目搭建阶段]
+        先核对每项具体操作的授权。安装依赖、装配 Hook、改 Git 配置、创建远端仓库、提交和推送分别遵守原有授权要求。以下搭建与 Git 步骤只执行已授权项，必要操作缺授权时先暂停。
         在 <project-name>/ 子文件夹中初始化项目，不在根目录。
         命名：小写字母 + 数字 + 连字符。
         按 `language adapter` 配置对应运行时、依赖、环境变量和测试入口；只有 JS / TS Web、Desktop、Node CLI 模板路径默认配置 TypeScript strict mode，Web / Desktop 模板再配置 Tailwind。
@@ -44,7 +45,7 @@
         2. 创建 `.githooks/pre-commit`，写入最小自动门禁逻辑
         3. 执行 `git config core.hooksPath .githooks`
         4. 从当前分发包运行 `node <skills-root>/skills/product/hotspot-governor/tools/install-hotspot-gate.mjs <target-root>` 安装或升级提交护栏——拷 `check-hotspots` 模块、按项目布局扩扫描根、未设 `core.hooksPath` 时置为 `tools/githooks`、幂等追加带标记的 pre-commit 段（提交前跑 `check-hotspots --strict --staged` 结构棘轮）并跑首检基线（含密钥护栏）；脚手架渲染时已自动执行，git init 之后需再跑一次。提交前校验 AGENTS.md / CLAUDE.md 受管块与真源同步属源项目旧代 `setup-target-hooks` 的文档门禁，未随本包分发：目标项目自备等价检查时按其执行，未自备时由协作方在交付前人工核对受管块版本与 checksum，不得把棘轮接线当成文档同步已完成
-        4. 确保 gh CLI 可用且已认证（未安装则安装，未认证则引导用户完成 `gh auth login`）
+        4. 需要远程操作时检查 gh CLI 和认证状态，缺少工具按安装策略处理，未认证则引导用户完成 `gh auth login`
         5. 创建 GitHub **private** 仓库并关联远程
         6. 首次 commit + push
 

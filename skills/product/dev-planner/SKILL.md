@@ -80,6 +80,9 @@ disable-model-invocation: true
     - Backend、Library、Mobile、非 Node CLI 默认规划为 `platform-default` 或 `existing-incremental`，不生成 `src/shared/ui` 或 Web UI 门禁
     - 技术栈 Profile 按目标项目自己的 platform profile / language adapter / architecture profile 登记项推导；源项目的 `docs/language-platform-profiles.md` 详细矩阵未随本包分发（只存在于 `sources/` 快照，不可当可执行引用），缺登记项时只问一个会改变验证路径的问题
 
+    **产品验收节点**：Phase 按工程依赖拆分，节点按用户能实际完成的操作约定。一个节点可覆盖多个 Phase。在开发计划中引用已确认的决定和实施授权，标出授权范围、结束位置和更早的停止条件。把节点对应到具体交付项，写清可体验成果、操作路径和预期结果。只有用户明确同意的安排才算约定，计划中的后续项目不自行获得授权。
+    - 复用有效的需求澄清记录和架构决定，区分已确认和待定。调整内部任务顺序时复核依赖与节点映射，涉及用户取舍、交付范围或验收变化才询问受影响项。
+
     **人工验收规划原则**：每个 Phase 的验收标准必须区分自动化验证和人工验收。
     - UI、设计稿、CLI 人机流程、权限确认、端到端链路、安装启动、发布后 smoke 等自动化不能完全证明的内容，必须标记为需要人工验收
     - 人工验收状态只允许：`不适用`、`待用户验收`、`用户已确认`、`需回归复验`

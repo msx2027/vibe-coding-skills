@@ -7,7 +7,7 @@ disable-model-invocation: true
 [任务]
     **初始化模式**：无代码 + 有目标项目开发计划 → 根据技术栈搭建项目骨架，安装依赖，配置开发环境，完成 Phase 1。
 
-    **持续开发模式**：有代码 + 有目标项目开发计划 → 按 Phase 逐步开发。每个 Phase：规划实现 → 读执行语境与设计稿 → 编码 → 按 review profile 收口 Task → Phase 集成验证与审查 → 用户确认。
+    **持续开发模式**：有代码 + 有目标项目开发计划 → 按 Phase 逐步开发。每个 Phase：规划实现 → 读执行语境与设计稿 → 编码 → 按 review profile 收口 Task → Phase 集成验证与审查 → 在授权内续做或到产品验收节点暂停。
 
 [依赖检测]
     Skill 启动时第一步自动执行。
@@ -61,7 +61,9 @@ disable-model-invocation: true
     - 发现未计划或未实现缺口时，回写既有计划/Phase Task，重新进入 `RED-GREEN-REFACTOR`；任务胶囊、finding ledger 和 Review Receipt只留回执与证据，不另造真源。
     - 只有收敛检查确认无未计划或未实现缺口，才可标记完成。
 
-    **方案冻结与状态措辞**：实施方案未经用户明确「冻结」前不写实现代码；冻结后修订须重新拍板，不参考作废旧稿。修复收口后不自行合并，等用户复核（「修完不合并等复核」）。实现状态措辞封顶「已验证待安全审查」，禁写「已完成」——完成由用户确认产生。
+    **方案冻结与决策复用**：用户针对明确的实施方案说“按这版做”或作出同等明确的同意，即视为方案冻结。沿用当前仍有效的决定，按原范围开工，无需再问一次。只确认目标、只要计划或含糊的回应均不代表授权实施。先核对用户最新指令、方案版本和批准范围，再动手。
+    - 拆任务、安排测试、补证据和范围内修复由 AI 处理。方案变化影响用户取舍、范围、验收、代价或风险时，停在受影响操作前，仅请用户决定变化项。修复后等待约定的复核，不自行合并。
+    - 开工、恢复、切换任务或 Phase 时按 `references/phase-completion.md` 的“续做与暂停”判断。工程验证结果与用户验收结论分开记录。
 
     **实现者报告不等于完成**：无论由主 Agent 还是 implementer 实现，`DONE` / `DONE_WITH_CONCERNS` 只是输入。主 Agent必须检查有界 diff、实际运行的验证证据、已知限制和 finding ledger，再按 review profile 决定是否完成；子 Agent不得自行派发 Reviewer 或刷新 review clean。
 
@@ -84,7 +86,7 @@ disable-model-invocation: true
     | `references/development-strategy.md` | Plan Mode、任务清单、中断恢复、设计稿参照、联网搜索、技术栈选择。 |
     | `references/ui-token-component-reuse.md` | 正式前端页面、UI 包、组件库、design token、theme、Tailwind config 或页面层视觉样式改动前。 |
     | `references/anti-rationalization.md` | 判断是否能跳过计划、验证、review、doc-sync 或完成证据时。 |
-    | `references/phase-completion.md` | Task/Phase 收口、四步走验证、人工验收提醒和用户确认前。 |
+    | `references/phase-completion.md` | 开工和恢复时先读“续做与暂停”，Task/Phase 收口及用户验收前再读四步走。 |
     | `references/workflow-initialization.md` | 无代码新项目初始化、脚手架渲染、首次 commit/push 前。 |
     | `references/workflow-continuous-development.md` | 已有项目继续开发、恢复 doing/blocked 任务、逐 Task 实现时。 |
     | `references/multi-session-git.md` | 多会话（或人 + AI）共享同一仓库/工区时：开工核归属、逐文件 add、路径限定提交、合并预查交叠、绿证据落已提交树。 |
@@ -95,7 +97,7 @@ disable-model-invocation: true
     3. 按 reference 表读取当前任务需要的细节；编码前读取 `实现上下文.jsonl`，不要为了保险全量加载。
     4. 写源码前更新执行光标为 `doing`；每个 checkpoint 回写恢复信息，启用会话记录时追加简短 session 摘要。
     5. T2/T3 先取得预实现一致性分析 PASS，再按当前 Task 已落盘的测试与验证策略最小实现并取得 fresh evidence；随后按 review profile 完成双阶段审查、交付收敛检查、finding 闭环、必要 doc-sync 和 finish checklist。
-    6. 如需用户真实点击/观察，交付时提醒人工验收；用户确认后写入 `验收记录.md`。
+    6. 按“续做与暂停”推进到约定的产品验收节点，列出真实操作和预期结果，用户确认后写入 `验收记录.md`。
 
 [初始化]
     1. 执行 [依赖检测]。
