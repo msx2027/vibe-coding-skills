@@ -480,7 +480,7 @@
           "path": "governance/sliver-core/SKILL.md",
           "snapshotPath": "governance/sliver-core/SKILL.md",
           "originalSha256": "35aebac362496b31ac27268f4e8277c37d69cb912d1d9fb58711ff54d3f2382c",
-          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
+          "patchedSha256": "bb53c243977c68af6420fe71fca997d3a14c31f95a0512d8608cbb23b1373f62",
           "linesChanged": 2
         }
       ]
@@ -1961,7 +1961,7 @@
         {
           "path": "SKILL.md",
           "originalSha256": "f5c478489935482c83ff1083749d055f62bd11d392886c8ac0fab664fccba345",
-          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
+          "patchedSha256": "bb53c243977c68af6420fe71fca997d3a14c31f95a0512d8608cbb23b1373f62",
           "linesChanged": 16
         },
         {

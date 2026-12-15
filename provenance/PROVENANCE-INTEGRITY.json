@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:50daccfb65aebbc4cf31ad48ebedc8c917cb069bae265495a90f62a06fd70245",
+      "treeHash": "sha256:8465432ca993af040070ae67cd52c84bd3a62b369b708a195bfad2abc5016f59",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -82,7 +82,7 @@
       "locallyPatchedPaths": [
         {
           "path": "SKILL.md",
-          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
+          "patchedSha256": "bb53c243977c68af6420fe71fca997d3a14c31f95a0512d8608cbb23b1373f62",
           "originalSha256": "86a54779954efa0aec366550cc501218d351791e5e06fa6d929318392a62b5b0",
           "patchId": "sliver-conditional-orchestration-and-prototype"
         },
@@ -640,6 +640,12 @@
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "sliver-conditional-orchestration-and-prototype 按需加载编排与看图定需求细则。树摘要从 5811d58b6f0b 更新到 50daccfb65ae。",
       "evidence": "tests/test-development-flow.mjs"
+    },
+    {
+      "at": "2026-12-15",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "恢复 sliver-core/SKILL.md Core Contract 首句（单句补丁），以便 evaluate_routes 的 required_skill_contract_terms 校验通过。SKILL.md patchedSha256 由 1296a7d9… 更新为 bb53c243…，树摘要由 50daccfb65ae 更新到 8465432ca993。",
+      "evidence": "governance/sliver-core/scripts/evaluate_routes.py"
     }
   ]
 }

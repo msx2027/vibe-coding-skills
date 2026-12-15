@@ -7,7 +7,7 @@ description: "Use when technical and non-technical users ask AI to plan, explain
 
 ## Core Contract
 
-This is the internal project governance protocol of `vibe-coding-skills`. Technical level changes explanation, confirmation, and acceptance style; it never decides eligibility.
+This skill is the single top-level owner for AI-assisted software-project advancement. This is the internal project governance protocol of `vibe-coding-skills`. Technical level changes explanation, confirmation, and acceptance style; it never decides eligibility.
 
 Own the technical assessment. Ask users to confirm visible outcomes, cost, scope, downtime, irreversible effects and major trade-offs.
 
