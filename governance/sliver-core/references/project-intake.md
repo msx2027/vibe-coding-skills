@@ -79,11 +79,13 @@ A `.vibe-docs.json` at the project root is the vibe-coding-skills docs conventio
 
 1. It **is** the repository's existing docs convention. Resolve every truth document through its role map and write new durable conclusions into the mapped owner.
 2. Do not propose `dev-docs/`, do not create one, and do not materialize the bootstrap or adoption template set — that would create a second, parallel truth root.
-3. Run the guardrail script with `--truth-dir <the directory the manifest maps>` instead of the `dev-docs` default.
-4. When a role is missing from the manifest, extend the manifest and the index in the same change instead of inventing a filename.
-5. Keep the naming rule: new lifecycle documents use four-Chinese-character filenames, and the project root keeps only the agent-instruction files the convention allows plus `文档索引.md`.
+3. Use `check_project_guardrails.py <project-root> --mode adoption --docs-phase spec --json` for a mapped adoption at specification time. For a new project select `bootstrap`. Select the highest applicable phase and conditional roles as defined in the Project Guardrail Check in `project-flow.md`. A directory flag alone cannot describe this layout.
+4. Match each due role's project-relative path in the top-level map, `documents[]` and the navigation table. Keep established custom paths. Only add genuinely new roles after checking for existing owners and authorizing the write. Update the manifest and index together.
+5. New projects use four-Chinese-character lifecycle filenames. Preserve the existing convention of adopted projects. Apply the project's own checks to an established alternative layout without a manifest.
 
-If the manifest exists but is incomplete or disagrees with the files on disk, report the drift and ask which side wins before writing.
+An absent future file is expected when only its path is reserved. For unexpected gaps, conflicting sources or forbidden reads, pause affected work and check the existing evidence first. Ask which source wins only if the conflict remains unresolved.
+
+For adopted specs, common equivalents include `本期范围 / 排除项 / 验收条件` and `Scope / Out of scope / Acceptance criteria`. If a different established format causes a heading failure, keep the original file and failed check result. Compare each required item to its exact source path, section and actual values under the project's read policy. Record equivalent evidence and remaining gaps separately. Do not mark the automated check passed, waive a required gate or rename existing documents just to satisfy the checker.
 
 ## If `dev-docs/` Is Missing
 
@@ -222,7 +224,7 @@ triggers the offer.
 
 ## Adoption Template And Guardrail
 
-For half-built projects with no reliable internal truth, use the adoption template set:
+For half-built projects with no reliable internal truth or existing convention, use the adoption template set only if the English layout was selected:
 
 ```text
 assets/project-adoption/

@@ -113,16 +113,16 @@ Tool preference：
 
 ## Phase 5 - Fix + regression test
 
-在 fix 前写 regression test，但前提是存在 **correct seam**。
+按 `governance/sliver-core/references/testing-strategy.md` 沿用验收项的测试判定、严格约定和实施授权。仅诊断时交回证据。获准修复行为缺陷时，先在 **correct seam** 复用或补写 regression test，跑出目标问题导致的正确 RED。
 
 Correct seam 是 test 能以 call site 中真实发生的方式触发 **real bug pattern** 的地方。如果唯一可用 seam 太 shallow（bug 需要多个 callers，但 test 只有 single-caller；unit test 无法复制触发 bug 的 chain），那里的 regression test 会给出 false confidence。
 
-**如果不存在 correct seam，这本身就是发现。** 记录下来。Codebase architecture 阻止你锁住 bug。把它标记给下一阶段。
+**缺少 correct seam 时**，记录复现路径和证据，先尝试在真实入口建立可重复测试。仍缺必需的自动化 RED 时停止生产修改，清理临时诊断改动，报告阻塞和下一步。仅适用且事前获批的例外走替代验证，保留受保护业务的强制要求。
 
 如果存在 correct seam：
 
 1. 把 minimised repro 变成该 seam 上的 failing test。
-2. 看它 fail。
+2. 确认失败原因正是目标缺陷。
 3. 应用 fix。
 4. 看它 pass。
 5. 重新针对原始（未 minimised）场景运行 Phase 1 feedback loop。
@@ -132,9 +132,9 @@ Correct seam 是 test 能以 call site 中真实发生的方式触发 **real bug
 声明完成前必须做：
 
 - [ ] Original repro 不再复现（重跑 Phase 1 loop）
-- [ ] Regression test 通过（或记录缺少 seam）
+- [ ] 同一 regression test 与相关回归通过，或有合规的事前批准和替代验证结果
 - [ ] 所有 `[DEBUG-...]` instrumentation 已移除（grep prefix）
 - [ ] Throwaway prototypes 已删除（或移动到明确标记的 debug location）
-- [ ] 正确 hypothesis 已写进 commit / PR message，让下一个 debugger 能学习
+- [ ] 已在原任务或回执中记录根因和证据，获授权提交或发 PR 时再同步
 
 **然后问：什么本可以预防这个 bug？** 如果答案涉及 architecture change（没有好 test seam、callers 缠绕、hidden coupling），带着具体细节交给 `skills/engineering/codebase-design/SKILL.md`（本包已接入的深模块设计能力）。这个建议要在 fix 之后提出，不要在之前提出；现在你比开始时知道得更多。

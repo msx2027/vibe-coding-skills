@@ -3,13 +3,15 @@
 // 解析 scripts/githooks/pre-commit 的「检查清单」声明块，断言：
 //   ① 清单非空（空清单 = 提交关卡形同虚设）；
 //   ② 每条声明引用的脚本文件真实存在（改名/挪位后清单不漂成假红）；
-//   ③ 必需检查在列（密钥泄漏护栏 + 口径账本断言）；
+//   ③ 必需检查在列（密钥泄漏护栏 + 口径账本断言 + 提交快照）；
 //   ④ 清单行与 run_check 定义均无 `|| true` / `|| exit 0` 类放行后缀（fail-closed 不变量）。
 // 由两处消费：scripts/githooks/pre-commit 清单第 2 项（提交期）与
 // verify.ps1 步骤「提交关卡清单自检」（总验期）。
 // 用法：node scripts/githooks/pre-commit.test.mjs <repoRoot>
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { stagedPathSet } from '../caliber-ledger-core.mjs';
 
 const root = path.resolve(process.argv[2] ?? '.');
 const hookRel = ['scripts', 'githooks', 'pre-commit'];
@@ -58,11 +60,20 @@ const requiredChecks = [
   // 2026-10-01 交叉复核补：原先只钉 secret-scan，实测把清单第 3 行口径账本整条删掉，
   // 本自检仍报「N 项声明全部可实现且 fail-closed」exit 0——提交门可以被无声摘走。
   { token: 'check-caliber-ledger.mjs', label: '口径账本断言（同一事实的多副本）' },
+  { token: 'check-commit-snapshot.mjs', label: '提交快照' },
 ];
 for (const need of requiredChecks) {
   if (!scriptTokens.some((token) => token.includes(need.token))) {
     failures.push(`必需检查缺失：${need.label}（${need.token}）不在清单中`);
   }
+}
+
+if (!declared.some(line => / node "\$root\/scripts\/githooks\/check-commit-snapshot\.mjs" --staged\s*$/.test(line))) {
+  failures.push('提交快照必须核对 --staged');
+}
+const postHook = path.join(root, 'scripts', 'githooks', 'post-commit');
+if (!existsSync(postHook) || !readFileSync(postHook, 'utf8').includes('check-commit-snapshot.mjs" --post-commit')) {
+  failures.push('提交后必须复读新提交的快照');
 }
 
 if (!/run_check\(\)\s*\{/.test(text)) {
@@ -98,6 +109,33 @@ if (!existsSync(readmePath)) {
   }
 }
 
+// 只在提交这组脚本或 CI 复核时要求整组入库，避免让并行草稿阻塞无关提交。
+try {
+  const { set, error } = stagedPathSet(root);
+  if (error) throw error;
+  const requireHooks = process.env.CI || process.env.GITHUB_ACTIONS ||
+    [...set].some(file => file.startsWith('scripts/githooks/'));
+  const listing = execFileSync('git', ['ls-files', '--stage', '-z', '--', 'scripts/githooks/'],
+    { cwd: root, encoding: 'utf8' });
+  const modes = new Map(listing.split('\0').filter(Boolean).map(line =>
+    [line.slice(line.indexOf('\t') + 1), line.split(' ')[0]]));
+  // Windows 的普通 git add 会把新钩子标成 100644，其他平台克隆后便不会运行。
+  for (const name of ['pre-commit', 'post-commit']) {
+    const file = 'scripts/githooks/' + name;
+    if ((requireHooks || modes.has(file)) && modes.get(file) !== '100755') {
+      failures.push(file + ' 未以可执行方式登记，请运行 git add --chmod=+x -- ' + file);
+    }
+  }
+  if (requireHooks) {
+    for (const name of ['pre-commit.test.mjs', 'check-commit-snapshot.mjs']) {
+      const file = 'scripts/githooks/' + name;
+      if (!modes.has(file)) failures.push('提交缺少检查脚本，请运行 git add -- ' + file);
+    }
+  }
+} catch (error) {
+  failures.push('无法核对提交脚本与执行权限：' + error.message);
+}
+
 // ⑥ 提交关卡部署自证（A2，2026-12-10 接线）：清单写对了 ≠ 关卡挂上了。
 // 实测教训 docs/archive/20261210-ai-governance-benchmark-and-audit.md:42：core.hooksPath 指向
 // .git/hooks 而该目录生效钩子 0 个，三项目标全绿照过——本地防线整体空转且无人收到提示。
@@ -106,7 +144,6 @@ if (process.env.CI || process.env.GITHUB_ACTIONS) {
   console.log('[pre-commit.test] CI 环境：跳过 core.hooksPath 部署自证（本机 hook 安装不适用于 CI）。');
 } else {
   try {
-    const { execFileSync } = await import('node:child_process');
     const hookspath = execFileSync('git', ['config', '--get', 'core.hooksPath'], {
       cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
@@ -116,6 +153,8 @@ if (process.env.CI || process.env.GITHUB_ACTIONS) {
       const resolved = path.isAbsolute(hookspath) ? hookspath : path.join(root, hookspath);
       if (!existsSync(resolved)) {
         failures.push(`core.hooksPath 指向不存在的目录：${hookspath}（git 会静默不执行任何 hook；修复：git config core.hooksPath scripts/githooks）`);
+      } else if (!existsSync(path.join(resolved, 'post-commit'))) {
+        failures.push('core.hooksPath 目录里没有 post-commit，提交后复读未部署');
       } else if (!existsSync(path.join(resolved, 'pre-commit'))) {
         failures.push(`core.hooksPath 目录里没有 pre-commit：${hookspath}——本地提交关卡空转（修复：git config core.hooksPath scripts/githooks）`);
       }

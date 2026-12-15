@@ -20,6 +20,7 @@ Include:
 - Runtime state: running services, ports, URLs, stale process warnings, deploy/device state when relevant.
 - Pending-operation state from `execution-liveness.md`: normalized operation identities/kinds, lifecycle or terminal decision, evidence quality, unknown/truncation flags, and the next matching refresh/cancel action. Do not copy raw tool output.
 - Current architecture/product boundary and rejected routes.
+- For affected business records, carry forward the recovery decision from `effect-recovery-gates.md`, incident scope, containment, authorized actions, gaps and a reference to the current reconciliation. Recheck pending outcomes before any retry.
 - Known risks, blocked evidence, and unresolved user decisions.
 - When Studio Mode is active: the active plan owner path and phase, Studio run identifier, user confirmation event reference and exact confirmed room set, room/task and host identifiers, latest progress cursors, current actionable/attention state, local/worktree environment, effective starting-state revision, and return-artifact locations needed to resume. The plan alone owns the task graph, deliverables, canonical states, acceptance evidence, blockers, decisions, destination-drift result, and next action; do not copy those fields into the handoff. Do not invent a recommendation or graph hash as proof of user confirmation. Mark that the first resumed action must be an immediate host task snapshot before unrelated work.
 - Drift warnings: what the next agent must not do.
@@ -86,6 +87,7 @@ Use this structure:
 ## 运行状态
 
 - ...
+- 有受损记录时，引用现有核对结果，逐笔交接脱敏编号、当前状态、负责人、期限和下一步所需证据，标明观察进度及待授权动作。
 
 ## 漂移警告
 

@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | product | 已确认 | `需求文档.md` | 产品边界和生命周期文档映射 |
 | config | 已确认 | `package.json` | 配置文件和脚本 |
-| tests | 已确认 | `check:health` | 自动化体检入口 |
+| tests | 未验证 | `check:health` | 运行后按实际检查结果更新 |
 | backend | 未验证 | 未验证 | API、server route 或后端依赖 |
 | schema | 未验证 | 未验证 | 数据 schema 或 migration |
 | auth | 未验证 | 未验证 | 认证、权限或 RBAC 证据 |

@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-13T03:47:50.6294405Z",
+  "generatedAt": "2026-12-14T08:59:09.8063207Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -69,7 +69,7 @@
         "files": [
           {
             "path": "skills/product/architecture-foundation/SKILL.md",
-            "sha256": "6563d32d29087da3f414bcfdd591d76abd767409977f91eb98d6bf4e7bd96194"
+            "sha256": "41e90521a19a24030a26fdb151ad454ce9069dddbb19ce8c8e2f8abd55a7f52b"
           },
           {
             "path": "skills/product/architecture-foundation/references/foundation-dimensions.md",
@@ -269,7 +269,7 @@
         "files": [
           {
             "path": "skills/product/bug-fixer/SKILL.md",
-            "sha256": "361c655954ed39b13e1d2114b6ab06823ce0a08241494eeb06aaf046c2cbc0a3"
+            "sha256": "f5d731d354c39d220f9890eb7fa9d82a0131b100c3e3d85940867372aea65e74"
           }
         ],
         "excluded": []
@@ -335,7 +335,7 @@
         "files": [
           {
             "path": "skills/engineering/code-review/SKILL.md",
-            "sha256": "8e2db94b94c0eb3769c4cbe0223cb1b258ad954cace57242eacc77c947fee304"
+            "sha256": "71e8aece2dd28a78db74c71fa7e1b03fd672b8fcd9a82a5a410b01a87724642b"
           }
         ],
         "excluded": [
@@ -509,7 +509,7 @@
         "files": [
           {
             "path": "skills/product/design-brief-builder/SKILL.md",
-            "sha256": "10ebf6ec62835ad55a6ac780c192b0cbe3794b6249c8127f06d300af101511d1"
+            "sha256": "ac96302b7054cd3ae0663dd694dc03b74dca93d7bb789d4986f5fe21a366fc52"
           },
           {
             "path": "skills/product/design-brief-builder/templates/design-brief-template.md",
@@ -639,7 +639,7 @@
         "files": [
           {
             "path": "skills/product/dev-builder/SKILL.md",
-            "sha256": "c5f4802fce9c629426f64a244318d2b5551f5b94f1614adad9e26dc40799a496"
+            "sha256": "a3b536a6f85a4d33683111302931d14fd8d1732a6d7e41a63bd4f9764bd7c66b"
           },
           {
             "path": "skills/product/dev-builder/references/anti-rationalization.md",
@@ -647,11 +647,11 @@
           },
           {
             "path": "skills/product/dev-builder/references/development-rules.md",
-            "sha256": "54be3c06445ae33eafbc856fa3ba8310ef7ef91ba64b999b7c226f548b28210d"
+            "sha256": "9590b7609ecdf5cae0cff267d971ab414cdb6b8abf6b01daed5523ba6de1de48"
           },
           {
             "path": "skills/product/dev-builder/references/development-strategy.md",
-            "sha256": "015ce60104c5e2d51c40ddec865df62a7ddacc1342e1c0fe2c7d44c61eb3fbe5"
+            "sha256": "b3487c8e347b4f0b9bd69fb490c64582fbf4da23a5cd14b225b13e111e1a7eec"
           },
           {
             "path": "skills/product/dev-builder/references/file-structure.md",
@@ -667,7 +667,7 @@
           },
           {
             "path": "skills/product/dev-builder/references/phase-completion.md",
-            "sha256": "f61052a536785f16bbce9742eb90a0e1525eb52e52da95c0043d3f0b8e04a1cb"
+            "sha256": "9fb4332a5e2980498d4e756a66a6e9f1deaa5ffdf6e08811c0857173baa78768"
           },
           {
             "path": "skills/product/dev-builder/references/ui-token-component-reuse.md",
@@ -675,11 +675,15 @@
           },
           {
             "path": "skills/product/dev-builder/references/workflow-continuous-development.md",
-            "sha256": "278f6727c66678e1c5dab03d2edb9ffe110caa165ea6ca2b8b659465f974f387"
+            "sha256": "d37da7c6dffc2bb63538c86b401f98c3f252a156b46a1f04b723a686462129a0"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-initialization.md",
-            "sha256": "ac037f18301bf4e82ff9471ec9cc267574d9102736ce0496340612384a029aca"
+            "sha256": "2a867f9b5b9ddc5c921e4600f6b30ce0e82a5d99e6ef311580190a7fb9e87e78"
+          },
+          {
+            "path": "skills/product/dev-builder/references/workflow-pilot.md",
+            "sha256": "9e9ea0cfa4f49533b1f3277775d556e7c918f61d89006ae444b1e1cfbfdae112"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_shared-ui/src/shared/ui/button.tsx.template",
@@ -711,7 +715,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/设计简报.md.template",
-            "sha256": "7be643e181c8cc8e9cacbdcb3f6a69bb36dc0579d6dd8c9ae63a548382f8df06"
+            "sha256": "e50c843f3f893f984cf1f6586adefc1564c1ac4513b6d6e53fdcdd05d87272de"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/需求变更.md.template",
@@ -719,7 +723,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/需求文档.md.template",
-            "sha256": "97c35eb4a47bdad7b9e648e2de074e59d58b9237951b1f3e4f14f4b4c1be3dc2"
+            "sha256": "02dfee2b3bccf2bcfc18dd7eaf3d5e167ffe57ff8e472b901acf5f8dc3798bb8"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/宪法设计.md.template",
@@ -727,19 +731,19 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/开发计划.md.template",
-            "sha256": "aa6c583bf5a72c33510ac62063339f357641f5055b012d2dcf5ed22197941df6"
+            "sha256": "7ff09a230a9f17acd1f88c3f36e4e842e31760eb4218b4d1a165cfc146a439e9"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/项目画像.md.template",
-            "sha256": "7cdefe3f8b6f4581d92f556be807aac7144f56d20af6d7990b0b4deea5e14b70"
+            "sha256": "cf2400bccc9a56a2c4ca3fd5bcdaf225f7023c8d4c17377e5d5a087ae0beba7c"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/验收记录.md.template",
-            "sha256": "34ca6559816bb3b9628d7099188831f854bf46917c62299b83fd35684d479ddf"
+            "sha256": "f61083485a1d5b8b32785ec6ca35a02ba0bc8f1629689bfd2a291951594e5a8b"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/文档索引.md.template",
-            "sha256": "8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab"
+            "sha256": "225cece737907f444c28f514a41862f30107ed1343b63b411b861394b15d69fa"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/_gitignore.template",
@@ -751,7 +755,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/package.json.template",
-            "sha256": "ecb1bb24e91791dd3b01ab04d2c74647a4cfd7c2e09e3206d1c0ed96110b3de6"
+            "sha256": "acc386c34ae876c9d0585d34946d09107b318a438bfbbc76c92d9e7ae92a9fe1"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/src/index.mjs.template",
@@ -775,7 +779,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/package.json.template",
-            "sha256": "263507c317199b098ab6f11668119f22411db75160785a630ee652ca1f642aa4"
+            "sha256": "12241bea5fd554244d33e2845d666f6d286de065db68570903f71c5c4c006803"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/scripts/dev-electron.mjs.template",
@@ -823,7 +827,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/package.json.template",
-            "sha256": "db83abd450f80cb2c9aa89e666751e04782a8a12da034cd2550fa4022e4088ca"
+            "sha256": "67d867da27e3f8e6722bbd9b85fe8b005083c1739ec5ae2b9654dbc39fa6511c"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/src/app/layout.tsx.template",
@@ -867,7 +871,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/package.json.template",
-            "sha256": "bc457e81579f282ad52a86bdeef8e3d504542971c9668adf7d0a698300d6d021"
+            "sha256": "2446b6857d2017ba9113c5e5640c12af71162c94aa171c8884b7ae1fe03dd25f"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/src/core/config/app-config.ts.template",
@@ -900,6 +904,18 @@
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/vite.config.ts.template",
             "sha256": "c3667a1f1b18309e75e17a81a9393fa486daa2fc03549c643c4d472960c8c7eb"
+          },
+          {
+            "path": "skills/product/dev-builder/tools/workflow.mjs",
+            "sha256": "814be340fae59345b2623a1368d91eff9d984a842d763f0d8c9ff62f20013089"
+          },
+          {
+            "path": "skills/product/dev-builder/tools/workflow_events.mjs",
+            "sha256": "5393f279d3c71fca6ff13e8b7c5b8f758924f3436271462d13ae8a75cfca5c3c"
+          },
+          {
+            "path": "skills/product/dev-builder/tools/workflow_truth.py",
+            "sha256": "e39b05bf61f69f8346c1632a1fbc5c02ac8e3b0669efbccaf290d171a27b5e7d"
           }
         ],
         "excluded": []
@@ -925,39 +941,39 @@
         "files": [
           {
             "path": "skills/product/dev-planner/SKILL.md",
-            "sha256": "1ae88ab02ccfacfe4ee79830e34a7a58745edb625d634db7482ab1a4c8caa55d"
+            "sha256": "def2cb52fe9fa17319f7047765dc69dc898275213c2eac3c274e9b7a98b96664"
           },
           {
             "path": "skills/product/dev-planner/references/analysis-dimensions.md",
-            "sha256": "1aeb1c99d8826510288bd4c57865c9ee1db56e15ebe8d32ac7722c2a6599bcf8"
+            "sha256": "660c16aac51f4ad826cb631cb908c8f34d176af365f71df649eb42914f7ea7d2"
           },
           {
             "path": "skills/product/dev-planner/references/analysis-strategy.md",
-            "sha256": "15163ab042254aaa8ddb875512cee0284cad4f74fae719a92bb5f436d955e443"
+            "sha256": "6bdce87d9ba1e2c7e2270b382ef7cb3f0a439b9d30a25d93a6f8a90eb7f341b9"
           },
           {
             "path": "skills/product/dev-planner/references/sufficiency-check.md",
-            "sha256": "60d20e54947118b70e1a65f3a03da9ba74e805a5cdc5aa68d25104f915b97b6a"
+            "sha256": "bdff14b390ae599d03cca1277597f1248301b96a48df0db4e9ece5629ab3b280"
           },
           {
             "path": "skills/product/dev-planner/references/workflow-generation.md",
-            "sha256": "be808d491614405948ba704934be7fa8475878b598fd96af6db333db3da5a51a"
+            "sha256": "c44d3c2b3129d23dee3311805bc2da97d14c40f4fbd2150679e156f0ce083feb"
           },
           {
             "path": "skills/product/dev-planner/references/workflow-iteration.md",
-            "sha256": "a3cf5000594e6c797912cb495ee47c15ad81e8de33357b5e73f43c42bdd5207c"
+            "sha256": "6c3605ee7157f2456417ae6403d6b9d9a0f16669d2a17365f2e1f6990cd64429"
           },
           {
             "path": "skills/product/dev-planner/templates/current-execution-template.md",
-            "sha256": "a6f1ba4281e6722e3c65de1587276b53397fdaae376788eba4e338f15064341c"
+            "sha256": "9e60a2a853e9918a8c89c2f3ef7a91d30f5ba4a85c4f420243d06ce1bfd63400"
           },
           {
             "path": "skills/product/dev-planner/templates/dev-plan-template.md",
-            "sha256": "c8dd3eee75e2c704954605294e907091247bc29daa32af92f40dfea4e05d79aa"
+            "sha256": "9d6d90907400a5c31cb734af4975ff4e9f18f72e779f05f53b5fe74d89373f76"
           },
           {
             "path": "skills/product/dev-planner/templates/phase-detail-template.md",
-            "sha256": "d2eebbe9f39e254e93481fc1db3d2f0805cab3018c6c249570c1dc7c95bd74fd"
+            "sha256": "4715581da3abe967adf9064988446e298d39afa6802ff1ab5a8e30fc56e56add"
           }
         ],
         "excluded": []
@@ -983,7 +999,7 @@
         "files": [
           {
             "path": "skills/engineering/diagnosing-bugs/SKILL.md",
-            "sha256": "bff131f577cfb209425990c598c43e6db9a447f5b8799cf98c0570fa027b0496"
+            "sha256": "2ef840ab14ed965e700bc31b3f9ee9f3a414b94934f917df4de268140adb8dc2"
           },
           {
             "path": "skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh",
@@ -1044,7 +1060,7 @@
         "files": [
           {
             "path": "skills/product/doc-sync-guardian/SKILL.md",
-            "sha256": "458c3b1e7953a8b2d5037664176768611c0b15c3bb0061dc18c085313e66e41d"
+            "sha256": "3918f6cf67ca3a5ac37329b5327a1c14225780753aadcbf58b45eb30179c5718"
           },
           {
             "path": "skills/product/doc-sync-guardian/references/caliber-ledger.md",
@@ -1052,11 +1068,11 @@
           },
           {
             "path": "skills/product/doc-sync-guardian/references/document-surfaces.md",
-            "sha256": "a4ca1b4c719412e20fe47fb12288b75f3bcee523f0fddd579bb66781c66426bf"
+            "sha256": "bd0e84f8789d2f871088ad26256d61f821ecbaf793f2598e9448f7b741a65768"
           },
           {
             "path": "skills/product/doc-sync-guardian/references/markdown-governance.md",
-            "sha256": "5721e9cfafd64d46b107ffdf3d5492d90f1eaa8fe72810e91f31a842e9181e2e"
+            "sha256": "4a09dc24676f8cc50a16940e1f07d3f0e95df949a86a6cba304ac49a36988642"
           }
         ],
         "excluded": []
@@ -1187,7 +1203,7 @@
           },
           {
             "path": "skills/event/experience-elevator/tools/init-target-runtime.mjs",
-            "sha256": "91c7680cc0d57dd5ae1ca0ff08277069f91110409201c074aea98cfaab7bc23f"
+            "sha256": "e7288f533dfafd91281c067b3ebee710fca652686d9afb8239cd190f4b6725a6"
           },
           {
             "path": "skills/event/experience-elevator/tools/safe-target-fs.mjs",
@@ -1195,7 +1211,7 @@
           },
           {
             "path": "skills/event/experience-elevator/tools/target-doc-transaction.mjs",
-            "sha256": "38f71485470e453e615aa9d6448546d3558f3f340f047ae5b60034dca7bc4396"
+            "sha256": "8a7f54aaeaa6f7076a3cc579c82cc8c0b0597b01bf63ab39b62fce9a18910f1a"
           },
           {
             "path": "skills/event/experience-elevator/tools/trusted-git.mjs",
@@ -1370,7 +1386,7 @@
         "files": [
           {
             "path": "skills/product/hotspot-governor/SKILL.md",
-            "sha256": "9faabf91e28641226b951bdfc11ece1600005a5ca86f73a684d192623f6583a9"
+            "sha256": "fcc813ef1aed19d416cfab6aa54f8cf40ad56b1c481c82879a06d6325d6b29d7"
           },
           {
             "path": "skills/product/hotspot-governor/tools/check-hotspots.mjs",
@@ -1699,51 +1715,51 @@
         "files": [
           {
             "path": "skills/product/product-spec-builder/SKILL.md",
-            "sha256": "7c8942a03ddf8f6bd593ad20d5e83daa7581ff60332e10dada8528c65cd23521"
+            "sha256": "cb4d670cf043e1f78ce37227e58a375f0c76d3d30d8a47159caa490a935efb9c"
           },
           {
             "path": "skills/product/product-spec-builder/references/conversation-strategy.md",
-            "sha256": "4e013f26b6763c0fbc8364d7f3c25d86d48942c0e9a414034bd1ecdea1c639a2"
+            "sha256": "948e766e77a06e81b40b71dca442c524f97bf1d31b40f1fce44360b5af4bcba5"
           },
           {
             "path": "skills/product/product-spec-builder/references/output-style.md",
-            "sha256": "953ddbe63d01bb911fe9955152402221b1370c482284caa8192026db84dbfdbf"
+            "sha256": "2f327a33335e7e73207cc53cf17512f7bbd58b3afe5c6c66a71d181b0d2d45b1"
           },
           {
             "path": "skills/product/product-spec-builder/references/requirement-dimensions.md",
-            "sha256": "8e4016b57ac8a349e27c1d4a94f0718681173dec1415c7ba385a8afe4f945789"
+            "sha256": "434d5aef74e784f529d3cac057c516453e876662eb5fc9b0ce008f25b9c98751"
           },
           {
             "path": "skills/product/product-spec-builder/references/skill-scope.md",
-            "sha256": "be0c052e629d55333ddc77db05d4f483c7a89fe0aa9f21073ad2e9e528b8a1a7"
+            "sha256": "42f8ceaee6ee9078d5f9bd2b104a11b576247aadb90ac7ab84c329f0e85c4a17"
           },
           {
             "path": "skills/product/product-spec-builder/references/startup-check.md",
-            "sha256": "761e4bead030120e87087bfdc9c6bf064d8f81e6834f3cf6f9b5b890dbf2e52c"
+            "sha256": "ebe4cdf69349e418e86200a732c471b499369ac4f0beb511f768e9e3d69ef0e8"
           },
           {
             "path": "skills/product/product-spec-builder/references/sufficiency-check.md",
-            "sha256": "f0fde844d50806bc6204526e71c7fd396dd7d0ccb8154b6ba54e08cfd4123e05"
+            "sha256": "25f9c3c6a8fe0403ea4e123d23ea247d6c1b94ca625a7a16ad73f819c5bd2d40"
           },
           {
             "path": "skills/product/product-spec-builder/references/workflow-iteration.md",
-            "sha256": "39b0af7c17002174c27c7d9fc876450d95c93fb11b8237b228b591170c18f911"
+            "sha256": "75962b9c91d482a7f98789f60c573308a1197053343fbdfca4f66a608ee9aae3"
           },
           {
             "path": "skills/product/product-spec-builder/references/workflow-zero-to-one.md",
-            "sha256": "d1f71f5b50980b442369bc749be028fa9658ea66bf5a86d3cc7680056ba0348c"
+            "sha256": "5452523428c899b53b734e8a8857680bccac17cb99004a55c7aceb533b927f31"
           },
           {
             "path": "skills/product/product-spec-builder/templates/changelog-template.md",
-            "sha256": "d1ce7b849977dec7658f0310973ee4fe42ff2f13900a0984153d91060f5ca8ff"
+            "sha256": "a159a0110856093018e4844d1acfa7c8b238f2ac612e67c3034b17264356ecbd"
           },
           {
             "path": "skills/product/product-spec-builder/templates/manual-acceptance-template.md",
-            "sha256": "d26630d81d6541d85bc703c224eadba3a0c6320643d86496f774ad92d44658d7"
+            "sha256": "1e5913a1ff26a11eb86d51ec82b8febf11194dfc79f7839ca180a5b3560a6680"
           },
           {
             "path": "skills/product/product-spec-builder/templates/product-spec-template.md",
-            "sha256": "1b36f397182654badd35f7cdef65f6a58fbfbfd0d3855d34df469df0e6fcfd2c"
+            "sha256": "271cd0e41f7466b8685abdf58e30b817ec594bb6837854f70bef23c7c0978d30"
           }
         ],
         "excluded": []
@@ -1834,7 +1850,7 @@
         "files": [
           {
             "path": "skills/product/release-builder/SKILL.md",
-            "sha256": "6226ca4134255e93067be070cb3edd13ec4ba94a239aa9ed982f0b406a23c18f"
+            "sha256": "adae2cc111239c72b774a96cf7478085dcd55c37994440825d4e1d80e66413cc"
           }
         ],
         "excluded": []
@@ -1860,7 +1876,7 @@
         "files": [
           {
             "path": "skills/product/requirements-test-designer/SKILL.md",
-            "sha256": "2d4740ebdb9cdd5afb17eaca2688881063c277d028ae67e69bc0df16ebed465a"
+            "sha256": "b2045dec4c14e859f938ed6779261954806fb776a9a767126900f759af09824c"
           },
           {
             "path": "skills/product/requirements-test-designer/references/api-contract-checklist.md",
@@ -1876,7 +1892,7 @@
           },
           {
             "path": "skills/product/requirements-test-designer/references/domain-risk-catalog.md",
-            "sha256": "07a560c7fff6b0254115ac0f73256fe2e0931703eb8a3cc5dcd63834d92e1d2e"
+            "sha256": "635fa67f453ee1fceb7443a9ee584b332d04290dae2015268679737d005d6c0e"
           },
           {
             "path": "skills/product/requirements-test-designer/references/id-and-traceability.md",
@@ -1908,7 +1924,7 @@
           },
           {
             "path": "skills/product/requirements-test-designer/scripts/simulate-production-suite.mjs",
-            "sha256": "fda1ae8280cf1e3168ca5504810248d3310d60918ca2621ec93944fbbfeee3df"
+            "sha256": "477461083404c6dcf6f74a0a45e70ba5e2f7e3a92975f335851de82b03825981"
           },
           {
             "path": "skills/product/requirements-test-designer/scripts/validate-test-suite.mjs",
@@ -2113,7 +2129,7 @@
           },
           {
             "path": "governance/sliver-core/SKILL.md",
-            "sha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9"
+            "sha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8"
           },
           {
             "path": "governance/sliver-core/VERSION",
@@ -2193,7 +2209,7 @@
           },
           {
             "path": "governance/sliver-core/assets/project-design/dev-docs/design/prototypes/_template/prototype.md",
-            "sha256": "d27c78daa39e707568463f6e32849dc6eff2b2360b8074b633718c2f7e927e9b"
+            "sha256": "8290957638f2d4445143db1c8284ace8af38dfcac5055ed7e2ed42cc57eee838"
           },
           {
             "path": "governance/sliver-core/assets/project-feature/feature-truth.md",
@@ -2209,7 +2225,7 @@
           },
           {
             "path": "governance/sliver-core/references/agent-constitution-template.md",
-            "sha256": "4976488aa2276b51c6b13ae6589dfb7f124d77117ab9d4a859f4562039f3b08f"
+            "sha256": "a1a9a59a2015321469d764dc18da14c8405dfb826ca2cc5bd7b6770661a594bd"
           },
           {
             "path": "governance/sliver-core/references/agent-constitution.md",
@@ -2237,7 +2253,7 @@
           },
           {
             "path": "governance/sliver-core/references/context-handoff.md",
-            "sha256": "52e224e22d87f43e0f6f57324938779392aba198f588fa3cc086c9d02bf20e54"
+            "sha256": "c24dd3752777d703fa86ec4d6d77ddc69aed25d624e2dd7e388265d61ba5f2ab"
           },
           {
             "path": "governance/sliver-core/references/database-design.md",
@@ -2245,11 +2261,11 @@
           },
           {
             "path": "governance/sliver-core/references/development-execution-core.md",
-            "sha256": "710dd88bd65431182ee7a22f3c5ce0aabb89644942049744943a1e951f0d2075"
+            "sha256": "516bb215ae63467d69f832d622b048f0bf5716565c5f532604982a66ef347167"
           },
           {
             "path": "governance/sliver-core/references/effect-recovery-gates.md",
-            "sha256": "51240b3058f75f854e3d1d44fa57b6ecd4816d6268d12b8e077219968b855bed"
+            "sha256": "0461759c7d336655ddc8c40f338898a05e8e7bddd21761500b719e0b4a2331ff"
           },
           {
             "path": "governance/sliver-core/references/engineering-execution.md",
@@ -2273,7 +2289,7 @@
           },
           {
             "path": "governance/sliver-core/references/monetization-and-entitlements.md",
-            "sha256": "2a94531629618d586f80fc5cdffc391bb887e0817c2cbf772631bb240b9417e1"
+            "sha256": "f30fca8461186326e76b02707d794bd1a6ec9495616fdd18072e851bc6e101c3"
           },
           {
             "path": "governance/sliver-core/references/plan-artifact.md",
@@ -2281,11 +2297,11 @@
           },
           {
             "path": "governance/sliver-core/references/project-flow.md",
-            "sha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6"
+            "sha256": "b9acc560b147a0e49403892f2e67af4ca064ddb2b5b5fa68acd0b51ec9c64949"
           },
           {
             "path": "governance/sliver-core/references/project-intake.md",
-            "sha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd"
+            "sha256": "38150e51079c471476e4dff36ddb5cc447b1551093e8ebddeb4b59b4b44f84b4"
           },
           {
             "path": "governance/sliver-core/references/project-templates.md",
@@ -2309,7 +2325,7 @@
           },
           {
             "path": "governance/sliver-core/references/routes-feature.md",
-            "sha256": "a53bc0f838ae2caa2ae108985e6942e5e08c0b41c28ab140089f1da95d49c810"
+            "sha256": "3b873c0754366d457f17baeeae1aeb62ada03fc1ff570820c7ccce823ea3f9a0"
           },
           {
             "path": "governance/sliver-core/references/routes-git.md",
@@ -2325,15 +2341,15 @@
           },
           {
             "path": "governance/sliver-core/references/routes-release.md",
-            "sha256": "93ce77cf930c42298f37681512a41bdf94c6b1f1e84d7c6ad0fbcfb6916b7701"
+            "sha256": "cffd3ac6a45e408f08d42ea9c90f6656eb4a63039be774d905ce5fbd19d98747"
           },
           {
             "path": "governance/sliver-core/references/routes-rescue.md",
-            "sha256": "97d17a57c46c931e9d8b0564821589178534a93217de0108db0d11837be336b1"
+            "sha256": "98fd33980792f067875fc5dac35d06087a1024f67a907a5ab659541af50de15e"
           },
           {
             "path": "governance/sliver-core/references/routes-validation.md",
-            "sha256": "7f30a582e461fd4626b7e1f4cb95df4832c7ff42c572c879be870b9717558fbe"
+            "sha256": "fb2068e49ec8dd9ce37bf91572ca976285026e78d4a6e95e96c6f9782e758cf5"
           },
           {
             "path": "governance/sliver-core/references/runtime-adapter.md",
@@ -2345,15 +2361,15 @@
           },
           {
             "path": "governance/sliver-core/references/studio-execution.md",
-            "sha256": "cb673defea3133a6c9dbc8318f215e994ff8a588d2c1350adcfd594be9416f68"
+            "sha256": "915df32d9b41d7862b4406c0d88379cf697391e2e047d02ae22f9172ed82ecfa"
           },
           {
             "path": "governance/sliver-core/references/task-decision-contract.md",
-            "sha256": "1ce41579dab18315787ae338810f3a5bfc0317d1018b48b8d37f06b028e0f638"
+            "sha256": "a18e65ea2469bfafbc73094416927cc7fad8a9098582e364e504a7d8c2ab0f8a"
           },
           {
             "path": "governance/sliver-core/references/task-risk-gates.md",
-            "sha256": "d21775013bb123aeb5e3a71533743a75e5c930106fc780ff0f4bd567c67a8736"
+            "sha256": "cc159e27d5a1bc77e96ba11238b9bb2f103a9b93dc0418706908c921c54ffa12"
           },
           {
             "path": "governance/sliver-core/references/tech-stack.md",
@@ -2361,11 +2377,11 @@
           },
           {
             "path": "governance/sliver-core/references/testing-execution-gates.md",
-            "sha256": "5c19ab9364ae50d38e93f85df0f060f9f832e5047106ddfc996d935f1646c26b"
+            "sha256": "af5cd88eb9835cbf84a53107625ae93108f46e613abcc4481d43261584de7d11"
           },
           {
             "path": "governance/sliver-core/references/testing-strategy.md",
-            "sha256": "34162acff57945f7ffaffdbb6765a1612bb1f9a9fdd6160002c58cd1e0d712b1"
+            "sha256": "2fc190a442ab132dd3c25c03b73a4f348e7ce250c861bab1308ec1d5f23727d5"
           },
           {
             "path": "governance/sliver-core/references/third-party-integration.md",
@@ -2381,11 +2397,11 @@
           },
           {
             "path": "governance/sliver-core/references/ui-design-lifecycle.md",
-            "sha256": "a9633d03e93f2789c20899c2055ae646b0198969ea166fc3a08745effe8868db"
+            "sha256": "07ddbb0f929f8a32c8d98d556b6056a12efad3bc6c801dae7cfbad18c35983a6"
           },
           {
             "path": "governance/sliver-core/scripts/check_project_guardrails.py",
-            "sha256": "3fd2c3d45788325f45f69953c53fe2d7530b3e07a1e4ee5219f46c6493a9099e"
+            "sha256": "f1172b0dbec485d5b4901c58fb83fe5e97e0e9a8aa1a6c5b3fa0cc7136a018c9"
           },
           {
             "path": "governance/sliver-core/scripts/migrate_stage_contract.py",
@@ -2393,11 +2409,11 @@
           },
           {
             "path": "governance/sliver-core/scripts/runtime_decision_contract.py",
-            "sha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2"
+            "sha256": "9dc75d1010ca94d786309a74f185ef54dac03462fa092171de3c02095e260d8a"
           },
           {
             "path": "governance/sliver-core/scripts/runtime_governance_contract.py",
-            "sha256": "500f6ba5b101f2c0c224b8496e3471f5133ecb0fc5adda0730c027159d0d8bca"
+            "sha256": "cab93b289e993de86fccaa82e304fce5c811cf8f9483a0def245402c06078132"
           },
           {
             "path": "governance/sliver-core/scripts/stage_contract.py",
@@ -2405,7 +2421,7 @@
           },
           {
             "path": "governance/sliver-core/scripts/validation_support.py",
-            "sha256": "33f874933bf8e8f578fea7d3a6f20a06c1ebdd0c5945979ce483647435f5930f"
+            "sha256": "3700331d5da16f3dab9e1c7f8b3a28615c40aa1a51eb6687ce83e628fc366db1"
           }
         ],
         "excluded": []
@@ -2461,7 +2477,7 @@
         "files": [
           {
             "path": "skills/engineering/tdd/SKILL.md",
-            "sha256": "fa0c92bb91d7b68208e27723e8840db8653c7152f30ec9eff25dc1d937563be9"
+            "sha256": "9dcd40ab248cc313e54164898007aab9432fde9e8ba7bce2915e446660845031"
           },
           {
             "path": "skills/engineering/tdd/mocking.md",
@@ -2514,7 +2530,7 @@
         "files": [
           {
             "path": "skills/product/test-automation/SKILL.md",
-            "sha256": "c8484786c0aed5351062d24d7dd0a862ecf7b1efbf53da1b48ce6073dd796139"
+            "sha256": "104c960bf15745d3e84a0c69deb78f9d70bf8cdff02c7625923cdd14edc7294b"
           },
           {
             "path": "skills/product/test-automation/references/framework-selection.md",
@@ -2526,7 +2542,7 @@
           },
           {
             "path": "skills/product/test-automation/references/workflow.md",
-            "sha256": "c6d7ea023cda9befe3d646198b4b91334e50378ae2967bd93d4acc49da306c63"
+            "sha256": "77e16acc85663aef319abbbe447ba2eecf089d79e24cb69b638a916932d3e583"
           }
         ],
         "excluded": []

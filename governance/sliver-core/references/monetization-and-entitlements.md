@@ -148,4 +148,6 @@ Before marking a paid feature done, prove:
 - No real secret in repo or frontend bundle.
 - User-visible states for pending/success/failure/expired.
 
+For a captured payment with no order, reconcile provider records against local payments, orders, capacity and entitlements in both directions. Check amount, currency, final effect, duplicate callbacks and any approved refund or correction exactly once. Use redacted references, keep unknown outcomes pending and apply Business recovery in `effect-recovery-gates.md` before closure. Recheck the affected item after any approved correction.
+
 If provider calls cannot be made, mark payment validation `未验证` and do not present monetization as ready for real users.

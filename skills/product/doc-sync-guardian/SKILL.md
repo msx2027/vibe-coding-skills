@@ -8,11 +8,8 @@ disable-model-invocation: true
     层级：L3 / 关键 Skill
     模块：文档同步与防漂移
     依赖：
-    - `skills/INDEX.md`
-    - `tools/init-target-runtime.mjs`
-    - `scripts/check-doc-governance.mjs`
-    - `scripts/check-caliber-ledger.mjs`
-    - `scripts/init-caliber-ledger.mjs`
+    - `skills/event/experience-elevator/tools/init-target-runtime.mjs`（目标项目接入或核验时）
+    - 源码仓库可选索引与检查工具见下方「索引与漂移收口」，共享包按实有能力执行
     输出：
     - 受影响文档面、同步动作、验证结果
 
@@ -31,8 +28,8 @@ disable-model-invocation: true
     - `DOC-MAP.md` → 有则优先确认全局地图和模块入口是否需要更新
     - 目标项目术语真源（`TERMINOLOGY-AND-NAMING.md` 或 `docs/需求文档/` 下的术语与命名规范卷）→ 有则口径变更先改它
     - 目标项目模块索引面（`skills/INDEX.md`、`hooks/INDEX.md`、`codex-hooks/INDEX.md`、`tools/INDEX.md` 等，按项目实际存在的目录）→ 有新增能力时同步对应索引
-    - 目标项目需求文档 → 优先用 `.vibe-docs.json` 的 `productSpec`，新项目默认 `docs/需求文档.md`；legacy `Product-Spec.md` 只作为读取迁移输入
-    - 目标项目开发计划 → 优先用 `.vibe-docs.json` 的 `devPlan`，新项目默认 `docs/项目治理/开发计划.md`；legacy `DEV-PLAN.md` 只作为读取迁移输入
+    - 目标项目需求文档 → 沿用控制面已确认的现有路径（含 `Product-Spec.md`），新项目默认 `productSpec` 指向 `docs/需求文档.md`
+    - 目标项目开发计划 → 沿用控制面已确认的现有路径（含 `DEV-PLAN.md`），新项目默认 `devPlan` 指向 `docs/项目治理/开发计划.md`
     - 目标项目当前执行光标 → 优先用 `.vibe-docs.json` 的 `currentExecution`，新项目默认 `docs/plans/执行光标.md`
     - 目标项目人工验收记录 → 优先用 `.vibe-docs.json` 的 `manualAcceptance`，新项目默认 `docs/项目治理/验收记录.md`
     - 目标项目接口契约台账 → 优先用 `.vibe-docs.json` 的 `interfaceContracts`，新项目默认 `docs/接口契约.md`
@@ -56,7 +53,10 @@ disable-model-invocation: true
 [第一性原则]
     **目标项目上下文加载协议（优先级高于文档面 reference）**：存在 `.vibe-docs.json` 时先解析 schema v2、`documentIndex/documents/loadPolicy`，根据 Git diff / 用户点名范围计算受影响 role，再按 manifest 里登记的相对路径**直接读取**——默认只读 `documentIndex` 和受影响 role 的 selector，不遍历全部生命周期文档（本包不下发 resolver，按清单路径读就是省读取的全部收益来源）。`loadPolicy` 标 `never` 的文档默认禁止；只有用户明确要求迁移、归档或冷历史审计，人工确认后才读，并在报告列出访问过的冷文档。
 
-    **索引与漂移收口**：同步后必须跑本包真有的两道门——`node <skills仓库>/scripts/check-caliber-ledger.mjs --root <目标项目根> --report` 看已入账口径的全貌（镜像失步／退休词禁出／锚点失效），再接 `node <skills仓库>/scripts/init-doc-governance.mjs <目标项目根>` 接线、跑目标项目自己的 `tools/check-doc-governance.mjs --root <目标项目根>` 核命名与归位。目标项目若另有文档索引指纹或体积预算门禁，按其 README 登记的命令一并跑。无动作归档不得报告为已完成。`document-surfaces.md` 只生成候选 role，不授权全文读取。
+    **索引与漂移收口**：按当前阶段核对本次受影响、已到期的事项，预检和复查共用以下顺序。
+    - 优先执行目标项目已登记的口径、文档索引、命名归位和体积预算检查。若有源码仓库且相应脚本和项目所需输入实际存在，可用 `node "<skills-root>/scripts/check-caliber-ledger.mjs" --root "<target-root>" --report`、`node "<skills-root>/scripts/check-doc-governance.mjs" --root "<target-root>"`。脚本报错须记录和处理。
+    - 只有共享包、缺少脚本时，逐项对照实际变更和已确认的文档，核对索引与导航双向可达、标题与归位、体积预算、术语及数字来源、废弃词、锚点、镜像和变更记录。回执列出文件位置、核对方式、结果与缺口；必需检查缺证据记「未验证」，人工核对不能代替项目强制的自动检查。
+    - 初始化、接线、安装 Hook 或修改配置需用户明确授权。无动作归档不得报告为已完成。`document-surfaces.md` 只生成候选 role，不授权全文读取。
 
     **影响驱动**：先判断“这次改动改变了什么行为”，再判断“哪些文档必须跟着变”。
 
@@ -64,11 +64,11 @@ disable-model-invocation: true
 
     **源头优先**：先补 Product-Spec、DEV-PLAN、AGENTS、CLAUDE 这类源头文档，再补 README、设计说明和使用说明。
 
-    **目标项目文档解析原则**：同步用户目标项目时，先读 `.vibe-docs.json`，再按角色映射定位生命周期文档。
+    **目标项目文档解析原则**：沿用控制面已确认的文档与路径。有 `.vibe-docs.json` 时按其角色映射定位；没有时沿用项目已有约定。只补当前阶段到期且本次确实缺失的内容。出现真源冲突时先核清，禁止自动迁移、改名或另建一套需求和计划。
     - 新目标项目需求、设计、计划、执行光标、人工验收和 Phase 明细都必须写入四字中文 `.md`
     - 正文中出现的 `Product-Spec.md`、`DEV-PLAN.md`、`Design-Brief.md`、`plans/CURRENT-EXECUTION.md` 是 legacy 角色名；新目标项目必须解析到 `docs/需求文档.md`、`docs/项目治理/开发计划.md`、`docs/设计简报.md`、`docs/plans/执行光标.md`
     - 任务胶囊目录是可选的单任务上下文容器，不替代 `.vibe-docs.json`；不把不存在的 `会话记录.md` 或胶囊文件提前写入 manifest
-    - 同步后运行 `node <skills仓库>/scripts/check-doc-governance.mjs --root <目标项目根>`：门面 H1 含文件名词、正文不重名、归位与导航双向核对由它判（未接线先用 `node <skills仓库>/scripts/init-doc-governance.mjs <目标项目根>`）
+    - 同步后按「索引与漂移收口」核对门面 H1 含文件名词、正文不重名、归位与导航双向可达
 
     **术语源头优先**：新增或替换术语、口径、变量名映射时，先补 `TERMINOLOGY-AND-NAMING.md`、`Product-Spec.md` 和 `DEV-PLAN.md`，再补 Skill、README 和索引。
 
@@ -130,7 +130,7 @@ disable-model-invocation: true
     - 先更新 `DOC-MAP.md`、Product-Spec、DEV-PLAN 这类源头文档
     - 再更新对应模块 `INDEX.md`
     - 再更新面向用户或维护者的说明文档
-    - 如改了 Skill、Hook、主控文档，最后运行同步脚本生成镜像
+    - 如改了 Skill、Hook、主控文档，仅在存在对应脚本且已获写入授权时生成镜像；缺失时记录待同步范围
     - 如果只是 T0 低风险错字、注释、纯说明文字，明确记录“不需要文档同步”，不强制补无意义文档
 
     **第四步：验证**
@@ -139,11 +139,11 @@ disable-model-invocation: true
     - 检查 `.vibe-docs.json.interfaceContracts` 指向的文件是否存在；如果本轮新增或修改 API route、typed client path、fetch wrapper、service/public entry、server action、IPC / event 或 schema，运行**目标项目自己的**接口契约门禁（存在则按其 README / 治理文档登记的命令跑），文档证据需覆盖 scanner roots、event / publicEntry pattern、raw network allowlist 与统一 client 复用边界；本包不下发该扫描器，缺失时明确说「未验证」而不是跳过
     - 检查启用的任务胶囊：`任务状态.json` 与同目录的需求摘录／实现计划／研究记录是否齐全且与本批范围一致（本包不下发胶囊生成器，按 `references/document-surfaces.md` 的胶囊字段清单逐项人工核）
     - 检查 Critical / Important 是否为 `reverified` 或有用户明确 accepted-risk，Minor 是否已修复或明确裁决；检查 Review Receipt 的 diff 范围 / hash 与当前变更一致
-    - 检查 target runtime managed block 是否通过 `node <skills仓库>/tools/init-target-runtime.mjs <目标项目根目录> --skills-root <skills仓库> --check`
+    - 已接入或本轮需接入时，用 `node "<skills-root>/skills/event/experience-elevator/tools/init-target-runtime.mjs" "<target-root>" --skills-root "<skills-root>" --check` 复查受管块。两个占位符分别指含总入口 `SKILL.md` 的共享包或源码仓库根、目标项目根。初始化或升级先换为 `--dry-run` 预览，获授权后分别用 `--write` 或 `--upgrade`，再 `--check`。遇到冲突先核对用户改动；工具缺失记「未验证」，禁止手写受管块
     - 检查 UI / token / 组件变更是否同步目标项目设计令牌、组件盘点、复审报告、UI 治理报告和 UI 包 README；如执行 UI root 决策或迁移删除，确认已记录候选、取舍、unused 证明和 rollback；如目标项目有 `tools/check-ui-reuse.mjs` 或设计系统复用门禁，运行对应脚本
     - 如新增门禁或脚本，运行对应验证脚本
     - 如改了术语门禁顺序，确认口径为 `minimal-quality -> structural -> terminology -> doc-sync`
-    - 如本次改动涉及术语、口径、命名规则或一致性校验，跑口径账本：`node <skills仓库>/scripts/check-caliber-ledger.mjs --root <目标项目根> --report` 看全貌，`--staged` 口径由目标项目的提交门禁执行（未接线的项目用 `node <skills仓库>/scripts/init-caliber-ledger.mjs <目标项目根>` 接线）；目标项目若另有术语一致性脚本，按其自己的路径跑
+    - 涉及术语、口径、命名规则或一致性校验时按「索引与漂移收口」核对口径账本和术语，`--staged` 由目标项目已接入的提交门禁执行
     - 记录本次已同步的文档面和残余限制
 
 [信息充足度判断]
@@ -176,12 +176,11 @@ disable-model-invocation: true
 
         第四步：执行验证
             - 运行相关脚本或最小 smoke test
-            - 如改了 Skill、Hook 或主控文档，执行同步脚本
-            - 改动触到已入账口径时跑 `node <skills仓库>/scripts/check-caliber-ledger.mjs --root <目标项目根>`，红则同批补齐镜像，不留「改了真源、镜像还旧」过验收
+            - 按「同步策略」核对镜像与已入账口径，未同步项和缺失证据逐条列出，修复后复查
 
     [工作流程（审计模式）]
         第零步：漂移预检
-            - 目标项目存在 `.vibe-docs.json` 时，先按 manifest 列出各文档面体积与装载策略；再运行 `node <skills仓库>/scripts/check-caliber-ledger.mjs --root <目标项目根> --report` 拿已入账口径的红清单，运行 `node <skills仓库>/scripts/check-doc-governance.mjs --root <目标项目根>` 拿命名与归位的 error 清单
+            - 目标项目存在 `.vibe-docs.json` 时，先按 manifest 列出受影响文档面体积与装载策略；再按「索引与漂移收口」列出已入账口径、命名与归位问题
             - 目标项目若已接入自己的文档索引指纹或体积预算门禁，按其治理文档登记的命令补跑；本包不下发那些工具
             - 本分发包审计时，检查 `CLAUDE.md`、`AGENTS.md`、`DOC-MAP.md`、`README.md` 是否超出热路径合理体积（单文档 ~6k tokens 报警）
             - 有膨胀文档时：优先建议归档历史 Phase、已完成需求或老版本计划，而不是继续在同一文档里追加

@@ -9,6 +9,15 @@ Choose one operation from the requested result:
 
 An ordinary local spacing, copy, clipping, or state correction with no new design artifact may stay on the lightweight path owned by `engineering-execution.md` without materializing a new prototype. Any new or materially changed visible element still consumes Delivery Shape Lock v3 before code. Skipping prototype generation does not bypass that contract. Once the task generates a design artifact or treats one as the implementation source, this lifecycle also applies.
 
+## 看图定需求
+
+仅在用户明确要求通过原型澄清需求或继续已启用的同轮探索时，按 `prototype` 流程执行：
+
+1. 先核对需求、设计约束、现有画布和历史版本，明确谁在什么场景下看图决定什么。可以画局部探索稿，标明已确认事实与待验证假设，遵守项目的前置确认。
+2. 每轮开始和交接时回读画布，对照上版归档。发现未记录的手改或并发修改，先保留现场、补记可核对的差异。动机不明标待确认，冲突时先问一个影响结果的问题。复用母件和设计工具规则。完整出稿走正式设计流程。
+3. 每次有变动按下文归档实际画稿和版本索引，记下修改前后、依据、影响、待决项和确认状态，保留否决理由与旧定稿。核对画布、产物和记录，再给用户看图。缺项标未验证，无变化沿用原版。
+4. 纯视觉调整记入版本历史。功能、交互、范围或验收变化先标待确认，确认后同步需求、设计与验收，按统一包 `skills/product/product-spec-builder/references/workflow-iteration.md` 记录变更。交接标明当前稿、已批准版和下一问。试稿、定稿与开发分别核对授权。
+
 ## Project UI Context Gate
 
 No UI design may begin in isolation from the project that will receive it.
@@ -83,7 +92,7 @@ The schema is `sliver-ui-prototype/v2`:
 - `approved_version`: `pending` or one immutable version that completed the recorded approval transition. It may differ from `active_version` when a newer revision is being explored.
 - `approval_mode`: `pending: <reason> | explicit: <evidence-ref> | continuous: <original-request-evidence-ref>` for the exact `approved_version`.
 - `approval_evidence`: `pending` or a version-scoped record containing the approved version, durable authorization reference, compatible constraint-review reference, and recorded timestamp. The invariant is: approval evidence is version-scoped and cannot authorize another version.
-- `implementation_version`: `pending` or the exact `approved_version` selected for implementation. `implementation_status` belongs only to this version.
+- `implementation_version`: `pending` or the version selected while it was the recorded `approved_version`. `implementation_status` belongs only to this version. A later approval may leave this historical binding in place until the switch is authorized.
 - `implementation_status`: `not_started | in_progress | verified | partial | blocked` for the exact `implementation_version`; before one is selected it remains `not_started` with `implementation_version: pending`.
 
 Every version history row owns that version's artifact manifest, constraint review, approval record, and implementation linkage. The artifact manifest is the only artifact inventory. Each entry records surface, state, viewport, theme, path, and SHA-256. Use `not_applicable` only for a dimension that genuinely does not apply; do not invent desktop/mobile pairs, themes, device classes, or states to fill a template. Manifest paths must stay inside the version directory, and the digest must match the recorded file.
@@ -92,10 +101,14 @@ Allowed transitions are:
 
 1. Create or revise: create the next immutable directory, set it as `active_version`, set its `prototype_status` to `draft`, and leave any earlier `approved_version` and `implementation_version` explicit and unchanged.
 2. Request review: change only the active version from `draft` to `in_review` after its real artifacts, manifest, context, and constraint-review evidence exist.
-3. Approve: after compatible constraint review, atomically set the active version to `approved`, bind `approved_version`, `approval_mode`, and version-scoped `approval_evidence` to that same version, and keep implementation unstarted. If this replaces an earlier approved version, retain its immutable evidence and mark only its version-history row `superseded`; do not move an existing `implementation_version`. Explicit and continuous authorization use this same transition.
-4. Begin implementation: bind `implementation_version` to the exact `approved_version`, then change only that version's `implementation_status` to `in_progress`.
+3. Approve: after compatible constraint review, atomically set the active version to `approved`, bind `approved_version`, `approval_mode`, and version-scoped `approval_evidence` to that same version. Preserve the existing `implementation_version` and `implementation_status` together, including their history. Only an unbound implementation starts as `pending` / `not_started`. Retain previous approval evidence and mark only the replaced approval's history row `superseded`. Explicit and continuous authorization use this same transition.
+4. Begin or switch implementation: after the scope check below, record the old binding, status and evidence in its history row, bind `implementation_version` to the exact `approved_version` and set the new status to `in_progress` together. Resuming the same version preserves its progress.
 5. Close implementation: change that implementation version to `verified`, `partial`, or `blocked` from fresh evidence; a later draft does not move this status to itself.
 6. Reject or supersede: record the reason against the affected version. Superseding an old approved version requires a newly approved replacement; creating a draft alone does not revoke or inherit approval.
+
+Plan against `approved_version` and the approved spec. Once work begins, recover the plan, code and acceptance evidence against `implementation_version`. Keep draft differences out of these three even when `active_version` is newer. Check the version manifest and approval evidence on every handoff. If the selected artifact is unavailable, use its verified archive or pause its dependent work.
+
+When a new approval differs from the planned or bound version, pause affected work and acceptance. Compare functionality, cost, risk, acceptance criteria, required retests and implementation authorization with the approved spec and original scope. Reuse valid decisions. Resolve only material gaps with the user. Update the affected spec and plan, flag stale results and verify scope before binding the replacement. Never apply evidence for the old version to changed behavior. Independent work may continue.
 
 Only the recorded `approved_version` can authorize implementation. An approved version must not be overwritten; create the next vNNN directory for every revision and retain earlier evidence. A draft, in-review, rejected, superseded, or merely newer image is not an implementation source.
 
@@ -113,7 +126,7 @@ Ask one product-visible question only when there is a material conflict: both tr
 
 ## Implement Operation
 
-Before code, verify that the selected source is the recorded `approved_version`, bind `implementation_version` to that exact version, then read the current implementation owners again. A design image does not override newer project truth.
+Before code, verify the selected source and implementation authorization under the transition rules above. Check `implementation_version` against `approved_version`, then read the current implementation owners again. A design image does not override newer project truth.
 
 Run this sequence:
 
@@ -179,7 +192,7 @@ Stop design or implementation when any item is true:
 
 - existing project UI truth was not inspected;
 - a generated prototype is not indexed and versioned under the selected truth root;
-- implementation points to anything other than the recorded approved version;
+- affected implementation or acceptance would proceed without a matching approved version, verified artifact and authorized scope;
 - an approved artifact is about to be overwritten;
 - design-to-code implementation would begin while component or asset boundaries are unresolved;
 - the implementation would flatten interactive UI into images;

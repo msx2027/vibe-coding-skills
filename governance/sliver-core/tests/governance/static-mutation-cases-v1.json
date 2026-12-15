@@ -1159,7 +1159,7 @@
       "path": "scripts/runtime_governance_contract.py",
       "replacements": [
         {
-          "old": "        if verdict in {\"sandbox_ready\", \"release_ready\"} and not (\n            money_complete and protected_complete\n        ):\n",
+          "old": "        if not (money_complete and protected_complete):\n",
           "new": "        if False:\n"
         }
       ],
@@ -1811,8 +1811,8 @@
       "path": "SKILL.md",
       "replacements": [
         {
-          "old": "Use subagents only for independent read-only audits, reviews, or diagnoses when they materially improve speed or evidence. Subagents never write implementation:",
-          "new": "Use subagents only for independent read-only audits or disjoint implementation ownership when they materially improve speed or evidence. Subagents may write implementation:"
+          "old": "explicit user authorization for development subagents in this project",
+          "new": "a general preference for delegation"
         }
       ],
       "gate": {
@@ -1824,7 +1824,7 @@
           1
         ],
         "output_contains": [
-          "missing required execution term: Subagents never write implementation"
+          "missing required execution term: explicit user authorization for development subagents in this project"
         ]
       }
     },

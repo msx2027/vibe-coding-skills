@@ -16,7 +16,7 @@
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -25,7 +25,8 @@ import { TARGET_RUNTIME_BLOCK_VERSION, planTargetRuntimeUpdate, renderBody } fro
 
 const selfDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(selfDir, '..');
-const tool = join(repoRoot, 'skills', 'event', 'experience-elevator', 'tools', 'init-target-runtime.mjs');
+const runtimePath = 'skills/event/experience-elevator/tools/init-target-runtime.mjs';
+const tool = join(repoRoot, runtimePath);
 
 const TARGETS = [
   { file: 'AGENTS.md', runtime: 'Codex', entry: 'AGENTS.md' },
@@ -70,10 +71,15 @@ function planFor(file) {
 }
 
 function cli(...flags) {
-  const r = spawnSync('node', [tool, root, '--skills-root', repoRoot, ...flags], {
+  return runCli(tool, root, '--skills-root', repoRoot, ...flags);
+}
+
+function runCli(script, target, ...flags) {
+  const r = spawnSync(process.execPath, [script, target, ...flags], {
     encoding: 'utf8',
-    cwd: repoRoot,
+    cwd: root,
   });
+  if (r.error) throw r.error;
   return { code: r.status, out: `${r.stdout ?? ''}${r.stderr ?? ''}`, json: (() => {
     try {
       return JSON.parse(r.stdout);
@@ -84,6 +90,161 @@ function cli(...flags) {
 }
 
 const FUTURE_VERSION = String(Number(TARGET_RUNTIME_BLOCK_VERSION) + 99);
+
+// 共享包只投影技能与清单。明确从隔离目录启动，避免误用源码仓库的兼容入口。
+function sharedFixture() {
+  const skills = join(root, '共享 包');
+  const target = join(root, '用户 项目');
+  const script = join(skills, runtimePath);
+  const manifest = join(skills, 'shared-projection-manifest.json');
+  const id = 'experience-elevator';
+  mkdirSync(target);
+  cpSync(dirname(tool), dirname(script), { recursive: true });
+  cpSync(join(repoRoot, 'SKILL.md'), join(skills, 'SKILL.md'));
+  const outputSha256 = createHash('sha256').update(readFileSync(script)).digest('hex');
+  writeFileSync(manifest, JSON.stringify({
+    schema: 'feisheng-shared-runtime-projection/v1',
+    host: 'shared-neutral',
+    projectEntry: { path: 'SKILL.md', unique: true },
+    accepted: [{ id, status: 'accepted-event', files: [runtimePath] }],
+    files: [{ id, path: runtimePath, outputSha256 }],
+  }));
+  return { skills, target, script, manifest };
+}
+
+test('共享包独立运行：预览只读，授权写入、升级、复查均可用，用户配置与块外内容保留', () => {
+  const { skills, target, script } = sharedFixture();
+  const run = (mode) => runCli(script, target, '--skills-root', skills, mode, '--json');
+  const read = (file) => readFileSync(join(target, file), 'utf8');
+  const prefix = '# 用户规则\r\n\r\n保持原有内容\r\n';
+  const suffix = '\r\n用户备注\r\n';
+  const docs = '{"schemaVersion":2,"productSpec":"原需求.md"}\r\n';
+  writeFileSync(join(target, 'AGENTS.md'), prefix);
+  writeFileSync(join(target, '.vibe-docs.json'), docs);
+  const preview = runCli(script, target, '--dry-run', '--json');
+  assert.equal(preview.code, 0, preview.out);
+  assert.equal(preview.json.skillsRoot, skills);
+  assert.equal(preview.json.summary.changes, 3);
+  assert.deepEqual(readdirSync(target).sort(), ['.vibe-docs.json', 'AGENTS.md']);
+  assert.equal(read('AGENTS.md'), prefix);
+
+  const written = run('--write');
+  assert.equal(written.code, 0, written.out);
+  const registry = JSON.parse(read(RUNTIME_REGISTRY_FILE));
+  assert.ok(read('AGENTS.md').startsWith(prefix));
+  for (const { file } of TARGETS) {
+    assert.ok(read(file).includes(`node "<skills-root>/${runtimePath}" "<target-root>" --skills-root "<skills-root>" --upgrade`));
+    assert.equal(registry.runtimeBlocks[file].source, runtimePath);
+  }
+  registry.userPreferences = { locale: 'zh-CN' };
+  registry.runtimeBlocks['AGENTS.md'].userNote = '保留备注';
+  registry.runtimeBlocks['custom.md'] = { kind: 'local' };
+  writeFileSync(join(target, RUNTIME_REGISTRY_FILE), JSON.stringify(registry));
+  const old = blockOf(TARGETS[0], String(Number(TARGET_RUNTIME_BLOCK_VERSION) - 1), '旧版规则');
+  writeFileSync(join(target, 'AGENTS.md'), prefix + old + suffix);
+  assert.equal(run('--check').code, 1);
+  const upgraded = run('--upgrade');
+  assert.equal(upgraded.code, 0, upgraded.out);
+  assert.equal(read('AGENTS.md'), prefix + blockOf(TARGETS[0], TARGET_RUNTIME_BLOCK_VERSION, renderBody(TARGETS[0], skills)) + suffix);
+  assert.equal(read('.vibe-docs.json'), docs);
+  const next = JSON.parse(read(RUNTIME_REGISTRY_FILE));
+  assert.deepEqual(next.userPreferences, registry.userPreferences);
+  assert.equal(next.runtimeBlocks['AGENTS.md'].userNote, '保留备注');
+  assert.deepEqual(next.runtimeBlocks['custom.md'], registry.runtimeBlocks['custom.md']);
+  const checked = run('--check');
+  assert.equal(checked.code, 0, checked.out);
+  assert.equal(checked.json.summary.changes, 0);
+});
+
+test('共享包拒绝写入自身、冲突块及未登记的脚本，预览和写入给出一致失败状态', () => {
+  const { skills, target, script, manifest } = sharedFixture();
+  const run = (mode) => runCli(script, target, '--skills-root', skills, mode, '--json');
+  const self = runCli(script, skills, '--write', '--json');
+  assert.equal(self.code, 2, self.out);
+  assert.match(self.json.error, /package root/);
+  assert.ok(!existsSync(join(skills, 'AGENTS.md')));
+  const tampered = docOf(TARGETS[0], TARGET_RUNTIME_BLOCK_VERSION, '原文').replace('原文', '用户改动');
+  writeFileSync(join(target, 'AGENTS.md'), tampered);
+  for (const mode of ['--dry-run', '--upgrade']) {
+    const result = run(mode);
+    assert.equal(result.code, 1, result.out);
+    assert.equal(result.json.ok, false);
+    assert.match(result.out, /checksum mismatch/);
+  }
+  const invalid = JSON.parse(readFileSync(manifest, 'utf8'));
+  invalid.files[0].outputSha256 = '0'.repeat(64);
+  writeFileSync(manifest, JSON.stringify(invalid));
+  assert.match(run('--write').json.error, /Invalid skills root/);
+  invalid.files = [];
+  writeFileSync(manifest, JSON.stringify(invalid));
+  assert.match(run('--write').json.error, /Invalid skills root/);
+  writeFileSync(manifest, '{');
+  assert.match(run('--write').json.error, /Invalid skills root/);
+  rmSync(manifest);
+  assert.match(run('--write').json.error, /Invalid skills root/);
+  assert.deepEqual(readdirSync(target), ['AGENTS.md']);
+  assert.equal(readFileSync(join(target, 'AGENTS.md'), 'utf8'), tampered);
+});
+
+test('混用其他版本的生成器时不能代表共享包预演或写入', () => {
+  const { skills, target, script, manifest } = sharedFixture();
+  const installed = readFileSync(script, 'utf8').replace(
+    `TARGET_RUNTIME_BLOCK_VERSION = "${TARGET_RUNTIME_BLOCK_VERSION}"`,
+    `TARGET_RUNTIME_BLOCK_VERSION = "${Number(TARGET_RUNTIME_BLOCK_VERSION) - 1}"`,
+  );
+  writeFileSync(script, installed);
+  const record = JSON.parse(readFileSync(manifest, 'utf8'));
+  record.files[0].outputSha256 = createHash('sha256').update(installed).digest('hex');
+  writeFileSync(manifest, JSON.stringify(record));
+  assert.equal(runCli(script, target, '--dry-run').code, 0);
+  for (const mode of ['--dry-run', '--write']) {
+    const result = runCli(tool, target, '--skills-root', skills, mode, '--json');
+    assert.equal(result.code, 2, result.out);
+    assert.match(result.json.error, /Invalid skills root/);
+  }
+  assert.deepEqual(readdirSync(target), []);
+});
+
+test('上次装配未完成时，预演和复查也要报告遗留事务', () => {
+  const { target, script } = sharedFixture();
+  assert.equal(runCli(script, target, '--write').code, 0);
+  const journal = join(target, '.vibe-runtime-setup.json');
+  writeFileSync(journal, '{}');
+  for (const mode of ['--dry-run', '--check', '--upgrade']) {
+    const result = runCli(script, target, mode, '--json');
+    assert.notEqual(result.code, 0, mode);
+    assert.equal(result.json.ok, false);
+    assert.match(result.out, /\.vibe-runtime-setup\.json/);
+    assert.equal(readFileSync(journal, 'utf8'), '{}');
+  }
+});
+
+test('受管块恢复两种执行光标并沿用规格、授权和重构基线规则', () => {
+  for (const target of TARGETS) {
+    const rules = renderBody(target, repoRoot);
+    assert.ok(/完成证据.*测试分支.*适用.*回执/.test(rules), target.file);
+    assert.ok(/普通 T2.*自检/.test(rules), target.file);
+    assert.ok(/复杂.*高风险.*必须.*独立/.test(rules), target.file);
+    assert.ok(/高影响.*任一.*至少.*独立双审/.test(rules), target.file);
+    assert.ok(/Phase 收口.*累计.*最高.*跨任务/.test(rules), target.file);
+    assert.ok(!/Phase 收口或|与两个 stage receipt/.test(rules), target.file);
+    assert.ok(/重复校验.*兜底.*重试.*根因/.test(rules), target.file);
+  }
+  const body = renderBody(TARGETS[0], repoRoot);
+  const pattern = body.match(/继续任务探针.*?rg -n --max-count \d+ "([^"]+)"/)?.[1];
+  assert.ok(pattern);
+  for (const file of [
+    'dev-builder/templates/project-scaffolds/_target-docs/docs/plans/执行光标.md.template',
+    'dev-planner/templates/current-execution-template.md',
+  ]) {
+    const cursor = readFileSync(join(repoRoot, 'skills/product', file), 'utf8');
+    const fields = cursor.match(new RegExp(pattern, 'gm')) || [];
+    assert.ok(fields.some(field => /状态|Status/.test(field)), file);
+    assert.ok(fields.some(field => /下一步|Resume Next Step/.test(field)), file);
+  }
+  assert.match(body, /继续任务探针.*currentExecution.*授权.*验收节点/);
+  assert.match(body, /规格修订.*RED.*纯重构.*基线/);
+});
 
 // ---------- D1：方向判据 ----
 
@@ -257,7 +418,7 @@ test('D4 判定失败的块不得被写成本代版本：登记照抄上一轮�
   const live = liveChecksums();
   const recorded = {
     'AGENTS.md': { kind: 'target-runtime', version: '25', checksum: 'a'.repeat(64), source: 'tools/init-target-runtime.mjs', updatedAt: RECORDED_AT },
-    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: 'tools/init-target-runtime.mjs', updatedAt: RECORDED_AT },
+    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: runtimePath, updatedAt: RECORDED_AT },
   };
   // 让 AGENTS.md 的判定失败且拿不出可信 checksum：同名目录使路径检查直接抛错
   rmSync(join(root, 'AGENTS.md'));
@@ -278,7 +439,7 @@ test('D4 判定失败的块不得被写成本代版本：登记照抄上一轮�
 test('D4 从未装过的文件判定失败时不得凭空造条目', () => {
   const live = liveChecksums();
   writeRegistry({
-    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: 'tools/init-target-runtime.mjs', updatedAt: RECORDED_AT },
+    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: runtimePath, updatedAt: RECORDED_AT },
   });
   rmSync(join(root, 'AGENTS.md'));
   mkdirSync(join(root, 'AGENTS.md'));
@@ -293,7 +454,7 @@ test('D4 对照：同一夹具把失败换成正常升级时 registry 必须真�
   const lower = String(Number(TARGET_RUNTIME_BLOCK_VERSION) - 1);
   const recorded = {
     'AGENTS.md': { kind: 'target-runtime', version: lower, checksum: 'a'.repeat(64), source: 'tools/init-target-runtime.mjs', updatedAt: RECORDED_AT },
-    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: 'tools/init-target-runtime.mjs', updatedAt: RECORDED_AT },
+    'CLAUDE.md': { kind: 'target-runtime', version: TARGET_RUNTIME_BLOCK_VERSION, checksum: live['CLAUDE.md'], source: runtimePath, updatedAt: RECORDED_AT },
   };
   rmSync(join(root, 'AGENTS.md'));
   mkdirSync(join(root, 'AGENTS.md'));

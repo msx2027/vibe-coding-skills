@@ -4,14 +4,14 @@ This file is the single owner of strict TDD execution, test-quality review, exte
 
 ## Strict TDD Protocol For T2
 
-1. State the observable behavior and enforcing owner boundary.
-2. Write the smallest test that fails only when that behavior is missing or wrong.
+1. Select one SDD acceptance case and its enforcing owner boundary.
+2. Reuse or write the smallest test that fails only when that behavior is missing or wrong.
 3. Run it and confirm a real test fails for the expected behavioral reason, not syntax, fixture, import, environment, or mock setup. If it passes, prove the behavior exists or fix the path/assertion; no meaningful expected RED means no owner edit.
 4. Make the minimum production change and minimum owner-layer change at the real owner; add no test-only API, flag, branch, or getter.
 5. Run the same test and observe GREEN.
-6. Run mapped neighboring tests and the relevant package/contract/integration suite, treat new failures as regression evidence, and refactor only while green.
+6. Run mapped neighboring tests and the relevant package/contract/integration suite. Refactor only while green and rerun after refactoring.
 
-If code predates classification, do not overwrite user work or claim historical TDD; this recovery is not permission for the current agent to implement first. Preserve the dirty tree. Use a pre-fix revision, reverse patch, or focused mutation only in a temporary copy, isolated worktree, test process, or reversible sandbox that cannot overwrite user hunks, reset the active tree, mutate production data, or touch live state. Otherwise mark RED/process evidence `未验证` and add the strongest honest regression gate.
+If you implemented first, undo only your own safely separable changes from this turn and restart at RED. Stop if ownership overlaps. Preserve pre-existing work. For inherited code, check a pre-fix revision or focused mutation only in a temporary copy, isolated worktree, test process, or reversible sandbox free of live effects. Mark historical RED `未验证` and retain current regression evidence.
 
 ## Test Quality Gate
 
@@ -51,4 +51,4 @@ Choose the lowest credible layer: unit/property for deterministic owner logic; c
 
 Retain the chosen `T0`-`T4` level and reason; pre-change RED/baseline or explicit `未验证`; tests, fixtures, scripts, or acceptance paths used; narrow and regression results; discovery count when filtering could run zero tests; required UI/API/database/security/live evidence; and remaining unverified risk.
 
-Validation must audit whether the original level was honest in both directions. Do not recreate a fake historical RED during final review. If a protected-boundary or new-shared-contract change was classified below `T2` to avoid TDD, mark the process evidence incomplete, add the best current regression protection, and report the violation. If an ordinary `D1` change with no protected lane, new shared contract, or declared strict project policy was forced into `T2`, or a new test file or framework was introduced into an owner that had none, report that as a process deviation too: it costs the user time without adding proof, and it hides which gates actually matter. Also confirm Runtime Boundary Verification ran when an entry changed; a green suite without it leaves the runtime plane `未验证`.
+Validate the original level against the current SDD acceptance cases and their evidence. Recheck affected cases after a spec change. Report missing RED or an unauthorized exception as incomplete process evidence and add the best current regression protection. Do not recreate a fake historical RED during final review. Confirm Runtime Boundary Verification ran when an entry changed. A green suite without it leaves the runtime plane `未验证`.

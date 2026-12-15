@@ -96,6 +96,7 @@ $lines += ('仅 `decisionPolicy.acceptedStatuses` = `' + ($acceptedStatuses -joi
 $lines += ''
 $lines += '| id | 来源 | 域 | 状态 | 可写（writeAuthority） | runtime 单位 | 文件 |'
 $lines += '|---|---|---|---|---|---|---|'
+$runtimeFileCount = 0
 foreach ($record in $runtime) {
     $authority = @()
     if ($record.PSObject.Properties.Name -contains 'writeAuthority' -and $null -ne $record.writeAuthority) {
@@ -108,8 +109,11 @@ foreach ($record in $runtime) {
         $bundleScope = [string]$record.bundle.scope
         $bundleCount = @($record.bundle.files).Count
     }
+    $runtimeFileCount += $bundleCount
     $lines += ('| `' + $record.id + '` | ' + $record.source + ' | ' + $record.domain + ' | ' + $record.status + ' | ' + $authorityText + ' | `' + $bundleScope + '` | ' + $bundleCount + ' |')
 }
+$lines += ''
+$lines += ('运行时文件合计 **' + $runtimeFileCount + '**。')
 $lines += ''
 if ($catalog.PSObject.Properties.Name -contains 'bundlePolicy' -and $null -ne $catalog.bundlePolicy) {
     $lines += 'runtime 单位策略：`directory` = 以 `skills/<group>/<id>/` 整个导入目录为 runtime 单位（文件清单在生成时枚举并逐文件记 sha256，是显式白名单）；`file` = 只投影记录自身文件（如控制面 `governance/sliver-core/SKILL.md`，那棵树的其余部分不是技能内容）。真源：`SKILL-CLASSIFICATION.json` 的 `runtimePromotionPolicy.bundlePolicy`。'

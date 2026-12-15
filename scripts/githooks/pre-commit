@@ -19,6 +19,7 @@
 #    真源锚点三类常驻断言全量跑（毫秒级），另按暂存面列出触达条目＝「改真源须同批同步镜像」的清单。
 #    账本 tools/caliber-ledger.json 是这些口径的唯一登记处；钩子只阻断＋列清单，不代改文件。
 #
+# 4) 提交快照：受管文件有变化时核对本次索引的登记、目录、正文。post-commit 再读提交对象。
 # 逃生门：git commit --no-verify（须在提交说明注明原因）。
 root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
   echo "错误：无法确定仓库根目录（git rev-parse --show-toplevel 失败）。" \
@@ -48,3 +49,4 @@ run_check() {
 run_check "密钥泄漏护栏（高置信命中即阻断）" node "$root/skills/product/hotspot-governor/tools/secret-scan.mjs" "$root" --staged
 run_check "提交关卡清单自检（声明与实现一致）" node "$root/scripts/githooks/pre-commit.test.mjs" "$root"
 run_check "口径账本断言（禁出／镜像同步／锚点自检）" node "$root/scripts/check-caliber-ledger.mjs" --root "$root" --staged
+run_check "提交快照（登记、生成物与正文一致）" node "$root/scripts/githooks/check-commit-snapshot.mjs" --staged

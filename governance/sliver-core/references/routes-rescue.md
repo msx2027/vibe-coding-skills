@@ -43,6 +43,8 @@ Invalid:
 
 ## `报错救援`
 
+If user data, orders, capacity or entitlements may already be affected, start with Business recovery in `effect-recovery-gates.md`. Establish impact and address ongoing loss before routine diagnosis. Reproduce in isolation and use the recovery check below after repair.
+
 Goal: stop repeated AI patching and find the first failing boundary.
 
 Use this when the user reports an error, an AI fix loop, a broken start/build/deploy, or a feature that worked before and now fails.
@@ -94,6 +96,19 @@ Invalid:
 - Declaring fixed without rerunning the failing path.
 - Hiding repeated failures.
 - Guessing dependency/framework/runtime behavior without current upstream evidence or an explicit `未验证`.
+
+### Incident recovery check
+
+Use existing incident and handoff records. The coordinator independently checks the affected time window, environment, actual running revision and authoritative transactions (including successful charges without local orders). Compare outcomes after recovery, including delayed or duplicated events. For paid operations follow `monetization-and-entitlements.md`. Record only opaque case IDs and redacted evidence anchors.
+
+```text
+python -B "<sliver-runtime-root>/scripts/runtime_governance_contract.py" --kind recovery --record <record.json> --context <host-context.json>
+```
+
+- Record fields are `schema` = `sliver-incident-recovery/v1`, `incident_id`, `environment`, `source_revision`, incident `owner` and `items` keyed by affected ID. Every item has `status` (`resolved` or `pending`) and a unique `evidence_ref` pointing to its own result or last known discrepancy. Each pending item also needs `owner`, `due` (ISO 8601 with time zone) and `next_check` specifying the next action and required proof. Escalate overdue or unassigned work.
+- Build the separate context from checked sources, never from the proposed result. Use `expected_incident_id`, `expected_environment`, `expected_source_revision`, `expected_items` (same ID set, each with verified `status` and `evidence_ref` only) and `checks`. An empty set needs proof of zero impact to close. Compare each actual resolution to the approved business outcome and verify evidence contents before counting it.
+- In `checks`, record `scope` (complete impact set), `authority` (verify the prior authorization for each controlled action, or document why none was needed), `contained` (loss stopped), `cause` (cause confirmed and original failure retested), `new_journey` (new business operation and resulting data) and `observation` (agreed interval completed with no recurrence). Each uses `status` = `collected` with nonempty `evidence_refs` for verified success, or `failed` / `unverified` with an empty list. Each passed check needs at least one result anchor distinct from all other checks and individual items. Different sections in one report work. When any check is incomplete add record-level `follow_up` with `due` and `next_check` for the incident owner. Omit it once all checks pass.
+- Keep the receipt's `incident_id`, `environment` and `source_revision` with the verdict. Only exit 0 with `verdict=recovered` supports recovery in the checked environment. A drill proves only the simulated outcome. Exit 2 with `verdict=open` reports pending count and incomplete checks. Invalid or missing inputs, other failures or a skipped check leave recovery unverified. Correct the record or hand off. Keep repair deployment, controlled actions and production claims within their own authority.
 
 ## `AI债务体检`
 

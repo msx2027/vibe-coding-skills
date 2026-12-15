@@ -64,10 +64,12 @@ Additionally check:
 - API request/response, status, and error-shape evidence for contract work.
 - Official/provider contract, sandbox/callback, failure, quota, and redacted-log evidence for third parties.
 - Existing core-flow regression and release implications.
+- At the first usable milestone for each core promise, verify its highest-loss credible counterexample and recovery with actual final state. Bind the agreed cases via `expected_recovery_pairs` in `routes-release.md`. Check before real exposure or charging if earlier. An unrelated error test cannot fill this gap.
+- Before declaring a product ready for use, including free and offline self-use, verify the same artifact's real workflow, recovery and data results, independent review of code boundaries and error handling, and affected regressions. Use the `--kind release` verdict in `routes-release.md` for that delivery scope. Internal stage checks alone do not declare product readiness.
 
 ### Design Fidelity Check
 
-For implementation governed by `ui-design-lifecycle.md`, verify more than visual similarity. Check the implementation source is the recorded approved version; text and controls use real semantics; current components, tokens, icons, layout owners, and framework conventions were reused; asset boundaries and transparency are correct; every supported theme and affected viewport works; and applicable loading, empty, error, disabled, hover, focus, retry, and refresh states are present.
+For implementation governed by `ui-design-lifecycle.md`, verify more than visual similarity. Verify the artifact and scope of `implementation_version` against `approved_version` under the lifecycle transition rules. Keep draft work outside acceptance and pause affected checks during a version mismatch. Check that text and controls use real semantics; current components, tokens, icons, layout owners, and framework conventions were reused; asset boundaries and transparency are correct; every supported theme and affected viewport works; and applicable loading, empty, error, disabled, hover, focus, retry, and refresh states are present.
 
 Reject a whole-image page, screenshot slicing, transparent hotspots, baked-in text or controls, white-box icon crops, a parallel component system, or light-only constants in a themed project. Pixel or screenshot comparison proves only part of the visual plane; it cannot prove real semantics, reuse, interaction, accessibility, data truth, or asset boundaries.
 

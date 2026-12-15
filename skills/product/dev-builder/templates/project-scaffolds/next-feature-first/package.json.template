@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "check:docs": "node -e \"const run=(p,...a)=>{if(!require('fs').existsSync(p)){console.log('[skip] '+p+' 未随本包脚手架分发');return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}};run('tools/build-target-doc-index.mjs','.','--check');run('tools/check-target-doc-drift.mjs','.','--quick','--strict');run('tools/check-lifecycle-doc-budget.mjs','.','--strict')\"",
-    "check:health": "npm run check:docs && node -e \"const p='tools/vibe-health-check.mjs';((p,...a)=>{if(!require('fs').existsSync(p)){console.log('[skip] '+p+' 未随本包脚手架分发');return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}})(p,'.','--profile','target','--level','quick')\"",
+    "check:docs": "node -e \"const run=(p,...a)=>{if(!require('fs').existsSync(p)){console.log('[未验证] '+p+' 缺少检查工具');if(process.argv[1]!=='build')process.exitCode=2;return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}};run('tools/build-target-doc-index.mjs','.','--check');run('tools/check-target-doc-drift.mjs','.','--quick','--strict');run('tools/check-lifecycle-doc-budget.mjs','.','--strict')\"",
+    "check:health": "npm run check:docs && npm run check:runtime-health",
+    "check:runtime-health": "node -e \"const p='tools/vibe-health-check.mjs';((p,...a)=>{if(!require('fs').existsSync(p)){console.log('[未验证] '+p+' 缺少检查工具');if(process.argv[1]!=='build')process.exitCode=2;return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}})(p,'.','--profile','target','--level','quick')\"",
     "check:api-contracts": "node -e \"const p='tools/check-api-contracts.mjs';((p,...a)=>{if(!require('fs').existsSync(p)){console.log('[skip] '+p+' 未随本包脚手架分发');return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}})(p,'.')\"",
     "check:hotspots": "node tools/check-hotspots.mjs .",
     "check:runtime-sync": "node -e \"const p='tools/check-runtime-sync.mjs';((p,...a)=>{if(!require('fs').existsSync(p)){console.log('[skip] '+p+' 未随本包脚手架分发');return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}})(p,'.')\"",
     "check:ui-reuse": "node -e \"const p='tools/check-ui-reuse.mjs';((p,...a)=>{if(!require('fs').existsSync(p)){console.log('[skip] '+p+' 未随本包脚手架分发');return}try{require('child_process').execFileSync('node',[p,...a],{stdio:'inherit'})}catch(e){process.exit(typeof e.status==='number'?e.status:1)}})(p,'.','--all')\"",
-    "build": "npm run check:health && next build",
+    "build": "npm run check:docs -- build && npm run check:runtime-health -- build && next build",
     "start": "next start"
   },
   "dependencies": {

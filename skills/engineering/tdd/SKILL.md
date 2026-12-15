@@ -19,9 +19,9 @@ Tests 应通过 public interfaces 验证 behavior，而不是 implementation det
 
 **Seam** 是你测试的 public boundary：可以观察 behavior、但不伸手进入内部的 interface。Tests 放在 seams 上，绝不针对 internals。
 
-**只测试预先认可的 seams。** 写任何 test 前，先写下要测试的 seams 并与用户确认。未经确认的 seam 不写 test。你无法测试所有东西；提前认可 seams，才能把测试精力放在 critical paths 和复杂 logic 上，而不是每个 edge case。
+**按已审查的规格选测试入口。** AI 根据已确认的用户场景、既有公开接口和契约选择能证明结果的最小测试位置，关联验收项及规格修订。只有预期结果或重大接口取舍仍有分歧时才问用户。
 
-询问："What's the public interface, and which seams should we test?"
+先复跑能准确暴露差异的用例，缺失时用现有框架、运行时或标准库补最小可重复测试。纯重构先记录全绿行为基线，改后用同一断言复验。
 
 当 interface 的形状本身就是问题所在时——module 该多深、seam 该放在哪里、interface 应该暴露什么——用 `skills/engineering/codebase-design/SKILL.md` 获取词汇。它是 module、interface、depth、seam、adapter、leverage 和 locality 这些术语的共享来源，是供查阅的 reference，而不是要运行的 session。
 
@@ -33,6 +33,6 @@ Tests 应通过 public interfaces 验证 behavior，而不是 implementation det
 
 ## Rules of the loop
 
-- **Red before green.** 先写 failing test，再只写足够让它通过的代码。不要预判未来 tests，也不要添加 speculative features；refactoring 属于 review stage（见 `skills/engineering/code-review/SKILL.md`）。
-- **Production code first = delete it.** 生产代码先于失败测试写出时，删除该实现并从 RED 重新开始，不保留作参考（与 dev-builder「严格 TDD 铁律」同一规则）。
+- **Red before green.** 新增或改变行为、修复缺陷时先实际运行测试，确认因目标差异失败，再做最小实现。全绿后才重构并复跑回归，按当前任务的 review profile 复用 `skills/engineering/code-review/SKILL.md` 的内部审查方法，传入本轮实际变更和测试证据。
+- **实现写早了。** 仅撤回能安全分离的本轮本人新增实现并从 RED 重来。保护用户、他人及历史改动，归属不清时暂停对账，禁止伪造失败证据。
 - **One slice at a time.** 每个 cycle 只处理一个 seam、一个 test、一个 minimal implementation。

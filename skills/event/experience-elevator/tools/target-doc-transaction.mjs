@@ -178,8 +178,11 @@ export function commitTargetTransactionPhases(root, options) {
   }
 }
 
-export function recoverTargetTransaction(root, journalPath) {
+export function recoverTargetTransaction(root, journalPath, { completeJournal } = {}) {
   const raw = readTargetText(root, journalPath);
+  // 只有调用方已核对并传回同一份事务时才补齐写入，默认仍按原顺序回滚。
+  const complete = typeof completeJournal === "string";
+  if (complete && raw !== completeJournal) throw new Error("transaction journal changed");
   if (raw === null) return { recovered: false, reason: "journal-missing" };
   const journal = JSON.parse(raw.replace(/^\uFEFF/u, ""));
   if (journal?.schemaVersion !== 1 || !Array.isArray(journal.operations)) {
@@ -190,12 +193,17 @@ export function recoverTargetTransaction(root, journalPath) {
     before: decode(item.beforeBase64),
     after: decode(item.afterBase64),
   }));
-  for (const operation of [...operations].reverse()) {
+  for (const operation of complete ? operations : [...operations].reverse()) {
+    const expectedContent = complete ? operation.before : operation.after;
+    const destination = complete ? operation.after : operation.before;
     const current = readTargetText(root, operation.file);
-    if (current === operation.before) continue;
-    if (current !== operation.after) throw new Error(`recover conflict: ${operation.file}`);
-    if (operation.before === null) removeExpectedFile(root, operation.file, operation.after);
-    else safeWriteTargetFile(root, operation.file, operation.before, { expectedContent: operation.after });
+    if (current === destination) continue;
+    if (current !== expectedContent) throw new Error(`recover conflict: ${operation.file}`);
+    if (destination === null) removeExpectedFile(root, operation.file, expectedContent);
+    else safeWriteTargetFile(root, operation.file, destination, { expectedContent });
+  }
+  if (complete && operations.some(op => readTargetText(root, op.file) !== op.after)) {
+    throw new Error("recovery readback failed");
   }
   removeJournal(root, journalPath, raw);
   return { recovered: true, files: operations.map((item) => item.file) };

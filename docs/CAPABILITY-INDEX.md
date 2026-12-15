@@ -28,7 +28,7 @@
 | `design-brief-builder` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 2 |
 | `design-maker` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 2 |
 | `design-system` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 12 |
-| `dev-builder` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 66 |
+| `dev-builder` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 70 |
 | `dev-planner` | vibe-coding-skills | product-or-checker | accepted-product | none | `directory` | 9 |
 | `diagnosing-bugs` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 2 |
 | `distill` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 1 |
@@ -61,6 +61,8 @@
 | `ui-ux-pro-max` | vibe-coding-skills | ui | accepted-ui | none | `directory` | 35 |
 | `wizard` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 2 |
 | `writing-for-agents` | mattpocock-skills | primitive | accepted-primitive | none | `directory` | 2 |
+
+运行时文件合计 **446**。
 
 runtime 单位策略：`directory` = 以 `skills/<group>/<id>/` 整个导入目录为 runtime 单位（文件清单在生成时枚举并逐文件记 sha256，是显式白名单）；`file` = 只投影记录自身文件（如控制面 `governance/sliver-core/SKILL.md`，那棵树的其余部分不是技能内容）。真源：`SKILL-CLASSIFICATION.json` 的 `runtimePromotionPolicy.bundlePolicy`。
 

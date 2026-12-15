@@ -45,6 +45,12 @@ jobs:
           ./scripts/verify.ps1 -RepositoryRoot $env:GITHUB_WORKSPACE
           if ($LASTEXITCODE -ne 0) { throw "verify.ps1 failed with exit code $LASTEXITCODE" }
 
+      - name: Verify the exact commit before packaging
+        shell: pwsh
+        run: |
+          node scripts/githooks/check-commit-snapshot.mjs --commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw "Commit snapshot check failed" }
+
       - name: Release package assembly (static candidate)
         shell: pwsh
         run: |

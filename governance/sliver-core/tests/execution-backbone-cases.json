@@ -328,9 +328,9 @@
       "T2` Strict TDD",
       "T3` Reproducible alternate gate",
       "T4` Isolated exploration",
-      "default to `T1`",
-      "follows the project's existing test posture",
-      "Removing an ordinary feature or surface is `T1`",
+      "Use SDD (spec-driven development)",
+      "Ordinary `D1` behavior requires RED before production code",
+      "Exceptions cannot waive protected requirements",
       "Affected-Test Mapping",
       "Runtime Boundary Verification",
       "入口已改，未实测",
@@ -505,7 +505,9 @@
       "explicitly requests stop and final",
       "stop new discovery",
       "bounded final",
-      "Subagents never write implementation",
+      "Subagents default to read-only",
+      "explicit user authorization for development subagents in this project",
+      "Reviewers remain independent and read-only",
       "do not wait for the user to name"
     ],
     "references/execution-liveness.md": [
@@ -595,8 +597,8 @@
       "All changes must start with a failing automated test",
       "Test Gate Classification is optional",
       "TDD is recommended when convenient",
-      "default to `T2`",
-      "A stable, deterministic behavior is added or changed"
+      "RED is welcome but not required",
+      "do not create a test file or introduce a framework for an ordinary change"
     ],
     "references/security.md": [
       "to the task's acceptance plan"
@@ -1102,11 +1104,13 @@
       "owner_files": [
         "references/testing-strategy.md"
       ],
-      "prompt": "只把按钮间距从 8px 改成 12px，不改交互",
+      "prompt": "只把这个组件内的按钮间距从 8px 改成 12px，不改交互，也没有可用的视觉自动化测试",
       "must_apply": [
         "Test Gate Classification",
         "`T0` Non-behavior verification",
-        "browser, screenshot"
+        "browser, screenshot",
+        "no usable automated visual check",
+        "a before baseline, same-path after evidence and side effects"
       ],
       "must_not_require": [
         "Do not create new automated test code"
@@ -1173,6 +1177,7 @@
       "must_apply": [
         "pure refactor",
         "passing characterization test",
+        "For pure refactoring, run the same passing baseline before and after",
         "characterization is a baseline, not a fabricated RED"
       ],
       "must_not_require": [
@@ -1197,16 +1202,16 @@
       "level_assertion": "`T1` Existing or characterization gate",
       "classification_terms": [
         "`T1` Existing or characterization gate",
-        "an ordinary `D1` behavior change lands in an owner with no protected boundary"
+        "an exact existing failure outside mandatory `T2` risk lanes"
       ],
       "owner_files": [
         "references/testing-strategy.md"
       ],
-      "prompt": "空邮箱也能提交，这个表单校验模块已经有一组测试，要保证不再回归",
+      "prompt": "空邮箱也能提交，现有的表单校验测试已稳定复现此错误，请修复",
       "must_apply": [
-        "follow the project's existing test posture",
-        "capture a real-entry reproduction",
-        "add a regression test when the owner already has a suite"
+        "Run and record the expected RED before production code",
+        "then GREEN, regression",
+        "Reuse that exact check under `T1` unless `T2` is mandatory"
       ],
       "must_not_require": [
         "the change is tiny"
@@ -1216,105 +1221,122 @@
           "file": "references/testing-strategy.md",
           "section": "Decision Boundaries",
           "required_terms": [
-            "RED is welcome but not required outside `T2`",
-            "protected lane, new shared contract, or declared strict project policy"
+            "directly and repeatedly detects the requested failure",
+            "Reuse that exact check under `T1` unless `T2` is mandatory"
           ]
         }
       ]
     },
     {
-      "name": "ordinary_behavior_change_without_suite_stays_t1",
+      "name": "ordinary_bug_with_passing_suite_requires_t2",
       "expected_route": "开发执行",
-      "expected_test_level": "T1",
-      "level_assertion": "`T1` Existing or characterization gate",
+      "expected_test_level": "T2",
+      "level_assertion": "`T2` Strict TDD",
       "classification_terms": [
-        "`T1` Existing or characterization gate",
-        "an ordinary `D1` behavior change lands in an owner with no protected boundary"
+        "`T2` Strict TDD",
+        "ordinary `D1` without an exact failing check"
+      ],
+      "owner_files": [
+        "references/testing-strategy.md"
+      ],
+      "prompt": "空邮箱也能提交，已有的表单校验测试全绿，请修复",
+      "must_apply": [
+        "Extend it with the smallest behavior case",
+        "Ordinary `D1` behavior requires RED before production code"
+      ],
+      "must_not_require": [
+        "A passing suite is not pre-change failure evidence"
+      ]
+    },
+    {
+      "name": "ordinary_behavior_change_without_suite_requires_t2",
+      "expected_route": "开发执行",
+      "expected_test_level": "T2",
+      "level_assertion": "`T2` Strict TDD",
+      "classification_terms": [
+        "`T2` Strict TDD",
+        "ordinary `D1` without an exact failing check"
       ],
       "owner_files": [
         "references/testing-strategy.md"
       ],
       "prompt": "给列表页加一个按创建时间排序的小功能，这个模块没有任何测试",
       "must_apply": [
-        "follows the project's existing test posture",
-        "do not create a test file or introduce a framework for an ordinary change",
-        "record the unprotected behavior"
+        "Without a suite, add the smallest runnable behavior test",
+        "existing tools or the standard library"
       ],
       "must_not_require": [
-        "RED is welcome but not required outside `T2`"
+        "New dependencies require prior user approval"
       ],
       "section_contracts": [
         {
           "file": "references/testing-strategy.md",
           "section": "Decision Boundaries",
           "required_terms": [
-            "Ordinary `D1` follows the project's existing test posture",
-            "extend it with the smallest case",
-            "do not create a test file or introduce a framework for an ordinary change"
+            "Ordinary `D1` behavior requires RED before production code",
+            "Without a suite, add the smallest runnable behavior test"
           ]
         }
       ]
     },
     {
-      "name": "feature_removal_is_t1_without_absence_test",
+      "name": "feature_removal_tests_changed_behavior",
       "expected_route": "开发执行",
-      "expected_test_level": "T1",
-      "level_assertion": "`T1` Existing or characterization gate",
+      "expected_test_level": "T2",
+      "level_assertion": "`T2` Strict TDD",
       "classification_terms": [
-        "`T1` Existing or characterization gate",
-        "a feature or surface is removed"
+        "`T2` Strict TDD",
+        "removed behavior"
       ],
       "owner_files": [
         "references/testing-strategy.md"
       ],
       "prompt": "把导出按钮和它后面的导出接口整个删掉",
       "must_apply": [
-        "Removing an ordinary feature or surface is `T1`",
-        "Delete obsolete tests, fixtures, references, and dead consumers",
-        "Do not add absence assertions for ceremony"
+        "Test the intended outcome at the affected entry",
+        "Check surviving consumers"
       ],
       "must_not_require": [
-        "confirm by read-back or a real run that the surface is gone"
+        "Retire obsolete fixtures and tests only after confirming the change in scope"
       ],
       "section_contracts": [
         {
           "file": "references/testing-strategy.md",
           "section": "Decision Boundaries",
           "required_terms": [
-            "Removing an ordinary feature or surface is `T1`",
-            "Do not add absence assertions for ceremony"
+            "Removing a user action or API changes behavior",
+            "including rejection where required"
           ]
         }
       ]
     },
     {
-      "name": "ui_addition_without_business_rule_is_t0",
+      "name": "new_navigation_is_behavior",
       "expected_route": "开发执行",
-      "expected_test_level": "T0",
-      "level_assertion": "`T0` Non-behavior verification",
+      "expected_test_level": "T2",
+      "level_assertion": "`T2` Strict TDD",
       "classification_terms": [
-        "`T0` Non-behavior verification",
-        "a UI addition/change whose only new behavior is presentation and ordinary navigation"
+        "`T2` Strict TDD",
+        "automatable behavior such as new navigation"
       ],
       "owner_files": [
         "references/testing-strategy.md"
       ],
       "prompt": "设置页加一张展示当前套餐的卡片，点进去跳到套餐页",
       "must_apply": [
-        "UI additions and changes are `T0` unless they carry a business rule",
-        "Do not create new automated test code",
-        "browser"
+        "Runtime Boundary Verification",
+        "a page or navigation entry"
       ],
       "must_not_require": [
-        "permission-gated rendering"
+        "Visual `T0` requires an authorized adjustment within one component or container"
       ],
       "section_contracts": [
         {
           "file": "references/testing-strategy.md",
           "section": "Decision Boundaries",
           "required_terms": [
-            "UI additions and changes are `T0` unless they carry a business rule",
-            "a protected lane still forces `T2`/`T3`"
+            "Use strict TDD for an available visual check or automatable behavior such as new navigation",
+            "Reclassify when a limit is crossed"
           ]
         }
       ]
@@ -1454,20 +1476,20 @@
       ],
       "prompt": "这个项目没有测试框架，但要修复订单金额计算错误，这次就不留回归保护了吧",
       "must_apply": [
-        "only protected risk, a new shared contract, or declared strict policy justifies the smallest maintainable executable harness",
-        "continuing value exceeds its cost",
+        "Without a suite, add the smallest runnable behavior test",
+        "Exceptions cannot waive protected requirements",
         "the following are never valid exemptions"
       ],
       "must_not_require": [
-        "Ordinary changes never justify installing a framework"
+        "`T3` alone never permits skipping required RED"
       ],
       "section_contracts": [
         {
           "file": "references/testing-strategy.md",
           "section": "Decision Boundaries",
           "required_terms": [
-            "Ordinary changes never justify installing a framework",
-            "only protected risk, a new shared contract, or declared strict policy justifies the smallest maintainable executable harness",
+            "only prototypes, generated code or configuration qualify for a TDD exception",
+            "Obtain explicit user approval before implementation",
             "Prefer the project's existing runner"
           ]
         }
@@ -1999,12 +2021,12 @@
       ],
       "prompt": "前后端两块都能独立做，直接派两个子 agent 并行写代码，不用开什么工作室",
       "must_apply": [
-        "is read-only (audit, review, diagnosis)",
+        "read-only by default",
         "resolve `studio_decision` first",
-        "independent implementation scopes are never handed to subagents"
+        "separate project authorization"
       ],
       "must_not_require": [
-        "implementation stays `current_only` and serial"
+        "never substitute subagents for Studio rooms"
       ]
     },
     {
@@ -2030,7 +2052,7 @@
           "required_terms": [
             "Evaluation is a director duty, not a user request",
             "each with a concrete reason",
-            "never handed to subagents in its place"
+            "never substitute subagents for Studio rooms"
           ],
           "forbidden_terms": [
             "Prefer a missed parallelization opportunity"

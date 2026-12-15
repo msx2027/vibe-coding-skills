@@ -940,6 +940,71 @@ def _validate_task_owned_plan_target(
         )
 
 
+def _validate_development_writes(
+    decision: dict[str, Any],
+    authorized_development_writes: Optional[dict[str, list[str]]],
+) -> None:
+    """只有协调者从本项目用户授权中核实的当前批次才允许写入。"""
+    delegation = decision["delegation"]
+    writes = _require_object(delegation["development_writes"], "delegation.development_writes")
+    if not writes or writes != authorized_development_writes:
+        raise ContractError("development writes require matching external project authorization")
+    effect = decision["effect"]
+    if (
+        delegation["decision"] != "use_subagents"
+        or decision["decision_status"] != "resolved"
+        or decision["delivery_kind"] != "implementation"
+        or effect["authorization_status"] != "satisfied"
+        or effect["action"] != "local_edit"
+        or effect["effect_class"] != "local_reversible"
+    ):
+        raise ContractError("development writes require an authorized implementation task")
+    topology = decision["owner_topology"]
+    if (
+        decision["studio_decision"] != "do_not_recommend"
+        or topology["shared_writable_surface"]
+        or not topology["contracts_stable"]
+        or not topology["integration_gate_defined"]
+    ):
+        raise ContractError("resolve ownership and Studio boundaries before development writes")
+
+    read_only = delegation["read_only_scopes"]
+    if not isinstance(read_only, list) or not all(isinstance(item, str) for item in read_only):
+        raise ContractError("read-only scopes must be a list of scope IDs")
+    scopes = set(delegation["independent_scopes"])
+    if not writes.keys() <= scopes:
+        raise ContractError("each writer must identify an independent scope")
+    if writes.keys() & set(read_only):
+        raise ContractError("read-only scopes cannot receive development writes")
+    if len(read_only) != len(set(read_only)) or set(read_only) != scopes - writes.keys():
+        raise ContractError("every independent scope needs exactly one role")
+
+    scope = decision["scope"]
+    assigned: set[str] = set()
+    for paths in writes.values():
+        if not isinstance(paths, list) or not paths:
+            raise ContractError("each writer requires a non-empty file list")
+        for path in paths:
+            target = _scope_target(path, "development file")
+            if (
+                target != path
+                or any(char in "*?[]:" or ord(char) < 32 for char in target)
+                or any(part.endswith((" ", ".")) for part in target.split("/"))
+            ):
+                raise ContractError("development writes require exact repository-relative files")
+            key = os.path.normcase(target).replace("\\", "/")
+            if key in assigned:
+                raise ContractError("development write paths overlap")
+            assigned.add(key)
+            if not any(_scope_targets_overlap(target, item) for item in scope["proposed_targets"]):
+                raise ContractError("development file outside proposed scope")
+            if any(
+                _scope_targets_overlap(key, os.path.normcase(item).replace("\\", "/"))
+                for item in scope["excluded_targets"]
+            ):
+                raise ContractError("development file intersects an excluded target")
+
+
 def validate_task_decision(
     value: Any,
     *,
@@ -950,6 +1015,7 @@ def validate_task_decision(
     established_plan_target: Optional[str] = None,
     expected_blocking_review_refs: Optional[list[str]] = None,
     expected_excluded_targets: Optional[list[str]] = None,
+    authorized_development_writes: Optional[dict[str, list[str]]] = None,
 ) -> dict[str, Any]:
     decision = _require_object(value, "task decision")
     if decision.get("schema") != TASK_DECISION_SCHEMA:
@@ -1016,7 +1082,10 @@ def validate_task_decision(
         _require_bool(topology.get(field), f"owner_topology.{field}")
 
     delegation = _require_object(decision.get("delegation"), "delegation")
-    if set(delegation) != {"decision", "independent_scopes", "join_point", "reason"}:
+    required_delegation_fields = {"decision", "independent_scopes", "join_point", "reason"}
+    if "development_writes" in delegation:
+        required_delegation_fields.update({"development_writes", "read_only_scopes"})
+    if set(delegation) != required_delegation_fields:
         raise ContractError("delegation fields drifted")
     delegation_decision = _require_enum(
         delegation.get("decision"), DELEGATION_DECISIONS, "delegation.decision"
@@ -1419,6 +1488,8 @@ def validate_task_decision(
         raise ContractError(
             "shared writable surface requires studio_decision resolve_boundaries_first"
         )
+    if "development_writes" in delegation:
+        _validate_development_writes(decision, authorized_development_writes)
     if missing_loaded:
         raise ContractError(
             f"loaded_owner_ids omit required owners: {', '.join(missing_loaded)}"

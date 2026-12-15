@@ -28,30 +28,26 @@ import {
 } from "./experience-managed-blocks.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-// DEFAULT 包根解析（2026-09-29 复活批遗留小批）：旧布局（tools/init-target-runtime.mjs）下
-// 脚本目录的上一级即包根；工具本体迁移到 skills/event/experience-elevator/tools/ 后该假设
-// 失效，改为向上找发布账本标记 provenance/CANONICAL-CATALOG.json（只存在于真包根）。
-// 旧布局行为保持不变（存在即优先）；两布局都未命中时回退旧行为，由 validateSkillsRoot
-// 给出明确报错（fail-closed 语义不变）。
+const RUNTIME_TOOL = "skills/event/experience-elevator/tools/init-target-runtime.mjs";
+const SHARED_MANIFEST = "shared-projection-manifest.json";
+const SOURCE_CATALOG = "provenance/CANONICAL-CATALOG.json";
+const LEGACY_FILES = ["skills/INDEX.md", "tools/init-target-runtime.mjs"];
+// 共享包只带投影清单和工具本体。先定位，再由 validateSkillsRoot 核实实际布局。
 const DEFAULT_SKILLS_ROOT = (() => {
   const legacyRoot = path.dirname(SCRIPT_DIR);
-  if (
-    fs.existsSync(path.join(legacyRoot, "skills", "INDEX.md")) &&
-    fs.existsSync(path.join(legacyRoot, "tools", "init-target-runtime.mjs"))
-  ) {
-    return legacyRoot;
-  }
+  if (LEGACY_FILES.every((file) => fs.existsSync(path.join(legacyRoot, file)))) return legacyRoot;
   let dir = SCRIPT_DIR;
   for (let depth = 0; depth < 8; depth += 1) {
-    if (fs.existsSync(path.join(dir, "provenance", "CANONICAL-CATALOG.json"))) return dir;
+    if (fs.existsSync(path.join(dir, SHARED_MANIFEST)) || fs.existsSync(path.join(dir, SOURCE_CATALOG))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
   return legacyRoot;
 })();
-export const TARGET_RUNTIME_BLOCK_VERSION = "27";
+export const TARGET_RUNTIME_BLOCK_VERSION = "29";
 const RUNTIME_REGISTRY_FILE = ".vibe-runtime.json";
+const SETUP_JOURNAL = ".vibe-runtime-setup.json";
 const RUNTIME_REGISTRY_VERSION = 1;
 const START_PREFIX = "<!-- vibe-coding-skills:target-runtime:start";
 const END_MARKER = "<!-- vibe-coding-skills:target-runtime:end -->";
@@ -62,7 +58,7 @@ const TARGET_FILES = [
 
 function usage() {
   console.error(`Usage:
-  node tools/init-target-runtime.mjs <target-root> [--skills-root <path>] [--dry-run|--write|--check|--upgrade] [--json]
+  node "${RUNTIME_TOOL}" "<target-root>" [--skills-root <path>] [--dry-run|--write|--check|--upgrade] [--json]
 
 Modes:
   --dry-run   Preview changes only. This is the default.
@@ -160,25 +156,57 @@ function writeJson(value) {
 }
 
 function validateSkillsRoot(skillsRoot, source = "默认根（本包自证）") {
-  const required = ["skills/INDEX.md", "tools/init-target-runtime.mjs"];
-  const missing = required.filter((item) => !fs.existsSync(path.join(skillsRoot, item)));
-  if (missing.length > 0) {
-    throw Object.assign(new Error(`Invalid skills root (来源: ${source}): ${skillsRoot}. Missing: ${missing.join(", ")}`), {
-      exitCode: 2,
-    });
+  const manifestPath = path.join(skillsRoot, SHARED_MANIFEST);
+  const invalid = (reason) => Object.assign(
+    new Error(`Invalid skills root (来源: ${source}): ${skillsRoot}. ${reason}`),
+    { exitCode: 2 },
+  );
+  if (!fs.existsSync(manifestPath)) {
+    const missing = LEGACY_FILES.filter((file) => !fs.statSync(path.join(skillsRoot, file), { throwIfNoEntry: false })?.isFile());
+    if (missing.length) throw invalid(`Missing: ${missing.join(", ")}`);
+    return;
+  }
+  let manifest;
+  try {
+    manifest = readJson(manifestPath);
+  } catch (error) {
+    throw invalid(`${SHARED_MANIFEST}: ${error.message}`);
+  }
+  const toolPath = path.join(skillsRoot, RUNTIME_TOOL);
+  const registration = Array.isArray(manifest?.files) && manifest.files.find(
+    (file) => file?.id === "experience-elevator" && file.path === RUNTIME_TOOL,
+  );
+  if (
+    manifest?.schema !== "feisheng-shared-runtime-projection/v1" ||
+    manifest.host !== "shared-neutral" ||
+    manifest.projectEntry?.path !== "SKILL.md" ||
+    manifest.projectEntry.unique !== true ||
+    !fs.statSync(path.join(skillsRoot, "SKILL.md"), { throwIfNoEntry: false })?.isFile() ||
+    !registration ||
+    !fs.statSync(toolPath, { throwIfNoEntry: false })?.isFile() ||
+    registration.outputSha256 !== crypto.createHash("sha256").update(fs.readFileSync(toolPath)).digest("hex") ||
+    registration.outputSha256 !== crypto.createHash("sha256").update(fs.readFileSync(fileURLToPath(import.meta.url))).digest("hex")
+  ) {
+    throw invalid(`请核对 ${SHARED_MANIFEST}、SKILL.md 和 ${RUNTIME_TOOL} 的登记与文件内容。`);
   }
 }
 
-function validateTargetRoot(targetRoot) {
+function validateTargetRoot(targetRoot, skillsRoot) {
+  let target;
   try {
-    assertSafeTargetRoot(targetRoot);
+    target = assertSafeTargetRoot(targetRoot);
   } catch (error) {
     throw Object.assign(error, { exitCode: 2 });
   }
 
   const packageMarkers = ["AGENTS.md", "Product-Spec.md", "DEV-PLAN.md", "skills", "tools"];
   const looksLikePackageRoot = packageMarkers.every((item) => fs.existsSync(path.join(targetRoot, item)));
-  if (looksLikePackageRoot) {
+  if (
+    looksLikePackageRoot ||
+    target.realRoot === fs.realpathSync(skillsRoot) ||
+    fs.existsSync(path.join(targetRoot, SHARED_MANIFEST)) ||
+    fs.existsSync(path.join(targetRoot, SOURCE_CATALOG))
+  ) {
     throw Object.assign(
       new Error("Refusing to initialize the vibe-coding-skills package root as a target project."),
       { exitCode: 2 },
@@ -194,8 +222,8 @@ function resolveRoots(args) {
   const configuredSkillsRoot = args.skillsRoot || DEFAULT_SKILLS_ROOT;
   const skillsRootSource = args.skillsRoot ? "--skills-root 参数" : "默认根（本包自证）";
   const skillsRoot = path.resolve(configuredSkillsRoot);
-  validateTargetRoot(targetRoot);
   validateSkillsRoot(skillsRoot, skillsRootSource);
+  validateTargetRoot(targetRoot, skillsRoot);
   return { targetRoot, skillsRoot };
 }
 
@@ -207,7 +235,7 @@ export function renderBody({ runtime, entry }, skillsRoot) {
     ``,
     `- 运行时：${runtime} 会读取本项目根目录的 \`${entry}\`。`,
     `- Skills 包位置：由本包根目录自证（工具自动定位，环境变量不参与）；如需临时指向其他副本，用 \`--skills-root\` 显式指定。`,
-    `- 真源入口：先读 \`.vibe-docs.json\`，再按「当前任务显式角色 + 本轮预算」精准取读文档：集合文档先从 \`文档索引.md\` 选定文件，再精确取一份。旧代 resolver 未随本包分发，本块也不写它的脚本名（写进来就成了下游仓库的死引用）：项目自备等价工具时按其输出执行，未自备时由协作方按同一口径人工执行（rg 定位 → 门面索引 → 单份正文）。启用 \`markdownGovernance\` 后，非生命周期 Markdown 先用 \`rg --files -g '*.md'\` 定位，再申请单份读取。只读取所需文档与 selector，不因进入 T2/T3 固定全文读取画像、需求、计划或契约。`,
+    `- 真源入口：已有映射时先读 \`.vibe-docs.json\`，否则沿用项目已确认路径，再按「当前任务显式角色 + 本轮预算」精准取读文档：集合文档先从项目的 \`documentIndex\` 选定文件，再精确取一份。旧代 resolver 未随本包分发，本块也不写它的脚本名（写进来就成了下游仓库的死引用）：项目自备等价工具时按其输出执行，未自备时由协作方按同一口径人工执行（rg 定位 → 门面索引 → 单份正文）。启用 \`markdownGovernance\` 后，非生命周期 Markdown 先用 \`rg --files -g '*.md'\` 定位，再申请单份读取。只读取所需文档与 selector，不因进入 T2/T3 固定全文读取画像、需求、计划或契约。`,
     `- 项目画像：当前项目事实以 \`.vibe-docs.json.projectProfile\` 实际指向的文件为准（新项目默认 \`docs/项目治理/项目画像.md\`）；未在项目画像、源码、配置、命令输出或用户确认中出现的技术栈、命令、接口、schema 不得假设存在。`,
     `- 宪法设计：规则来源以 \`.vibe-docs.json.constitutionDesign\` 实际指向的文件为准（新项目默认 \`docs/项目治理/宪法设计.md\`）；缺少 evidence、owner map、停止条件或验证命令时，标记 \`未验证\`，不得声明接入完成。`,
     `- 文件落位：根目录 Markdown 白名单仅 \`AGENTS.md\`、\`CLAUDE.md\`、\`文档索引.md\`；其他新建 Markdown 必须进入 \`docs/\` 并按职责分类。已有文档先沿用 manifest 映射，不擅自移动。`,
@@ -228,9 +256,9 @@ export function renderBody({ runtime, entry }, skillsRoot) {
     `- 证据纪律：没有复现、源码、配置、日志、命令输出或用户确认，不得断言 bug 根因、接口存在、schema 存在、权限模型存在或部署状态存在。`,
     `- 验收纪律：没有实际运行过的命令、截图、日志、报告或用户验收路径，不得说“完成 / 通过 / 修好”。`,
     `- 禁止编造：不得编造不存在的 package script、API route、schema、环境变量、测试结果、部署状态、owner 或已验收结论。`,
-    `- 严格 TDD：生产代码的新功能、bug 修复、重构和行为变更强制 \`RED-GREEN-REFACTOR\`；未先写最小测试并确认它因目标行为缺失而正确失败，不得写或保留实现；GREEN 仅写让测试通过的最小实现，REFACTOR 仅在全绿后进行，完成必须附本轮 RED、GREEN 和相关回归证据。`,
+    `- 严格 TDD：按已审查的验收项和规格修订逐个验证。新增或改变行为、修复缺陷先确认因目标差异正确失败（RED），再做最小实现（GREEN），回归通过后整理代码并复验。纯重构先取得通过基线，改后用同一检查对比。保留本轮证据，规格变化后重验受影响项。`,
     `- TDD 例外：原型、生成代码、配置文件只有用户明确批准可例外；难以自动化、缺测试框架、自动化成本高或后补测试不自动豁免。`,
-    `- 最小实现：写代码前先查是否已有同职责实现、标准库、平台原生能力或已安装依赖可复用；不得无请求新增抽象、兼容层、factory、wrapper、adapter、配置层或新依赖。`,
+    `- 最小实现：先查同职责实现、标准库、平台能力和已装依赖。保留外部输入、权限、资金和数据安全检查，避免内部重复校验、用兜底或重试掩盖根因、为假想需求加抽象或配置。新增依赖须先获授权。`,
     `- Git 提交语言：保存到本地 Git 或推送到远程 Git 的提交标题和正文必须使用中文准确描述；禁止使用 \`feat\`、\`fix\`、\`chore\` 等英文提交前缀或英文说明。版本号、文件路径、命令、包名、提交 SHA 等不可替代的技术标识可保留原样。`,
     `- 高风险停止：涉及 API、schema、auth、permission、payment、deployment、migration、secret、数据删除或公开访问时，必须先确认 owner、真源和验证路径。`,
     `- 用户内容保护：不得覆盖用户已有规则、未提交改动、密钥、生成物、迁移历史或外部状态；managed block checksum 冲突时停止处理。Markdown 已记录内容不得因命名或分卷而删除；只有内容完整迁入可定位目标、门面/链接/索引已验证、源文件不再含需求/设计/决议内容、没有并发写入且留有审计记录时，才可删除冗余源文件。`,
@@ -242,15 +270,15 @@ export function renderBody({ runtime, entry }, skillsRoot) {
     ``,
     `### 分层审查与收口`,
     `- 审查分层：先判 \`execution tier\`，再独立计算 \`review profile\`；默认 T0=\`none\`、T1=\`directed-check\`、T2=\`split-self-review\`、T3=\`independent-two-stage\`、T3+=\`hazard-review\`，两者只能按风险单向升级。`,
-    `- 双阶段审查：T2 必须把 \`Spec Compliance\` 与 \`Code Quality\` 分成两个阶段；Spec 只判断需求、漏项、越界和契约，Quality 才判断正确性、边界、维护性、严格 TDD 证据与测试质量。`,
-    `- 独立 Reviewer：高影响 T2、T3、T3+ 使用 fresh 独立 Reviewer；公共契约、跨至少 3 个模块、至少 5 个真实业务文件、子 Agent 实现、需求变化、重复失败、已验收路径、Phase 收口或自动化不足均可触发，Reviewer 只读且不得递归派发 Reviewer。`,
-    `- 完成证据：子 Agent 的 \`DONE\` 不是完成证据；主 Agent 必须亲自核验有界 diff、fresh RED / GREEN / 回归证据，再维护 finding ledger 与 Review Receipt。`,
+    `- 双阶段审查：普通 T2 可自检，分开核对 \`Spec Compliance\`（需求、漏项、越界和契约）与 \`Code Quality\`（正确性、可维护性、严格 TDD 证据和测试质量）。`,
+    `- 独立 Reviewer：复杂或高风险、高影响 T2、T3 及以上必须由两位未参与实现的只读 Reviewer 独立审查，各交一份回执，禁止递归派发。按统一包 dev-builder 的高影响条件核对任务和累计改动，命中任一项至少独立双审。T3+ 另核危险边界与回滚。`,
+    `- 完成证据：子 Agent 的 \`DONE\` 不是完成证据；主 Agent 亲自核验实际差异及所选测试分支的本轮验证和回归证据，按审查分级维护适用台账与回执。`,
     `- Finding 闭环：Critical / Important finding 必须修复后由原方向 fresh reverify，或由用户明确接受具体风险；Minor 也必须修复、明确接受或记录 deferred，不能静默丢弃。`,
-    `- Phase 收口：汇总各 Task ledger、累计 diff 与两个 stage receipt，执行集成验证并检查跨 Task 问题；Task 单测全绿不能单独证明 Phase 完成。`,
+    `- Phase 收口：按累计风险与各任务最高审查强度取更严者。汇总实际改动、适用台账和审查结论，复用同版同范围且强度足够的证据，另查跨任务影响并执行集成验证。`,
     ``,
     `### 文档真源与 Markdown 治理`,
-    `- 文档索引：默认先使用 \`.vibe-docs.json.documentIndex\` 映射的 \`文档索引.md\` 获取角色、owner、状态和定位；索引只负责导航，不复制需求、计划、契约或验收正文。`,
-    `- 受管文档一致性：Claude / Codex 修改 \`.vibe-docs.json.documents[]\` 已登记文档后，须同步刷新 manifest metadata 与 \`文档索引.md\`，并在提交前对受管正文、metadata、索引和任务胶囊漂移做硬检查。旧代的 PostToolUse 自动同步与 pre-commit 文档核对工具未随本包分发，本块也不写它们的脚本名（写进来就成了下游仓库的死引用）：项目自备等价工具（如本地文档索引门禁）时按其执行，未自备时由协作方在交付前人工完成同口径核对。同步与核对只更新可再生 metadata / index，绝不改写正文、Git 暂存区或旧任务胶囊的 \`sourceRevision\`；正文变化使旧证据过期时必须重新核对。`,
+    `- 文档索引：按 \`.vibe-docs.json.documentIndex\` 或既有约定从实际索引 获取角色、owner、状态和定位；索引只负责导航，不复制需求、计划、契约或验收正文。`,
+    `- 受管文档一致性：Claude / Codex 修改 \`.vibe-docs.json.documents[]\` 已登记文档后，须同步刷新 manifest metadata 与 \`documentIndex\` 指向的索引，并在提交前对受管正文、metadata、索引和任务胶囊漂移做硬检查。旧代的 PostToolUse 自动同步与 pre-commit 文档核对工具未随本包分发，本块也不写它们的脚本名（写进来就成了下游仓库的死引用）：项目自备等价工具（如本地文档索引门禁）时按其执行，未自备时由协作方在交付前人工完成同口径核对。同步与核对只更新可再生 metadata / index，绝不改写正文、Git 暂存区或旧任务胶囊的 \`sourceRevision\`；正文变化使旧证据过期时必须重新核对。`,
     `- Markdown 分卷命名：正文文件名使用中文短编号加主题（如 \`062-输出式学习.md\`、\`附录-001-术语说明.md\`）；机器编号只留在 \`vibe-section\` 和索引，不得出现在人看的文件名中，且全项目正文不得重复。`,
     `- Markdown 专属文件夹：每个导航门面 \`X.md\` 的正文只能放入同名 \`X/\` 文件夹；正文再次拆分时仍用该子门面的完整同名文件夹，不得散落到别处。一级总目录优先用四个中文概括并与文档同名；确实无法概括时可加“补充”，但文档和文件夹必须同步同名。`,
     `- Markdown 治理：启用 \`markdownGovernance\` 的项目中，每次新建、改写、移动或拆分 Markdown 后，交付前须完成超长、失链、重复编号等项检查；本包不下发 Markdown 治理检查器，本块也不写它的脚本名（写进来就成了下游仓库的死引用）：项目自备等价工具时按其执行，未自备时由协作方按同一清单人工核对。检查只报告和拦截问题，不得自行拆分、移动、合并或删除。结构性整理必须等写入停止并取得用户明确确认；读取仍先取门面、再精确取一份正文。`,
@@ -262,7 +290,7 @@ export function renderBody({ runtime, entry }, skillsRoot) {
     `- 非快车道任务：只加载当前任务需要的技能正文 \`<skills-root>/skills/<分类>/<技能>/SKILL.md\`（本包技能目录固定两级：先分类、后技能，没有更浅的一层写法），再按需读取同一技能目录下的 reference。`,
     `- \`.vibe-docs.json\` 必须使用 schema v2，并由 \`loadPolicy\` 区分 always / onDemand / never；always 默认只含 \`documentIndex\`，最多 3 个角色、合计不超过 12,000 token。`,
     `- 加载策略硬边界：\`loadPolicy = onDemand\` 的文档只有在被当前任务的解析结果选中时才读，未选中不读；\`never\` 文档不得由 Skill 自行绕过，只有用户明确授权的迁移 / 归档 / 审计任务才可读，且授权凭据与理由要写在交付说明里。旧代解析器用 \`--allow-never --reason <理由>\` 承载这条授权，该工具未随本包分发：项目自备等价解析器时按其同名开关执行，未自备时不得静默读取 never 文档。`,
-    `- 继续任务探针：用户说“继续 / 下一步 / 当前做到哪”时，先用 \`rg -n --max-count 3 "^(## 当前任务|- 状态：|- 下一步：)" <执行光标>\` 定位稳定字段，再小块读取命中附近内容；光标不足时才让项目自备的等价取读工具增加显式 role（未自备时由协作方按同一口径人工补光标），禁止直接全文恢复需求和计划。`,
+    `- 继续任务探针：用户说“继续 / 下一步 / 当前做到哪”时，按 currentExecution 映射或项目既有约定找执行光标，用 \`rg -n --max-count 4 "^(## 当前任务|- [*]{0,2}(状态|Status|下一步|Resume Next Step|实施授权与下一验收节点)[*]{0,2}[:：])" "<执行光标>"\` 定位后小块读取。核对当前任务、授权、验收节点和停止条件。光标不足时按角色补读相关计划和记录，先对账再续做。`,
     ``,
     `### 任务上下文`,
     `- 任务胶囊：如果 \`.vibe-docs.json.taskContext.enabled = true\`，非快车道 T2/T3 任务优先读取 \`taskContext.currentTaskCapsule\` 指向的任务胶囊；实现阶段读取 \`实现上下文.jsonl\`，验收 / 测试 / review 阶段读取 \`验收上下文.jsonl\`。`,
@@ -301,7 +329,7 @@ export function renderBody({ runtime, entry }, skillsRoot) {
     `### runtime 版本与入口保护`,
     `- runtime 版本追踪：本 managed block 的版本和 checksum 由 \`.vibe-runtime.json\` 记录；\`--check\` 发现 registry 缺失或漂移时必须刷新，不得口头声明当前。`,
     `- 目标项目 runtime 入口保护：不要把 \`AGENTS.md\` 或 \`CLAUDE.md\` 写入 \`.vibe-docs.json\` 当生命周期文档。`,
-    `- 刷新本块：运行 \`node <skills-root>/tools/init-target-runtime.mjs <target-root> --skills-root <skills-root> --write\`。`,
+    `- 刷新本块：先用 \`--dry-run\` 预览，获授权后运行 \`node "<skills-root>/${RUNTIME_TOOL}" "<target-root>" --skills-root "<skills-root>" --upgrade\`，再换成 \`--check\` 复查。将占位符分别替换为实际技能包根和项目根。`,
   ].join("\n");
 }
 
@@ -509,12 +537,10 @@ function desiredRegistryFromPlans(plans, currentRegistry, generatedAt, experienc
       ? currentRegistry.runtimeBlocks
       : {};
   const plansByFile = new Map(plans.map((plan) => [plan.file, plan]));
-  const runtimeBlocks = {};
+  const runtimeBlocks = { ...currentBlocks };
   let changed = false;
 
-  // 以 TARGET_FILES 为骨架遍历（而不是遍历 plans）：登记键集由循环结构本身决定，不靠 plans 恰好齐全。
-  // 如实登记：路 A 突变实测「把骨架换成 plans」后 15 例仍全绿——现有用例区分不了这两种写法，
-  // 保留骨架取的是这条不变量，不得当成已被用例钉住的判据。
+  // 只接管 TARGET_FILES 的受管字段，其他文件、用户扩展和判定失败的上一轮记录原样保留。
   for (const targetFile of TARGET_FILES) {
     const plan = plansByFile.get(targetFile.file);
     const current = currentBlocks[targetFile.file] || {};
@@ -522,20 +548,18 @@ function desiredRegistryFromPlans(plans, currentRegistry, generatedAt, experienc
     // 此前这里凭空写 version=<本代>＋checksum=<失败计划带的空串>，实测（2026-10-02）
     // AGENTS.md 路径判定失败时登记计划把上一轮的真 checksum 抹成空串，
     // 而 --check 会把它当成「registry 待刷新」打印出来——承诺一份永远装不出来的登记。
-    if (!plan || plan.status === "fail") {
-      if (current.kind === "target-runtime") runtimeBlocks[targetFile.file] = current;
-      continue;
-    }
+    if (!plan || plan.status === "fail") continue;
     const next = {
+      ...current,
       kind: "target-runtime",
       version: TARGET_RUNTIME_BLOCK_VERSION,
       checksum: plan.checksum,
-      source: "tools/init-target-runtime.mjs",
+      source: RUNTIME_TOOL,
       updatedAt:
         current.kind === "target-runtime" &&
         current.version === TARGET_RUNTIME_BLOCK_VERSION &&
         current.checksum === plan.checksum &&
-        current.source === "tools/init-target-runtime.mjs" &&
+        current.source === RUNTIME_TOOL &&
         typeof current.updatedAt === "string"
           ? current.updatedAt
           : generatedAt,
@@ -552,11 +576,8 @@ function desiredRegistryFromPlans(plans, currentRegistry, generatedAt, experienc
     runtimeBlocks[targetFile.file] = next;
   }
 
-  const currentKeys = Object.keys(currentBlocks).sort();
-  const nextKeys = Object.keys(runtimeBlocks).sort();
-  if (currentKeys.join("\n") !== nextKeys.join("\n")) changed = true;
-
   const desired = {
+    ...currentRegistry,
     schemaVersion: RUNTIME_REGISTRY_VERSION,
     generatedBy: "vibe-coding-skills",
     updatedAt:
@@ -867,12 +888,15 @@ export function planTargetRuntimeUpdate(targetRoot, skillsRoot, generatedAt = ne
 
 function run(args) {
   const { targetRoot, skillsRoot } = resolveRoots(args);
+  if (inspectTargetFile(targetRoot, SETUP_JOURNAL).exists) {
+    throw new Error(`unfinished transaction exists; recover first: ${SETUP_JOURNAL}`);
+  }
   const generatedAt = new Date().toISOString();
   const { plans, failures, changes, exitCode } = planTargetRuntimeUpdate(targetRoot, skillsRoot, generatedAt);
 
   if ((args.mode === "write" || args.mode === "upgrade") && failures.length === 0) {
     commitTargetTransaction(targetRoot, {
-      journalPath: ".vibe-runtime-setup.json",
+      journalPath: SETUP_JOURNAL,
       kind: "target-runtime-setup",
       operations: changes.map((plan) => ({
         file: plan.file,
@@ -883,9 +907,7 @@ function run(args) {
     for (const plan of changes) plan.status = "written";
   }
 
-  const checkFailed = args.mode === "check" && (failures.length > 0 || changes.length > 0);
-  const writeFailed = (args.mode === "write" || args.mode === "upgrade") && failures.length > 0;
-  const ok = !checkFailed && !writeFailed;
+  const ok = failures.length === 0 && (args.mode !== "check" || changes.length === 0);
 
   return {
     ok,
@@ -920,7 +942,8 @@ export function getConstitutionBody() {
 
 // isMain 守卫：只有直接 `node init-target-runtime.mjs` 执行时才跑 CLI；
 // 被 import（如校验器提取正文）时不触发，避免误报缺参数。
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = process.argv[1] && fs.existsSync(process.argv[1]) &&
+  fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   try {
     const args = parseArgs(process.argv.slice(2));

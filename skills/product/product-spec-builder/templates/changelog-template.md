@@ -13,11 +13,11 @@ description: 变更记录模板。当 Product Spec 发生迭代变更时，按�
 
 `需求变更.md`
 
-文档映射：`.vibe-docs.json` 中 `productSpecChangelog = "需求变更.md"`
+文档映射：新项目默认 `productSpecChangelog = "docs/需求变更.md"`，已有项目按已确认路径写回。
 
 命名规则：
 - 新目标项目生命周期 `.md` 文档文件名必须是正好 4 个汉字
-- 需求变更记录默认文件名固定为 `需求变更.md`
+- 已有自定义路径优先，首次变更才创建实际记录
 - 不允许在新目标项目里生成 `Product-Spec-CHANGELOG.md`
 
 ---

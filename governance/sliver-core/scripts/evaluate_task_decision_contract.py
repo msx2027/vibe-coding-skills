@@ -24,6 +24,7 @@ HOST_CONTEXT_FIELDS = {
     "established_plan_target",
     "expected_blocking_review_refs",
     "expected_excluded_targets",
+    "authorized_development_writes",
 }
 REQUIRED_CASE_IDS = (
     "button-spacing",
@@ -38,6 +39,7 @@ REQUIRED_CASE_IDS = (
     "actual-publish-verified-artifact",
     "frontend-backend-studio",
     "d2-independent-read-only-delegation",
+    "d2-authorized-development-delegation",
     "game-assets-studio",
     "overlapping-writers-resolve-boundaries",
     "foundation-change",
@@ -249,6 +251,55 @@ def resolve_case_patch(case_id: str, raw: Any) -> dict[str, Any]:
     }
 
 
+def check_development_boundaries(approved: dict[str, Any]) -> None:
+    """从同一份已授权派工单逐项改变条件，核对拒绝原因。"""
+    assignments = approved["delegation"]["development_writes"]
+    cases = (
+        ("no project grant", {}, None, "project authorization"),
+        ("grant mismatch", {"delegation.development_writes.export": ["src/other.py"]},
+         assignments, "project authorization"),
+        ("read-only reviewer", {"delegation.development_writes.review": ["src/review.py"]},
+         None, "read-only"),
+        ("ambiguous role", {"delegation.read_only_scopes": []},
+         assignments, "role"),
+        ("pending task", {"effect.authorization_status": "insufficient"},
+         assignments, "authorized implementation"),
+        ("unresolved task", {"decision_status": "split_required"},
+         assignments, "authorized implementation"),
+        ("shared test output", {"delegation.development_writes.export": ["tests/editor.py"]},
+         None, "overlap"),
+        ("trailing dot", {"delegation.development_writes.export": ["tests/editor.py."]},
+         None, "exact"),
+        ("trailing space", {"delegation.development_writes.export": ["src/sub /file.py"]},
+         None, "exact"),
+        ("control character", {"delegation.development_writes.export": ["src/sub\t/file.py"]},
+         None, "exact"),
+        ("wildcard", {"delegation.development_writes.export": ["src/**"]},
+         None, "exact"),
+        ("outside task", {"delegation.development_writes.export": ["other/export.py"]},
+         None, "outside"),
+        ("unsafe path", {"delegation.development_writes.export": ["src/../other.py"]},
+         None, "normalized"),
+        ("unknown writer", {"delegation.development_writes.other": ["src/other.py"]},
+         None, "independent scope"),
+        ("unresolved owners", {"studio_decision": "resolve_boundaries_first"},
+         assignments, "boundaries"),
+        ("no integration", {"owner_topology.integration_gate_defined": False},
+         assignments, "boundaries"),
+    )
+    for label, patch, grant, reason in cases:
+        candidate = materialize(approved, patch)
+        if grant is None and patch:
+            grant = candidate["delegation"]["development_writes"]
+        try:
+            validate_task_decision(candidate, authorized_development_writes=grant)
+        except ContractError as exc:
+            if reason not in str(exc):
+                raise ContractError(f"{label} failed for the wrong reason: {exc}") from exc
+        else:
+            raise ContractError(f"{label} unexpectedly allowed development writes")
+
+
 def main() -> None:
     try:
         data = load_json_object(CASES)
@@ -306,6 +357,7 @@ def main() -> None:
             else:
                 raise ContractError(f"{case_id} expected must be valid or invalid")
 
+        check_development_boundaries(materialized["d2-authorized-development-delegation"])
         pairs = data.get("metamorphic_pairs")
         if not isinstance(pairs, list):
             raise ContractError("Task Decision metamorphic_pairs must be a list")

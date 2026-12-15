@@ -4,17 +4,21 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import check_project_guardrails  # noqa: E402
+from validation_support import UTF8_SUBPROCESS_KWARGS, utf8_child_env  # noqa: E402
 
 
 class FoundationGuardrailContractTests(unittest.TestCase):
@@ -232,6 +236,317 @@ class FoundationGuardrailContractTests(unittest.TestCase):
             errors = self.check(root)["foundation_table_errors"]
             self.assertTrue(any("artifact or command" in error for error in errors))
             self.assertTrue(any("not cross-referenced" in error for error in errors))
+
+
+class MappedDocumentTests(unittest.TestCase):
+    """按角色核对本阶段已有材料，后续阶段仅预留路径。"""
+
+    def setUp(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.manifest = self.root / ".vibe-docs.json"
+        self.paths = {
+            "documentIndex": "文档索引.md",
+            "productSpec": "docs/需求文档.md",
+            "manualAcceptance": "docs/项目治理/验收记录.md",
+            "interfaceContracts": "docs/接口契约.md",
+            "devPlan": "docs/项目治理/开发计划.md",
+            "currentExecution": "docs/plans/执行光标.md",
+            "projectProfile": "docs/项目治理/项目画像.md",
+            "constitutionDesign": "docs/项目治理/宪法设计.md",
+            "designBrief": "docs/设计简报.md",
+            "productSpecChangelog": "docs/需求变更.md",
+        }
+        self.write_mapping()
+        self.write("productSpec", "## 范围\n保存草稿\n## 不做什么\n不发布\n## 验收标准\n重开可见")
+        self.write("manualAcceptance", "## 人工验收状态\n- 状态：待用户验收")
+        self.write("interfaceContracts", "## 契约清单\n| 能力ID | 状态 |\n| --- | --- |\n| save | active |")
+
+    def write(self, role: str, text: str) -> None:
+        path = self.root / self.paths[role]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+    def write_mapping(self) -> None:
+        entries = [{"role": role, "path": path} for role, path in self.paths.items()]
+        manifest = {"schemaVersion": 2, **self.paths, "documents": entries}
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        rows = [f"| {role} | {path} |" for role, path in self.paths.items() if role != "documentIndex"]
+        self.write("documentIndex", "| 角色 | 路径 |\n| --- | --- |\n" + "\n".join(rows))
+
+    def check(self, *args: str, status: int = 0) -> dict:
+        result = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "scripts/check_project_guardrails.py"),
+             str(self.root), *args, "--json"],
+            env=utf8_child_env(), capture_output=True, **UTF8_SUBPROCESS_KWARGS,
+        )
+        self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def test_only_due_documents_and_optional_roles_are_checked(self) -> None:
+        self.check("--mode", "bootstrap", "--docs-phase", "spec")
+        plan = self.check("--docs-phase", "plan", status=1)
+        self.assertCountEqual(plan["missing_required_files"], [self.paths["devPlan"], self.paths["currentExecution"]])
+        self.write("devPlan", "## 当前阶段\n第一步保存草稿")
+        self.write("currentExecution", "## 当前任务\n- 状态：ready\n- 下一步：验证保存结果")
+        self.check("--docs-phase", "plan")
+        execute = self.check("--docs-phase", "execute", status=1)
+        self.assertCountEqual(execute["missing_required_files"], [self.paths["projectProfile"], self.paths["constitutionDesign"]])
+        self.write("projectProfile", "## 项目边界\n草稿\n## 启动和验证\n运行测试\n## Owner Map\n编辑器")
+        self.write("constitutionDesign", "## 条款映射\n每次保存后重读\n## 停止条件\n保存失败")
+        self.write("designBrief", "# 设计简报\n<!-- 旧草案 -->")
+        self.check("--docs-phase", "execute")
+        self.check("--docs-phase", "execute", "--require-role", "designBrief", status=1)
+        self.write("designBrief", "保存失败时保留输入并展示重试按钮。")
+        both = ("--docs-phase", "execute", "--require-role", "designBrief", "--require-role", "productSpecChangelog")
+        self.check(*both, status=1)
+        self.write("productSpecChangelog", "## 当前状态\n- 暂无需求变更。")
+        self.check(*both, status=1)
+        self.write("productSpecChangelog", "## 第二版\n支持失败后重试")
+        self.check(*both)
+        self.assertFalse((self.root / "dev-docs").exists())
+        self.assertEqual(self.check(status=1)["foundation_required_gate"], "recommendation")
+        for gate in ("contract", "recommendation", "implementation"):
+            result = self.check("--docs-phase", "execute", "--foundation-gate", gate, status=1)
+            self.assertFalse(result["foundation_required_gate_met"])
+
+    def write_profile_project(self, selection: str) -> None:
+        self.paths["projectProfile"] = "资料/现行画像.md"
+        self.write_mapping()
+        self.write("devPlan", "## 当前阶段\n保存草稿")
+        self.write("currentExecution", "- 状态：ready\n- 下一步：验证保存结果")
+        self.write("constitutionDesign", "## 条款映射\n保存后重读\n## 停止条件\n保存失败")
+        self.write("projectProfile", "## 项目边界\n草稿\n## 启动和验证\n运行测试\n## Owner Map\n编辑器\n" + selection)
+
+    def test_mapped_profile_distinguishes_recorded_choices_from_ready_evidence(self) -> None:
+        self.write_profile_project(
+            "## 技术栈证据\n> 依据见[存储决策](存储决策.md)。\n\n"
+            "| 层 | 选型 | 状态 |\n| --- | --- | --- |\n| 存储 | SQLite | 已定 |\n"
+        )
+        decision = self.root / "资料/存储决策.md"
+        decision.write_text("---\nstatus: accepted\n---\n# 存储决策\n单机离线保存使用 SQLite。", encoding="utf-8")
+        index = self.root / self.paths["documentIndex"]
+        with index.open("a", encoding="utf-8") as stream:
+            stream.write("\n[存储决策](资料/存储决策.md)\n")
+        self.check("--mode", "adoption", "--docs-phase", "execute")
+        for mode in ("bootstrap", "adoption", "constitution"):
+            with self.subTest(mode=mode):
+                result = self.check("--mode", mode, "--truth-dir", "docs", status=1)
+                self.assertEqual(result["foundation_file"], self.paths["projectProfile"])
+                self.assertEqual(result["foundation_decision_records"], ["资料/存储决策.md"])
+                self.assertIn("当前官方证据", result["foundation_missing_sections"])
+                self.assertIn("质量属性场景", result["foundation_missing_sections"])
+                self.assertFalse(result["foundation_required_gate_met"])
+                self.assertFalse(result["foundation_structural_implementation_ready"])
+        decision.write_text("---\nstatus: accepted\n---\n# 存储决策\n<!-- 仅标题 -->", encoding="utf-8")
+        self.assertEqual(self.check(status=1)["foundation_decision_records"], [])
+        decision.unlink()
+        self.assertIn("资料/存储决策.md", str(self.check(status=1)["foundation_gate_blockers"]))
+
+    def test_mapped_profile_reuses_full_contract_and_preserves_legacy_authority(self) -> None:
+        legacy = FoundationGuardrailContractTests().write_fixture(self.root)
+        selection = legacy.read_text(encoding="utf-8").replace(
+            "## Foundation Decision Control", "## 选型决策状态"
+        ).replace("## Current Primary Evidence", "## 当前官方证据")
+        legacy.unlink()
+        self.write_profile_project(selection)
+        result = self.check("--mode", "adoption")
+        self.assertEqual(result["foundation_file"], self.paths["projectProfile"])
+        self.assertTrue(result["foundation_structural_recommendation_ready"])
+        self.assertFalse(result["foundation_external_implementation_authorized"])
+        self.check("--foundation-gate", "implementation", status=1)
+        self.write_profile_project(selection.replace(date.today().isoformat(), "2001-01-01"))
+        self.assertIn("stale", str(self.check(status=1)["foundation_gate_blockers"]))
+        self.write_profile_project(selection)
+        legacy.write_text("# Unfinished", encoding="utf-8")
+        self.assertEqual(self.check(status=1)["foundation_file"], "dev-docs/technical-selection.md")
+
+    def test_foundation_can_use_indexed_decisions_without_copying_into_profile(self) -> None:
+        legacy = FoundationGuardrailContractTests().write_fixture(self.root)
+        selection = legacy.read_text(encoding="utf-8").replace("## Proof Of Concept", "## 可行性验证")
+        legacy.unlink()
+        self.write_profile_project("## 技术栈证据\n- 后端：Django\n- [框架决策](框架决策.md)\n")
+        decision = self.root / "资料/框架决策.md"
+        decision.write_text("---\nstatus: accepted\n---\n" + selection, encoding="utf-8")
+        index = self.root / self.paths["documentIndex"]
+        with index.open("a", encoding="utf-8") as stream:
+            stream.write("\n[框架决策](资料/框架决策.md)\n")
+        for phase in ("spec", "plan", "execute"):
+            with self.subTest(phase=phase):
+                result = self.check("--docs-phase", phase, "--foundation-gate", "recommendation")
+                self.assertEqual(result["foundation_decision_records"], ["资料/框架决策.md"])
+                self.assertTrue(result["foundation_required_gate_met"])
+        decision.write_text("---\nstatus: archived\n---\n" + selection, encoding="utf-8")
+        result = self.check(status=1)
+        self.assertFalse(result["foundation_required_gate_met"])
+        self.assertEqual(result["foundation_decision_records"], [])
+
+    def test_decision_references_require_an_index_and_unique_owner(self) -> None:
+        legacy = FoundationGuardrailContractTests().write_fixture(self.root)
+        selection = legacy.read_text(encoding="utf-8")
+        legacy.unlink()
+        summary = "## 技术栈证据\n- 后端：Django\n- [框架决策](框架决策.md)\n"
+        self.write_profile_project(summary)
+        decision = self.root / "资料/框架决策.md"
+        decision.write_text("---\nstatus: active\n---\n" + selection, encoding="utf-8")
+        result = self.check(status=1)
+        self.assertEqual(result["foundation_decision_records"], [])
+        self.assertFalse(result["foundation_required_gate_met"])
+        index = self.root / self.paths["documentIndex"]
+        with index.open("a", encoding="utf-8") as stream:
+            stream.write("\n[框架决策](资料/框架决策.md)\n")
+        profile = self.root / self.paths["projectProfile"]
+        with profile.open("a", encoding="utf-8") as stream:
+            stream.write("\n## 选型决策状态\n- decision_status: blocked\n")
+        with self.assertRaisesRegex(check_project_guardrails.ContractError, "duplicate"):
+            check_project_guardrails.check_project(self.root, "adoption", "docs", False, None, True)
+
+    def test_constitution_can_use_existing_selection_without_reading_profile(self) -> None:
+        FoundationGuardrailContractTests().write_fixture(self.root)
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["loadPolicy"] = {"never": ["projectProfile"]}
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        result = self.check("--mode", "constitution", status=1)
+        self.assertEqual(result["missing_required_files"], ["AGENTS.md"])
+        self.assertTrue(result["foundation_required_gate_met"])
+
+    def test_mapped_profile_cannot_use_empty_or_forbidden_evidence(self) -> None:
+        self.write_profile_project("## 技术栈证据\n| 层 | 选型 | 状态 |\n| --- | --- | --- |\n| 存储 | | 已定 |")
+        self.assertIn("技术栈证据", str(self.check(status=1)["foundation_gate_blockers"]))
+        self.write_profile_project("## 技术栈证据\n[决策](../docs/设计简报.md)\n")
+        self.write("designBrief", "---\nstatus: accepted\n---\n# 决策\n此处禁止读取")
+        index = self.root / self.paths["documentIndex"]
+        with index.open("a", encoding="utf-8") as stream:
+            stream.write("\n[决策](docs/设计简报.md)\n")
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        for role in ("designBrief", "projectProfile"):
+            manifest["loadPolicy"] = {"never": [role]}
+            self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+            for mode in ("adoption", "constitution"):
+                with self.subTest(mode=mode, role=role), patch.object(
+                    check_project_guardrails, "read_text", wraps=check_project_guardrails.read_text,
+                ) as read:
+                    result = check_project_guardrails.check_project(self.root, mode, "docs", False, None, True)
+                    self.assertFalse(result["foundation_required_gate_met"])
+                    self.assertNotIn(self.root / self.paths[role], [call.args[0] for call in read.call_args_list])
+
+    def test_adoption_uses_custom_paths_and_formal_template_headings(self) -> None:
+        self.paths.update(productSpec="产品/导出需求.md", documentIndex="导航/项目目录.md")
+        self.write_mapping()
+        self.write("productSpec", "## 功能需求\n导出订单\n## 非目标（本期明确不做）\n不导出用户\n## 测试与验证策略\n核对条数")
+        self.write("manualAcceptance", "## 已确认记录\n暂无。\n## 待验收记录\n暂无。")
+        self.write("devPlan", "## 当前状态\n- **当前阶段**：导出订单")
+        self.write("currentExecution", "# Current Execution State\n- **Status**: ready\n- **Resume Next Step**: 核对条数")
+        self.check("--mode", "adoption", "--docs-phase", "plan")
+        self.write("currentExecution", "# Current Execution State\n- **Status**: ready\n- **Resume Next Step**: [RESUME_NEXT_STEP]")
+        self.check("--mode", "adoption", "--docs-phase", "plan", status=1)
+
+    def test_adoption_understands_equivalent_spec_headings(self) -> None:
+        self.write("interfaceContracts", "## 契约清单\n暂无业务接口。")
+        for scope, excluded, acceptance in (
+            ("本期范围", "排除项", "验收条件"),
+            ("Scope", "Out of scope", "Acceptance criteria"),
+            ("Scope", "Out of Scope", "Acceptance Criteria"),
+        ):
+            with self.subTest(scope=scope, acceptance=acceptance):
+                self.write("productSpec", f"## {scope}\n导出订单\n## {excluded}\n不含客户信息\n## {acceptance}\n核对笔数")
+                self.check("--mode", "adoption", "--docs-phase", "spec")
+
+    def test_field_names_and_unfilled_template_values_are_not_content(self) -> None:
+        self.write("devPlan", "## 当前状态\n- **当前阶段**：[未开始 / Phase N / 已完成]\n- 恢复规则：沿用执行光标")
+        self.write("currentExecution", "## 当前任务\n- 状态：ready\n- 下一步：验证保存结果")
+        self.write("productSpec", "## 范围\n保存草稿\n## 不做什么\n不发布\n## 验收标准\n- 验收结果：[验收结果]")
+        self.write("productSpecChangelog", "## 本次变更\n- 变更内容：[具体改动]")
+        self.write("designBrief", "## 设计目标\n- 页面：<待补内容>")
+        flags = ("--docs-phase", "plan", "--require-role", "productSpecChangelog", "--require-role", "designBrief")
+        result = self.check(*flags, status=1)
+        self.assertCountEqual(
+            [hit["role"] for hit in result["missing_required_headings"]],
+            ["productSpec", "devPlan", "productSpecChangelog", "designBrief"],
+        )
+        self.write("devPlan", "## 当前状态\n- **当前阶段**：未开始")
+        self.write("productSpec", "## 范围\n保存草稿\n## 不做什么\n不发布\n## 验收标准\n- 验收结果：重开可见")
+        self.write("productSpecChangelog", "## 本次变更\n- 变更内容：保存失败可以重试")
+        self.write("designBrief", "## 设计目标\n- 页面：[编辑器](editor.md)")
+        self.check(*flags)
+
+    def test_scanner_does_not_read_undue_or_forbidden_documents(self) -> None:
+        self.write("devPlan", "计划未启用")
+        self.write("designBrief", "本轮不读")
+        (self.root / ".env.local").write_text("mode=test", encoding="utf-8")
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        with patch.object(Path, "read_bytes", autospec=True, return_value=b"") as read_bytes:
+            for role in ("designBrief", "productSpec"):
+                manifest["loadPolicy"] = {"always": ["documentIndex"], "never": [role]}
+                self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                read_bytes.reset_mock()
+                result = check_project_guardrails.check_project(
+                    self.root, "bootstrap", "dev-docs", False, None, False, docs_phase="spec",
+                )
+                self.assertEqual(result["ok"], role != "productSpec")
+                self.assertEqual(result["private_risks"][0]["path"], ".env.local")
+                opened = [call.args[0] for call in read_bytes.call_args_list]
+                if role == "productSpec":
+                    self.assertEqual(opened, [])
+                    self.assertIn("filenames only", result["private_risk_note"])
+                else:
+                    self.assertIn(self.root / self.paths["productSpec"], opened)
+                    self.assertIn("excludes", result["private_risk_note"])
+                for skipped in (role, "devPlan"):
+                    self.assertNotIn(self.root / self.paths[skipped], opened)
+
+    def test_implicit_phase_and_foundation_gate_respect_never(self) -> None:
+        self.paths["designBrief"] = "dev-docs/technical-selection.md"
+        self.write_mapping()
+        self.write("designBrief", "本轮不读")
+        manifest = json.loads(self.manifest.read_text(encoding="utf-8"))
+        manifest["loadPolicy"] = {"always": ["documentIndex"], "never": ["designBrief"]}
+        self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+        forbidden = self.root / self.paths["designBrief"]
+        for gate in (None, "contract"):
+            with self.subTest(gate=gate), patch.object(Path, "read_bytes", autospec=True, return_value=b"") as scan:
+                with patch.object(check_project_guardrails, "read_text", wraps=check_project_guardrails.read_text) as read:
+                    result = check_project_guardrails.check_project(
+                        self.root, "adoption", "dev-docs", False, None, False, foundation_gate=gate,
+                    )
+                self.assertFalse(result["foundation_required_gate_met"])
+                self.assertNotIn(forbidden, [call.args[0] for call in scan.call_args_list])
+                self.assertNotIn(forbidden, [call.args[0] for call in read.call_args_list])
+
+    def test_conflicts_and_missing_content_block_without_falling_back(self) -> None:
+        self.write("manualAcceptance", "## 人工验收状态\n- 状态：\n- 人工重点：确认生成项目")
+        self.check("--docs-phase", "spec", status=1)
+        self.write("manualAcceptance", "## 人工验收状态\n- 状态：待用户验收")
+        self.write("productSpec", "## 范围\n草稿\n## 不做什么\n不发布\n## 验收标准\n~~~\n示例\n~~~")
+        self.check("--docs-phase", "spec", status=1)
+        self.write("productSpec", "## 范围\n保存草稿\n## 不做什么\n不发布\n## 验收标准\n重开可见")
+        self.write("interfaceContracts", "## 契约清单\n| 能力ID | 状态 |\n| --- | --- |")
+        self.check("--docs-phase", "spec", status=1)
+        self.write("interfaceContracts", "## 契约清单\n暂时没有业务接口。")
+        self.check("--docs-phase", "spec")
+        self.write("documentIndex", "| productSpec | 错误路径.md |")
+        self.check("--docs-phase", "spec", status=1)
+        self.write_mapping()
+        original = self.manifest.read_text(encoding="utf-8")
+        for mutation in ("drift", "duplicate", "missing", "collision", "unsafe", "never"):
+            with self.subTest(mutation=mutation):
+                manifest = json.loads(original)
+                if mutation == "drift":
+                    manifest["documents"][1]["path"] = "docs/另一份.md"
+                elif mutation == "duplicate":
+                    manifest["documents"].append(manifest["documents"][1])
+                elif mutation == "missing":
+                    del manifest["productSpec"]
+                elif mutation == "never":
+                    manifest["loadPolicy"] = {"always": ["documentIndex"], "never": ["productSpec"]}
+                else:
+                    path = "../外部资料.md" if mutation == "unsafe" else manifest["manualAcceptance"]
+                    manifest["productSpec"] = manifest["documents"][1]["path"] = path
+                self.manifest.write_text(json.dumps(manifest), encoding="utf-8")
+                result = self.check("--docs-phase", "spec", status=1)
+                self.assertIn("productSpec", json.dumps(result))
+                self.assertNotIn("project-brief.md", str(result))
 
 
 class TruthIndexAndVagueTermTests(unittest.TestCase):

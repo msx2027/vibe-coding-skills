@@ -175,7 +175,8 @@ function Get-RuntimeCopyPatches {
 function Test-ProvenanceIntegrity {
     param(
         [Parameter(Mandatory = $true)][string]$RepositoryRoot,
-        [Parameter(Mandatory = $false)][switch]$RequireSource
+        [Parameter(Mandatory = $false)][switch]$RequireSource,
+        [switch]$SnapshotOnly
     )
 
     $repoRoot = [System.IO.Path]::GetFullPath($RepositoryRoot)
@@ -212,7 +213,7 @@ function Test-ProvenanceIntegrity {
         }
 
         $sourceRoot = [string]$snapshot.sourceRoot
-        $sourceAvailable = (-not [string]::IsNullOrWhiteSpace($sourceRoot)) -and (Test-Path -LiteralPath $sourceRoot -PathType Container)
+        $sourceAvailable = (-not $SnapshotOnly) -and (-not [string]::IsNullOrWhiteSpace($sourceRoot)) -and (Test-Path -LiteralPath $sourceRoot -PathType Container)
         $sourceChecked = 0
         $sourceSkipped = 0
         $revisionChecked = 0
@@ -455,6 +456,7 @@ function Test-RuntimePatchStructureInvariants {
 
     $repoRoot = [System.IO.Path]::GetFullPath($RepositoryRoot)
     $patches = Get-RuntimeCopyPatches -RepositoryRoot $repoRoot
+    $contentDrift = @()
     $errors = @()
     $checked = 0
 
@@ -470,6 +472,15 @@ function Test-RuntimePatchStructureInvariants {
         if (-not (Test-Path -LiteralPath $patchedPath -PathType Leaf)) {
             $errors += ($relative + ' (结构不变量无法执行：补丁副本缺失)')
             continue
+        }
+
+        # 逐份直接核对登记，包含未投影文件和没有单独原文的控制面入口。
+        # 导入清单还要反向查找没有登记的偏差，不能只依赖从登记出发的检查。
+        if ((Get-FileHash -LiteralPath $patchedPath -Algorithm SHA256).Hash -ne $entry.patchedSha256) {
+            $contentDrift += $relative
+        }
+        if ($snapshotPath -ne $relative -and (Get-FileHash -LiteralPath $originalPath -Algorithm SHA256).Hash -ne $entry.originalSha256) {
+            $errors += ($relative + ' (登记的来源摘要不符)')
         }
 
         $originalText = [System.IO.File]::ReadAllText($originalPath)
@@ -512,6 +523,9 @@ function Test-RuntimePatchStructureInvariants {
         $checked++
     }
 
+    if ($contentDrift.Count -gt 0) {
+        $errors += ('runtime-import = ' + $patches.Count + '，正文差异 = ' + $contentDrift.Count + '，' + ($contentDrift -join ', '))
+    }
     return [pscustomobject]@{
         ok = ($errors.Count -eq 0)
         checked = $checked

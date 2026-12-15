@@ -22,6 +22,8 @@ from validation_support import (
     active_markdown,
     markdown_section,
     read_utf8,
+    require_string,
+    require_string_list,
     safe_repo_path,
     split_table_row,
 )
@@ -566,6 +568,149 @@ def required_files(mode: str, truth_dir: str) -> list[str]:
     return [item.format(truth_dir=truth_dir) for item in REQUIRED_FILES_BY_MODE[mode]]
 
 
+SPEC_ROLES = ("documentIndex", "productSpec", "manualAcceptance", "interfaceContracts")
+PLAN_ROLES = SPEC_ROLES + ("devPlan", "currentExecution")
+EXECUTE_ROLES = PLAN_ROLES + ("projectProfile", "constitutionDesign")
+DOCS_PHASES = {"spec": SPEC_ROLES, "plan": PLAN_ROLES, "execute": EXECUTE_ROLES}
+OPTIONAL_ROLES = ("designBrief", "productSpecChangelog")
+
+# 每组的任一标题均可。兼容脚手架和实际写作模板，文件名始终取项目登记值。
+ROLE_SECTIONS = {
+    "productSpec": (
+        ("范围", "功能需求", "项目边界", "本期范围", "Scope"),
+        ("不做什么", "非目标（本期明确不做）", "非目标", "排除项", "Out of scope"),
+        ("验收标准", "验收条件", "Acceptance criteria", "测试与验证策略", "成功标准"),
+    ),
+    "manualAcceptance": (("待验收记录", "已确认记录", "需回归复验"),),
+    "interfaceContracts": (("契约清单", "接口契约清单"),),
+    "devPlan": (("当前阶段", "当前状态"),),
+    "projectProfile": (("项目边界",), ("启动和验证", "启动与验证"), ("Owner Map",)),
+    "constitutionDesign": (("条款映射",), ("停止条件",)),
+}
+
+
+def mapped_documents(root: Path, roles: tuple[str, ...]) -> tuple[dict[str, str], set[Path]]:
+    """先核对两份映射及读取策略，不打开未到期的正文。"""
+    from runtime_governance_contract import GovernanceContractError, _unique_fields
+
+    path = safe_repo_path(root, ".vibe-docs.json", label="document manifest")
+    try:
+        manifest = json.loads(read_utf8(path).lstrip("\ufeff"), object_pairs_hook=_unique_fields)
+    except (GovernanceContractError, json.JSONDecodeError) as exc:
+        raise ContractError(f"invalid .vibe-docs.json: {exc}") from exc
+    if not isinstance(manifest, dict) or manifest.get("schemaVersion") != 2:
+        raise ContractError(".vibe-docs.json requires schemaVersion 2")
+    entries = manifest.get("documents")
+    policy = manifest.get("loadPolicy", {})
+    if not isinstance(entries, list) or not isinstance(policy, dict):
+        raise ContractError("expected documents[] and a loadPolicy object")
+    never = require_string_list(policy.get("never", []), label="loadPolicy.never")
+    blocked = [role for role in roles if role in never]
+    if blocked:
+        raise ContractError("loadPolicy.never forbids " + ", ".join(blocked))
+
+    registered: dict[str, str] = {}
+    owners: dict[Path, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ContractError("documents[] requires role/path entries")
+        role = require_string(entry.get("role"), label="documents[].role")
+        rel = require_string(entry.get("path"), label=f"{role}.path").replace("\\", "/")
+        if ":" in rel or "\0" in rel or any(part in {"", ".", ".."} for part in rel.split("/")):
+            raise ContractError(f"invalid relative path for {role}")
+        candidate = safe_repo_path(root, rel, label=role)
+        if candidate in owners:
+            raise ContractError(f"duplicate document path for {role} and {owners[candidate]}")
+        owners[candidate] = role
+        # 任务和历史集合允许同一角色多份文档，不当作生命周期单文档。
+        if role not in EXECUTE_ROLES + OPTIONAL_ROLES:
+            continue
+        if role in registered:
+            raise ContractError(f"duplicate document role: {role}")
+        if require_string(manifest.get(role), label=role).replace("\\", "/") != rel:
+            raise ContractError(f"{role} conflicts with documents[].path")
+        if candidate.suffix.lower() != ".md":
+            raise ContractError(f"{role} requires a Markdown document")
+        registered[role] = rel
+    for role in EXECUTE_ROLES + OPTIONAL_ROLES:
+        if (role in roles or role in manifest) and role not in registered:
+            raise ContractError(f"missing documents[] mapping for {role}")
+    excluded = {path for path, role in owners.items() if role not in roles}
+    return {role: registered[role] for role in roles}, excluded
+
+
+def check_mapped_index(text: str, documents: dict[str, str]) -> list[dict[str, str]]:
+    rows = [split_table_row(line) for line in text.splitlines()]
+    problems = []
+    for role, rel in documents.items():
+        if role == "documentIndex":
+            continue
+        paths = [row[1].strip("`").replace("\\", "/") for row in rows
+                 if len(row) >= 2 and row[0].strip("`") == role]
+        if paths != [rel]:
+            problems.append({"role": role, "document": rel, "reason": "missing, conflicting or duplicate index entry"})
+    return problems
+
+
+def has_doc_content(body: str) -> bool:
+    """标题、示例占位符和空表头不能单独充当本节内容。"""
+    in_table = False
+    for raw in body.splitlines():
+        line = raw.strip()
+        cells = split_table_row(line)
+        if cells and not in_table:
+            in_table = True
+            continue
+        in_table = bool(cells)
+        if not line or line.startswith(("#", ">")):
+            continue
+        # 去掉字段标签后判断实际值。表格首列可能只是字段名，不能替空值作证。
+        if cells:
+            line = " ".join(cells[1:])
+        else:
+            line = re.sub(r"^(?:[-*+] +)?[^:：]+[:：](?!//)", "", line)
+        value = re.sub(r"<[^>]*>|\[[^\]]*\](?!\()", "", line).strip(" -*|:：.。")
+        if value in ("暂无需求变更", "暂无设计简报", "待生成"):
+            continue
+        if value and value.casefold() not in MECHANICAL_FIELD_VALUES and re.search(r"\w", value):
+            return True
+    return False
+
+
+def missing_role_content(role: str, text: str) -> list[str]:
+    if role == "devPlan":
+        status = markdown_section(text, "当前状态")
+        if status:
+            phases, _, duplicates = parse_bullet_fields(status.replace("**", ""), {"阶段": ["当前阶段"]})
+            if duplicates or ("阶段" in phases and not has_doc_content(phases["阶段"])):
+                return ["当前状态 / 当前阶段"]
+    if role == "manualAcceptance":
+        section = markdown_section(text, "人工验收状态")
+        # 旧模板按验收状态分节。已有独立状态字段时只检查该字段，其他说明不能补位。
+        if section:
+            values, missing, duplicates = parse_bullet_fields(
+                section.replace("**", ""), {"状态": ["状态", "人工验收状态"]},
+            )
+            if missing or duplicates or not has_doc_content(values["状态"]):
+                return ["人工验收状态 / 状态"]
+            return []
+    if role == "currentExecution":
+        fields = {"状态": ["状态", "Status"], "下一步": ["下一步", "Resume Next Step"]}
+        values, missing, duplicates = parse_bullet_fields("#\n" + text.replace("**", ""), fields)
+        return missing + duplicates + [key for key, value in values.items() if not has_doc_content(value)]
+    if role in OPTIONAL_ROLES:
+        return [] if has_doc_content(text) else ["正文"]
+    missing = []
+    normalized = text.casefold()
+    for aliases in ROLE_SECTIONS[role]:
+        sections = [markdown_section(normalized, heading.casefold()) for heading in aliases]
+        # 具体标题优先，已存在但空白的验收标准不能由通用测试策略补位。
+        section = next((item for item in sections if item), None)
+        if not section or not has_doc_content(section_body(section)):
+            missing.append(" / ".join(aliases))
+    return missing
+
+
 def is_empty_field(line: str) -> bool:
     stripped = line.strip()
     if not stripped.startswith("- ") or ":" not in stripped:
@@ -621,7 +766,9 @@ def has_secret_like_assignment(text: str) -> bool:
     return False
 
 
-def find_private_risks(root: Path) -> list[dict[str, str]]:
+def find_private_risks(
+    root: Path, *, excluded_content: Optional[set[Path]] = None, filenames_only: bool = False,
+) -> list[dict[str, str]]:
     """Return bounded path-only hints; this is not a complete secret scanner."""
     risks: list[dict[str, str]] = []
     scanned_entries = 0
@@ -647,7 +794,9 @@ def find_private_risks(root: Path) -> list[dict[str, str]]:
         if filename_risk is not None:
             risks.append({"path": relative.as_posix(), "risk_type": filename_risk})
         elif (
-            file_stat.st_size <= PRIVATE_SCAN_MAX_FILE_BYTES
+            not filenames_only
+            and (not excluded_content or child.resolve() not in excluded_content)
+            and file_stat.st_size <= PRIVATE_SCAN_MAX_FILE_BYTES
             and scanned_bytes < PRIVATE_SCAN_MAX_TOTAL_BYTES
         ):
             remaining = PRIVATE_SCAN_MAX_TOTAL_BYTES - scanned_bytes
@@ -681,7 +830,7 @@ def exact_section_by_aliases(text: str, aliases: list[str], *, label: str) -> Op
         if section is not None:
             matches.append(section)
     if len(matches) > 1:
-        raise ContractError(f"duplicate stage section owner: {label}")
+        raise ContractError(f"duplicate section owner: {label}")
     return matches[0] if matches else None
 
 
@@ -821,11 +970,84 @@ def markdown_table_for_section(
     return data_rows, errors
 
 
+# 映射项目可在项目画像中维护同一份选型合同。标题可用中文，字段和表格沿用原合同。
+FOUNDATION_SECTION_NAMES = {
+    "Foundation Decision Control": "选型决策状态",
+    "Source Coverage": "资料覆盖",
+    "Architecture Drivers": "架构驱动因素",
+    "Quality Attribute Scenarios": "质量属性场景",
+    "Pattern Axes": "架构模式取舍",
+    "Framework Architecture Fit": "框架与架构适配",
+    "Current Primary Evidence": "当前官方证据",
+    "Proof Of Concept": "可行性验证",
+    "Product Consequence Confirmation": "产品影响确认",
+    "Primary Decision And Tradeoffs": "主要决策与取舍",
+}
+
+
+def check_profile_evidence(
+    root: Path, profile: Path, text: str, index: Path, excluded: set[Path], result: dict,
+) -> str:
+    """区分已有的选型摘要和正式决策证据。只取画像和索引都指向的本地记录。"""
+    records: list[str] = []
+    result["foundation_decision_records"] = records
+    blockers = result["foundation_gate_blockers"]
+    summary = markdown_section(text, "技术栈证据")
+    body = section_body(summary or "")
+    if any(split_table_row(line) for line in body.splitlines()):
+        rows, errors = markdown_table_for_section(text, "技术栈证据", ["层", "选型", "状态"])
+        result["foundation_table_errors"].extend(errors)
+        has_choices = any(has_doc_content(row[0]) and has_doc_content(row[1]) for row in rows)
+    else:
+        has_choices = has_doc_content(body)
+    if summary and not has_choices:
+        blockers.append("技术栈证据中缺少具体选型")
+
+    sources = [text]
+    indexed = index_link_targets(index)
+    for path in sorted(index_link_targets(profile, body)):
+        if path.suffix.casefold() != ".md":
+            continue
+        if not path.is_relative_to(root) or path in excluded or path not in indexed:
+            blockers.append("技术栈证据引用了项目外、未登记或禁止读取的文档")
+            continue
+        relative = path.relative_to(root).as_posix()
+        if not path.is_file():
+            blockers.append(f"缺少选型记录：{relative}")
+            continue
+        record = active_markdown(read_text(path)).lstrip("\ufeff")
+        content = re.sub(r"\A---\n.*?\n---(?:\n|$)", "", record, count=1, flags=re.S)
+        if parse_frontmatter_status(record) not in {"accepted", "active"} or not has_doc_content(content):
+            blockers.append(f"选型记录未生效或缺少正文：{relative}")
+            continue
+        records.append(relative)
+        sources.append(content)
+
+    # 各文件单独取节，防止把另一份文件开头的文字拼进上一节。重名决策交给原解析器拒绝。
+    sections = []
+    missing = []
+    for key, name in FOUNDATION_SECTION_NAMES.items():
+        found = []
+        for source in sources:
+            section = exact_section_by_aliases(source, [key, name], label=key)
+            if section:
+                found.append(f"## {key}\n{section_body(section)}")
+        if not found:
+            missing.append(name)
+        sections.extend(found)
+    result["foundation_missing_sections"] = missing
+    return "\n".join(sections)
+
+
 def check_foundation_file(
     root: Path,
     truth_dir: str,
     allow_template: bool,
     required_gate: str = "recommendation",
+    *,
+    blocked_by_mapping: bool = False,
+    profile_documents: Optional[dict[str, str]] = None,
+    excluded: Optional[set[Path]] = None,
 ) -> dict:
     if required_gate not in FOUNDATION_GATE_LEVELS:
         raise ContractError(f"invalid foundation gate: {required_gate}")
@@ -846,15 +1068,35 @@ def check_foundation_file(
         "foundation_required_gate_met": False,
         "foundation_gate_outcome": "blocked",
     }
+    if blocked_by_mapping:
+        result["foundation_gate_blockers"].append("foundation evidence unavailable under document mapping or read policy")
+        return result
     path = safe_repo_path(root, result["foundation_file"], label="foundation decision file")
-    if not path.is_file():
+    if path.is_file():
+        text = active_markdown(read_text(path))
+    elif profile_documents and "projectProfile" in profile_documents:
+        result["foundation_file"] = profile_documents["projectProfile"]
+        profile = safe_repo_path(root, result["foundation_file"], label="projectProfile")
+        index = safe_repo_path(root, profile_documents["documentIndex"], label="documentIndex")
+        if not profile.is_file() or not index.is_file():
+            result["foundation_gate_blockers"].append("缺少已登记的项目画像或文档索引")
+            return result
+        if check_mapped_index(active_markdown(read_text(index)), {"projectProfile": result["foundation_file"]}):
+            result["foundation_gate_blockers"].append("项目画像与文档索引不一致")
+            return result
+        text = check_profile_evidence(
+            root, profile, active_markdown(read_text(profile)), index, excluded or set(), result,
+        )
+    else:
         result["foundation_gate_blockers"].append("missing technical-selection.md")
         return result
 
-    text = active_markdown(read_text(path))
     control = markdown_section(text, "Foundation Decision Control")
     if control is None:
-        result["foundation_gate_blockers"].append("missing Foundation Decision Control")
+        missing = result.get("foundation_missing_sections")
+        result["foundation_gate_blockers"].append(
+            "项目画像缺少结构化选型证据：" + "、".join(missing) if missing else "missing Foundation Decision Control"
+        )
         return result
     values, missing, duplicates = parse_bullet_fields(control, FOUNDATION_FIELDS)
     result["foundation_values"] = values
@@ -1280,10 +1522,11 @@ def parse_frontmatter_status(text: str) -> Optional[str]:
     return None
 
 
-def index_link_targets(index: Path) -> set[Path]:
+def index_link_targets(index: Path, section: Optional[str] = None) -> set[Path]:
     """Resolve local inline/reference links, excluding examples in code spans."""
     targets: set[Path] = set()
-    text = re.sub(r"(`+)(?!`)(.*?)\1(?!`)", "", active_markdown(read_text(index)), flags=re.S)
+    source = read_text(index) if section is None else section
+    text = re.sub(r"(`+)(?!`)(.*?)\1(?!`)", "", active_markdown(source), flags=re.S)
     definition = re.compile(r"^ {0,3}\[([^\]\n]+)\]:\s*(?:<([^>\n]+)>|(\S+))[^\n]*$", re.M)
     references = {}
     for match in definition.finditer(text):
@@ -1373,8 +1616,10 @@ def check_project(
     stage_file: Optional[str],
     skip_private_scan: bool,
     stage_gate: Optional[str] = None,
-    foundation_gate: str = "recommendation",
+    foundation_gate: Optional[str] = None,
     vague_terms: str = "warn",
+    docs_phase: Optional[str] = None,
+    require_roles: tuple[str, ...] = (),
 ) -> dict:
     missing_files: list[str] = []
     missing_headings: list[dict[str, str]] = []
@@ -1391,6 +1636,8 @@ def check_project(
     vague_hits: list[dict[str, Union[int, str]]] = []
     index_problems: list[dict[str, str]] = []
 
+    if (docs_phase or require_roles) and mode not in {"bootstrap", "adoption"}:
+        raise ContractError("mapped document checks require bootstrap or adoption")
     if mode == "stage":
         stage_result = check_stage_file(root, stage_file, stage_gate)
         if vague_terms == "warn" and stage_file:
@@ -1432,21 +1679,59 @@ def check_project(
             **stage_result,
         }
 
-    foundation_result = check_foundation_file(
-        root,
-        truth_dir,
-        allow_template,
-        required_gate=foundation_gate,
-    )
+    manifest = root / ".vibe-docs.json"
+    mapped = manifest.exists() or manifest.is_symlink()
+    if (docs_phase or require_roles) and not mapped:
+        raise ContractError("mapped document checks require .vibe-docs.json")
+    if docs_phase is None and foundation_gate is None:
+        foundation_gate = "recommendation"
+    documents: dict[str, str] = {}
+    excluded: set[Path] = set()
+    if mapped:
+        roles = ()
+        if mode != "constitution":
+            docs_phase = docs_phase or "execute"
+            roles = DOCS_PHASES[docs_phase] + tuple(dict.fromkeys(require_roles))
+        # 单独加查技术决策时只按需补读画像和索引，不提前要求其他阶段材料。
+        selection = safe_repo_path(root, f"{truth_dir}/technical-selection.md", label="foundation decision file")
+        evidence_roles = ("documentIndex", "projectProfile") if foundation_gate and not selection.is_file() else ()
+        try:
+            documents, excluded = mapped_documents(root, tuple(dict.fromkeys(roles + evidence_roles)))
+        except (ContractError, OSError, RuntimeError) as exc:
+            index_problems.append({"document": ".vibe-docs.json", "reason": str(exc)})
+    if mapped and mode != "constitution":
+        files = {path: role for role, path in documents.items() if role in roles}
+    else:
+        files = {rel: doc_key(rel, truth_dir) for rel in required_files(mode, truth_dir)}
 
-    for rel in required_files(mode, truth_dir):
+    # 只有显式选择文档阶段才可单查文档结构，既有调用保持技术决策检查。
+    foundation_result = {}
+    if foundation_gate:
+        blocked = mapped and (bool(index_problems) or any(
+            safe_repo_path(root, f"{truth_dir}/{name}", label="foundation evidence") in excluded
+            for name in ("technical-selection.md", "architecture.md")
+        ))
+        foundation_result = check_foundation_file(
+            root, truth_dir, allow_template, required_gate=foundation_gate, blocked_by_mapping=blocked,
+            profile_documents=documents, excluded=excluded,
+        )
+
+    for rel, key in files.items():
         path = safe_repo_path(root, rel, label=f"required {mode} file")
         if not path.is_file():
             missing_files.append(rel)
             continue
 
         text = active_markdown(read_text(path))
-        key = doc_key(rel, truth_dir)
+        if mapped and mode != "constitution":
+            if key == "documentIndex":
+                index_problems.extend(check_mapped_index(text, documents))
+            else:
+                for section in missing_role_content(key, text):
+                    missing_headings.append({"file": rel, "role": key, "heading": section})
+                for marker in ("__PROJECT_TITLE__", "__PROJECT_NAME__", "__NPM_PACKAGE_NAME__"):
+                    if marker in text:
+                        placeholders.append({"file": rel, "marker": marker})
         for heading in REQUIRED_HEADINGS.get(key, []):
             if not has_required_heading(text, heading):
                 missing_headings.append({"file": rel, "heading": heading})
@@ -1505,7 +1790,7 @@ def check_project(
         if vague_terms == "warn":
             vague_hits.extend(scan_vague_terms(rel, text))
 
-    if mode in {"bootstrap", "adoption"}:
+    if not mapped and mode in {"bootstrap", "adoption"}:
         indexed_documents, index_problems = indexed_truth_documents(root, truth_dir)
         for _kind, rel, path in indexed_documents:
             text = active_markdown(read_text(path))
@@ -1519,14 +1804,26 @@ def check_project(
             if vague_terms == "warn":
                 vague_hits.extend(scan_vague_terms(rel, text))
 
-    readme_path = safe_repo_path(root, f"{truth_dir}/README.md", label="truth README")
-    if readme_path.exists() and mode in REQUIRED_LINKS_BY_MODE:
-        readme = active_markdown(read_text(readme_path))
-        for link in REQUIRED_LINKS_BY_MODE[mode]:
-            if link not in readme:
-                missing_links.append(link)
+    if not mapped and mode in REQUIRED_LINKS_BY_MODE:
+        readme_path = safe_repo_path(root, f"{truth_dir}/README.md", label="truth README")
+        if readme_path.exists():
+            readme = active_markdown(read_text(readme_path))
+            for link in REQUIRED_LINKS_BY_MODE[mode]:
+                if link not in readme:
+                    missing_links.append(link)
 
-    private_risks = [] if skip_private_scan else find_private_risks(root)
+    private_note = "informational bounded heuristic only; inspect paths before staging or pushing"
+    if skip_private_scan:
+        private_risks = []
+    elif mapped:
+        # 映射不可信时无法可靠排除禁读项，只检查文件名。
+        private_risks = find_private_risks(root, excluded_content=excluded, filenames_only=bool(index_problems))
+        private_note += (
+            "; content excludes all mapped documents outside the requested roles"
+            if not index_problems else "; filenames only because document mapping or read policy failed"
+        )
+    else:
+        private_risks = find_private_risks(root)
 
     failures: list[str] = []
     if missing_files:
@@ -1560,16 +1857,16 @@ def check_project(
         "foundation_table_errors",
         "foundation_gate_blockers",
     )
-    if any(foundation_result[key] for key in foundation_failure_keys):
+    if foundation_result and any(foundation_result[key] for key in foundation_failure_keys):
         failures.append("foundation_decision_contract")
-    if not allow_template:
-        if not foundation_result["foundation_required_gate_met"]:
-            failures.append("foundation_required_gate_not_met")
+    if foundation_result and not allow_template and not foundation_result["foundation_required_gate_met"]:
+        failures.append("foundation_required_gate_not_met")
 
     return {
         "root": str(root),
         "mode": mode,
-        "truth_dir": truth_dir,
+        "truth_dir": None if docs_phase else truth_dir,
+        **({"docs_phase": docs_phase, "document_paths": documents} if docs_phase else {}),
         "ok": not failures,
         "failures": failures,
         "missing_required_files": missing_files,
@@ -1587,9 +1884,7 @@ def check_project(
         "vague_terms": vague_hits,
         "vague_term_note": ("warning only; review wording, never edit automatically" if vague_hits else ""),
         "private_risks": private_risks,
-        "private_risk_note": (
-            "informational bounded heuristic only; inspect paths before staging or pushing"
-        ),
+        "private_risk_note": private_note,
         **foundation_result,
     }
 
@@ -1609,6 +1904,18 @@ def main() -> int:
         help="Internal truth-document directory, default: dev-docs",
     )
     parser.add_argument(
+        "--docs-phase",
+        choices=DOCS_PHASES,
+        help="Check mapped documents due by this phase; add --foundation-gate for a separate foundation decision check",
+    )
+    parser.add_argument(
+        "--require-role",
+        choices=OPTIONAL_ROLES,
+        action="append",
+        default=[],
+        help="Require a conditional document for this check (repeatable)",
+    )
+    parser.add_argument(
         "--stage-file",
         help="Stage implementation truth file, used with --mode stage",
     )
@@ -1620,7 +1927,6 @@ def main() -> int:
     parser.add_argument(
         "--foundation-gate",
         choices=["contract", "recommendation", "implementation"],
-        default="recommendation",
         help=(
             "Required structural foundation state for bootstrap/adoption; "
             "never grants real-world implementation authorization"
@@ -1664,7 +1970,7 @@ def main() -> int:
     if args.mode == "stage" and args.allow_template:
         print("FAIL: --allow-template cannot bypass a materialized stage gate", file=sys.stderr)
         return 2
-    if args.mode == "stage" and args.foundation_gate != "recommendation":
+    if args.mode == "stage" and args.foundation_gate not in (None, "recommendation"):
         print("FAIL: --foundation-gate is not valid with --mode stage", file=sys.stderr)
         return 2
 
@@ -1680,6 +1986,8 @@ def main() -> int:
             stage_gate=args.stage_gate,
             foundation_gate=args.foundation_gate,
             vague_terms=args.vague_terms,
+            docs_phase=args.docs_phase,
+            require_roles=tuple(args.require_role),
         )
     except ContractError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)

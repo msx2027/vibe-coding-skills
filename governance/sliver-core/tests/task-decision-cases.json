@@ -302,6 +302,38 @@
       }
     },
     {
+      "id": "d2-authorized-development-delegation",
+      "expected": "valid",
+      "host_context": {
+        "authorized_development_writes": {
+          "editor": ["src/editor.py", "tests/editor.py"],
+          "export": ["src/export.py", "tests/export.py"]
+        }
+      },
+      "patch": {
+        "result": "Implement the two approved portions of one local editing workflow",
+        "scope.proposed_targets": ["src/**", "tests/**"],
+        "owner_topology.semantic_owners": ["editor", "export"],
+        "owner_topology.owner_count": 2,
+        "owner_topology.joint_contract_required": true,
+        "owner_topology.coordination_benefit_positive": true,
+        "owner_topology.integration_gate_defined": true,
+        "task_depth": "D2",
+        "depth_rule": "multi_owner_joint_contract",
+        "effect.exact_target": "Approved editor and export source and tests",
+        "delegation.decision": "use_subagents",
+        "delegation.independent_scopes": ["editor", "export", "review"],
+        "delegation.read_only_scopes": ["review"],
+        "delegation.development_writes": {
+          "editor": ["src/editor.py", "tests/editor.py"],
+          "export": ["src/export.py", "tests/export.py"]
+        },
+        "delegation.join_point": "Coordinator integrates both changes and rechecks the reviewed result",
+        "delegation.reason": "Two disjoint implementations with independent read-only review",
+        "reason": "One deliverable with stable local boundaries, no benefit from separate Studio rooms"
+      }
+    },
+    {
       "id": "game-assets-studio",
       "expected": "valid",
       "patch": {

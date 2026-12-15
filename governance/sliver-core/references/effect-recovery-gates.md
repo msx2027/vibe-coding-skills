@@ -99,6 +99,12 @@ Operational mode changes ordering only. It does not change `D0-D3`, activate Stu
 
 An existing break-glass/runbook may replace a fresh confirmation only when it is current and records policy reference, authorized actor, exact target, allowed action, expiry, and audit record. Otherwise stop before the first `controlled` production action.
 
+## Business recovery
+
+For suspected or confirmed damage to transactions, capacity, data or entitlements, first establish the affected environment, time window, current loss and accountable owner. Preserve redacted evidence. Contain only within exact authority. Check unknown outcomes before retry. Stop before any unapproved rollback, replay, refund, compensation or data repair.
+
+After an authorized fix or rollback, verify the failing path and new work, reconcile every affected old item against authoritative state and observe for recurrence over the agreed window. Apply `--kind recovery` in `routes-rescue.md` before claiming recovery. Keep the incident open for any unknown scope or cause, ongoing harm, outstanding item, incomplete check or missing authority. Hand off unresolved work with owner, deadline and next evidence. This decision is separate from permission and readiness to deploy a fix.
+
 ## Completion Boundary
 
 An action being authorized does not prove it succeeded. A local test does not prove a provider write, deployment, production health, device state, public URL, or recovery path. Report code, contract, runtime, external effect, and release evidence separately and keep missing planes `unverified`.

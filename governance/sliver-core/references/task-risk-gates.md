@@ -20,7 +20,7 @@ Use this order:
 5. Activate only evidence-backed risk lanes from `references/risk-control-gates.md`.
 6. Choose test evidence from `references/testing-strategy.md` or route evidence for non-implementation work.
 7. Classify the next action and authorization with `references/effect-recovery-gates.md`.
-8. Decide Studio only after the topology is known: when the depth is `D2` or `D3` and the result contains at least two independent deliverables, probe host capability and return `recommend_studio`, `do_not_recommend`, or `resolve_boundaries_first` with the reason proactively, as owned by `references/studio-execution.md`. Do not wait for the user to name `工作室模式`, and do not hand independent implementation scopes to subagents as a substitute.
+8. For `D2` or `D3` with at least two independent deliverables, probe host capability and return `recommend_studio`, `do_not_recommend`, or `resolve_boundaries_first` with the reason under `references/studio-execution.md`. Do not wait for the user to name `工作室模式`. Current-task delegation has its own authorization gate.
 
 Route, depth, risk, evidence, effect, authorization, and operational mode must not be collapsed into one score.
 

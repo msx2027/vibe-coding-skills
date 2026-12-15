@@ -3,7 +3,9 @@ name: code-review
 description: 从固定点（commit、branch、tag 或 merge-base）开始，按 Standards（代码是否符合本仓库记录的编码标准？）和 Spec（代码是否符合来源 issue/spec 的要求？）两个轴线审查变更。两个审查各自独立跑，避免互相污染 context，再并排汇总 findings。适用于用户想审查 branch、PR、进行中的变更，或要求 “review since X” 时。
 ---
 
-对用户提供的 fixed point 与 `HEAD` 之间的 diff 做双轴 review：
+**内部委派（Task / Phase）** 只复用双轴审查方法。按开发执行方指定的审查强度与 `skills/product/dev-builder/references/phase-completion.md` 中的审查包核对实际改动，跳过下方分支流程的固定基准、非空提交差异与工单查找。Spec 对照已审查的验收项，Standards 按第 3 步核对质量。按委派范围分别返回发现与证据，阶段汇总由主 Agent 保留两轴结果。依据不足时明确缺项。
+
+**用户指定的分支、PR 或固定点审查** 执行以下完整流程，对用户提供的 fixed point 与 `HEAD` 之间的 diff 做双轴 review：
 
 - **Standards** — 代码是否符合这个 repo 记录下来的 coding standards？
 - **Spec** — 代码是否忠实实现来源 issue / spec？

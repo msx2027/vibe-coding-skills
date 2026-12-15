@@ -34,7 +34,7 @@ Eligibility is a compact execution decision, not permission to skip professional
 ## Bounded D1 Execution
 
 1. Close discovery over the one owner, direct consumers, affected tests, current truth, Git overlap, and exact exclusions. Batch independent read-only discovery while preserving owner closure; physical tool-call count is Host telemetry, not portable correctness.
-2. Classify the test gate in `testing-strategy.md`. For an ordinary `D1` with no protected lane, follow the project's existing test posture (`T1`; extend an existing suite if one covers the owner, otherwise add no new test code). When `T2` applies, load `testing-execution-gates.md`, add the smallest owner-boundary test, and observe RED before production code.
+2. Bind SDD acceptance to current truth and classify with `testing-strategy.md`. For automatable behavior observe RED before production code, even on ordinary `D1`. Reuse an exact failing check or add the smallest test. For `T2`-`T4` load `testing-execution-gates.md` first.
 3. Classify security impact and the next action effect. Load conditional risk/effect owners before their boundary is crossed; do not infer write, Git, external, destructive, credential, production, or release authority from local-edit authorization.
 4. Implement at the established owner, then update only required thin consumers. Preserve explicit exclusions and unrelated dirty work.
 5. Run targeted checks plus the affected regression set, inspect the exact diff/read-back, and collect fresh verification before any completion claim. When the change touched a route, handler, middleware, auth wiring, CLI/job entry, or page entry, also run Runtime Boundary Verification from `testing-strategy.md` against the local runtime; a green owner test alone leaves that plane `未验证`.
@@ -52,7 +52,7 @@ Before starting a command or tool operation that may yield a running handle, whe
 - Current files, direct runtime evidence, and Git state beat memory or old chat.
 - One concept has one owner; edit generated output only through its source and generator.
 - Preserve every explicit exclusion and all unrelated dirty work.
-- Test classification is mandatory even when no new test code is needed; ordinary `D1` follows the project's existing test posture and does not introduce a test framework.
+- Test classification is mandatory and independent of execution depth and review tier.
 - No fresh verification, no completion claim. A changed request or command entry also needs Runtime Boundary Verification (`testing-strategy.md`).
 - Staging, commit, push, deployment, publication, production access, destructive data work, and credential use require their own exact authorization; a local edit never implies them.
 

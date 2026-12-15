@@ -23,7 +23,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-12-13",
       "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
-      "change": "执行光标恢复时核对授权和产品验收节点。同步更新 product-spec-builder、dev-planner 和 dev-builder 的既有登记，复用用户确认的决定，工程验证后在授权内连续推进。",
+      "change": "执行光标恢复时核对授权和产品验收节点。同步更新 product-spec-builder、dev-planner 和 dev-builder 的既有登记，复用用户确认的决定，工程验证后在授权内连续推进。 2026-12-13 SDD + TDD：续做时核对规格修订和待复验项。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。",
       "reason": "逐 Phase 重问会打断开发，单凭任务 done 继续又可能跳过待验收成果。",
       "evidence": "tests/test-development-flow.mjs",
       "verification": "node --test tests/test-development-flow.mjs",
@@ -33,8 +33,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/templates/current-execution-template.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "305454fe74efe896586463af550f1e4e8dca19aed580f70396e1864056a6e8e1",
-          "patchedSha256": "a6f1ba4281e6722e3c65de1587276b53397fdaae376788eba4e338f15064341c",
-          "linesChanged": 3
+          "patchedSha256": "9e60a2a853e9918a8c89c2f3ef7a91d30f5ba4a85c4f420243d06ce1bfd63400",
+          "linesChanged": 19
         }
       ]
     },
@@ -187,7 +187,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-11",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "重写一等副本（skills/**）正文里指向已退役能力的 23 处引用（12 个文件、23 行）：把 /setup-matt-pocock-skills、/improve-codebase-architecture、skill-builder、target-constitution-setup、target-runtime-setup、codebase-memory-scout 与 skills/beginner-flow-guide/SKILL.md 换成已接入能力或控制面路由。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-09-12 追加：其中 6 个 SKILL.md 的 frontmatter 门控短语同步改写总入口名（见新登记 entry-gate-description-retarget 的说明），patchedSha256 已随之更新。 2026-09-18 追加：dev-planner/SKILL.md 并入 anti-bloat 计划边界改动（粒度适中原则追加状态延后句），patchedSha256 已随之更新。 2026-09-19：曾试加反表演句（Standards 与 Spec 两个 Brief 末尾各一句），同日按预注册标准「无效不登记」撤回——压力测试两轮构造基线与对照均 3/3 抵抗、无增量（evidence/20260919-hardening-batch-a.md 场景①），patchedSha256 还原为撤回后实算值。 2026-09-23 追加:dev-builder/SKILL.md 的偏离记录移出本登记,改由新登记 vibe-dev-builder-multi-session-git-pointer 承载(该文件在同一路径只允许一条活登记;本条此前累计的三行偏离已并入新登记的累积 diff)。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：2 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-10-02 追加（模板面接进死引用棘轮那一批）：`_target-docs/文档索引.md.template` 第 3 行原文「内容由 `build-target-doc-index.mjs` 根据 `.vibe-docs.json` 刷新」改成条件句＋人工口径（「`build-target-doc-index` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时由它刷新本表；未自备时由协作方按 `.vibe-docs.json` 的 role 路径逐项核对本表条目（缺文件即阻塞），不得只改正文后口头声明索引已同步」）。动机：该脚本名只存在于 `sources/` 保真快照（实测 `find . -name build-target-doc-index*` 唯一命中就在快照里），而这句会随模板整份拷进**每一个**新项目，等于给下游发一句永远执行不了的承诺；措辞口径直接沿用 `skills/product/dev-builder/SKILL.md:31` 对同一工具族的既有写法，不另造第三种说法。该文件 patchedSha256 重录为 8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab，linesChanged 由 4 改为 6（实算口径 `git diff --no-index --numstat` 对快照原文 3 加 3 删）。本批同时把 `.template` 收进死引用棘轮默认扫描面（162→217 个文件），见 evidence/20261002-template-face-and-downstream-registry.md。 2026-12-10 追加（owner 批准的瘦身批）：code-review/SKILL.md 删去「并行 sub-agent 编排 + 两段 prompt 模板」（OMP 的 `task` 已内置编排），并同步去掉正文里三处对已删编排的指代（intro 的「都作为并行 sub-agents 运行」、Step 1 的「进入两个并行 sub-agents 后才失败」、Step 2 的「Spec sub-agent 跳过」）；smell baseline 与双轴理由原样保留。本文件实算 5 加 21 删（87→71 行），patchedSha256 重录为 68ae5168…、linesChanged 由 2 改为 26（口径 = 对快照原文的 added+deleted）。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 5 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/code-review/SKILL.md：正文已删并行编排、description 仍称「并行子代理」——同步为「各自独立跑…再并排汇总 findings」\n- skills/engineering/diagnosing-bugs/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n- skills/product/bug-fixer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/hotspot-governor/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/test-automation/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-12 追加（owner 令「bug-fixer 描述重叠，这个要做」）：本文件 frontmatter description 收窄触发面，解决与 `engineering/diagnosing-bugs` 的重叠。改两处：①从症状括号里删去「偶尔才复现」——间歇复现正是 diagnosing-bugs 的判据，留在本技能触发面里会让两个技能对同一句话都成立；②句末新增让出句「现象间歇复现、性能回退，或日志看不出原因的，归 `engineering/diagnosing-bugs`。」依据：控制面自身对同一技能的登记（`governance/sliver-core/references/engineering-execution.md`）写的是「用户用大白话报告损坏（功能坏了/报错了/白屏/转圈）+ 分级修复流程」，本就不含「偶尔才复现」，故本次是让副本描述与控制面登记对齐，不是新增能力边界。门控短语（「仅当…总入口…不得根据用户自然语言独立触发」）、frontmatter 键集、依赖授权与执行强度均未变；未碰 sources/** 一个字节。实算口径不变（`git diff --no-index --numstat` 对快照原文仍为 4 加 5 删 = 9，因 description 本就是差异行），仅 patchedSha256 重录。 2026-12-12 追加（owner 令「diagnosing-bugs 描述偏宽，要做」）：`skills/engineering/diagnosing-bugs/SKILL.md` 的 frontmatter description 收窄。原文的症状清单「报告某些东西 broken、throwing、failing、slow 时」里，**broken / throwing / failing 三个词与 `skills/product/bug-fixer/SKILL.md` 的触发面重叠**（用户说「报错了」时两者都成立），只有 slow 属本技能独有的性能回退。改为「或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时」，并新增反向让出句「用户能用大白话说清哪个功能坏了、要的是把它修好，归 `product/bug-fixer`。」**这是有意偏离源项目措辞**：实测该 description 在来源快照（sources/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md）中与本文件改前逐字相同，即过宽措辞来自源项目本身、不是本仓引入；本仓以本地补丁形式收窄它，理由是与 bug-fixer 的触发面重叠会让路由对同一句话两边都成立。除 description 外未改任何行；本文件既有的第 140 行退役能力引用改写（/improve-codebase-architecture → skills/engineering/codebase-design/SKILL.md）保持不变。linesChanged 由 2 改为 4（实算 `git diff --no-index --numstat` 对快照原文 2 加 2 删 = 4：description 一行 + 既存第 140 行各 1 加 1 删）。未碰 sources/** 一个字节。 2026-12-12 再修（重复采样实测抓出的措辞缺陷）：上一版把判据写成顿号列举「或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时」，**被判定者读成合取（「且」）而非析取（「或」）**——H 包 5 次独立盲测中，对「接口响应时间涨了三倍，P99 很高」这条**层界清楚**的用例，2 次判定明确以「既无间歇复现也无日志看不出原因」为由不予落位（1 次判歧义、1 次判落空），即一句本应命中的性能回退被自己的措辞挡在门外。改为「或出现下列**任一**情形时：现象间歇复现；性能回退（响应变慢、耗时或 P99 抬升等指标恶化）；日志看不出原因；需要一轮定位循环。」——用「任一」明写析取、用分号断项、并给性能回退补可测例证。patchedSha256 重录为 bff131f5…；linesChanged 仍为 4（description 仍是那一个差异行）。",
+      "change": "重写一等副本（skills/**）正文里指向已退役能力的 23 处引用（12 个文件、23 行）：把 /setup-matt-pocock-skills、/improve-codebase-architecture、skill-builder、target-constitution-setup、target-runtime-setup、codebase-memory-scout 与 skills/beginner-flow-guide/SKILL.md 换成已接入能力或控制面路由。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-09-12 追加：其中 6 个 SKILL.md 的 frontmatter 门控短语同步改写总入口名（见新登记 entry-gate-description-retarget 的说明），patchedSha256 已随之更新。 2026-09-18 追加：dev-planner/SKILL.md 并入 anti-bloat 计划边界改动（粒度适中原则追加状态延后句），patchedSha256 已随之更新。 2026-09-19：曾试加反表演句（Standards 与 Spec 两个 Brief 末尾各一句），同日按预注册标准「无效不登记」撤回——压力测试两轮构造基线与对照均 3/3 抵抗、无增量（evidence/20260919-hardening-batch-a.md 场景①），patchedSha256 还原为撤回后实算值。 2026-09-23 追加:dev-builder/SKILL.md 的偏离记录移出本登记,改由新登记 vibe-dev-builder-multi-session-git-pointer 承载(该文件在同一路径只允许一条活登记;本条此前累计的三行偏离已并入新登记的累积 diff)。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：2 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-10-02 追加（模板面接进死引用棘轮那一批）：`_target-docs/文档索引.md.template` 第 3 行原文「内容由 `build-target-doc-index.mjs` 根据 `.vibe-docs.json` 刷新」改成条件句＋人工口径（「`build-target-doc-index` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时由它刷新本表；未自备时由协作方按 `.vibe-docs.json` 的 role 路径逐项核对本表条目（缺文件即阻塞），不得只改正文后口头声明索引已同步」）。动机：该脚本名只存在于 `sources/` 保真快照（实测 `find . -name build-target-doc-index*` 唯一命中就在快照里），而这句会随模板整份拷进**每一个**新项目，等于给下游发一句永远执行不了的承诺；措辞口径直接沿用 `skills/product/dev-builder/SKILL.md:31` 对同一工具族的既有写法，不另造第三种说法。该文件 patchedSha256 重录为 8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab，linesChanged 由 4 改为 6（实算口径 `git diff --no-index --numstat` 对快照原文 3 加 3 删）。本批同时把 `.template` 收进死引用棘轮默认扫描面（162→217 个文件），见 evidence/20261002-template-face-and-downstream-registry.md。 2026-12-10 追加（owner 批准的瘦身批）：code-review/SKILL.md 删去「并行 sub-agent 编排 + 两段 prompt 模板」（OMP 的 `task` 已内置编排），并同步去掉正文里三处对已删编排的指代（intro 的「都作为并行 sub-agents 运行」、Step 1 的「进入两个并行 sub-agents 后才失败」、Step 2 的「Spec sub-agent 跳过」）；smell baseline 与双轴理由原样保留。本文件实算 5 加 21 删（87→71 行），patchedSha256 重录为 68ae5168…、linesChanged 由 2 改为 26（口径 = 对快照原文的 added+deleted）。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 5 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/code-review/SKILL.md：正文已删并行编排、description 仍称「并行子代理」——同步为「各自独立跑…再并排汇总 findings」\n- skills/engineering/diagnosing-bugs/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n- skills/product/bug-fixer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/hotspot-governor/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/test-automation/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-12 追加（owner 令「bug-fixer 描述重叠，这个要做」）：本文件 frontmatter description 收窄触发面，解决与 `engineering/diagnosing-bugs` 的重叠。改两处：①从症状括号里删去「偶尔才复现」——间歇复现正是 diagnosing-bugs 的判据，留在本技能触发面里会让两个技能对同一句话都成立；②句末新增让出句「现象间歇复现、性能回退，或日志看不出原因的，归 `engineering/diagnosing-bugs`。」依据：控制面自身对同一技能的登记（`governance/sliver-core/references/engineering-execution.md`）写的是「用户用大白话报告损坏（功能坏了/报错了/白屏/转圈）+ 分级修复流程」，本就不含「偶尔才复现」，故本次是让副本描述与控制面登记对齐，不是新增能力边界。门控短语（「仅当…总入口…不得根据用户自然语言独立触发」）、frontmatter 键集、依赖授权与执行强度均未变；未碰 sources/** 一个字节。实算口径不变（`git diff --no-index --numstat` 对快照原文仍为 4 加 5 删 = 9，因 description 本就是差异行），仅 patchedSha256 重录。 2026-12-12 追加（owner 令「diagnosing-bugs 描述偏宽，要做」）：`skills/engineering/diagnosing-bugs/SKILL.md` 的 frontmatter description 收窄。原文的症状清单「报告某些东西 broken、throwing、failing、slow 时」里，**broken / throwing / failing 三个词与 `skills/product/bug-fixer/SKILL.md` 的触发面重叠**（用户说「报错了」时两者都成立），只有 slow 属本技能独有的性能回退。改为「或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时」，并新增反向让出句「用户能用大白话说清哪个功能坏了、要的是把它修好，归 `product/bug-fixer`。」**这是有意偏离源项目措辞**：实测该 description 在来源快照（sources/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md）中与本文件改前逐字相同，即过宽措辞来自源项目本身、不是本仓引入；本仓以本地补丁形式收窄它，理由是与 bug-fixer 的触发面重叠会让路由对同一句话两边都成立。除 description 外未改任何行；本文件既有的第 140 行退役能力引用改写（/improve-codebase-architecture → skills/engineering/codebase-design/SKILL.md）保持不变。linesChanged 由 2 改为 4（实算 `git diff --no-index --numstat` 对快照原文 2 加 2 删 = 4：description 一行 + 既存第 140 行各 1 加 1 删）。未碰 sources/** 一个字节。 2026-12-12 再修（重复采样实测抓出的措辞缺陷）：上一版把判据写成顿号列举「或现象间歇复现、性能回退、日志看不出原因、需要一轮定位循环时」，**被判定者读成合取（「且」）而非析取（「或」）**——H 包 5 次独立盲测中，对「接口响应时间涨了三倍，P99 很高」这条**层界清楚**的用例，2 次判定明确以「既无间歇复现也无日志看不出原因」为由不予落位（1 次判歧义、1 次判落空），即一句本应命中的性能回退被自己的措辞挡在门外。改为「或出现下列**任一**情形时：现象间歇复现；性能回退（响应变慢、耗时或 P99 抬升等指标恶化）；日志看不出原因；需要一轮定位循环。」——用「任一」明写析取、用分号断项、并给性能回退补可测例证。patchedSha256 重录为 bff131f5…；linesChanged 仍为 4（description 仍是那一个差异行）。 2026-12-13 交付检查修订：规划时将异常恢复与工程回归纳入实际交付节点。回归见 tests/test-development-flow.mjs。 2026-12-13 SDD + TDD：缺陷、初始化、规划与测试都按同一规格修订核对预期和失败原因。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。 2026-12-14 调用链与影响面检索顺序统一引用总入口的代码检索规则，回归见 tests/test-development-flow.mjs。",
       "reason": "能力定批评次把 35 个未接入技能裁决为 13 接入 / 22 退役后，正文引用成了悬空指针：模型会去够包内并不存在的 skill 或路径（例如 bug-fixer 依赖清单里的 skills/beginner-flow-guide/SKILL.md、code-review 里的 /setup-matt-pocock-skills、diagnosing-bugs 里的 /improve-codebase-architecture、dev-builder 脚手架模板里的 owner: target-constitution-setup）。这是文本层一致性缺陷，不是能力缺失：被退役对象要么已有已接入替代（improve-codebase-architecture → codebase-design），要么职能已由控制面接管（target-constitution-setup / target-runtime-setup → 控制面项目宪法与接管路由，owner 记为 sliver-vibe-coding），要么本就是没有被配置的可选增强（codebase-memory-scout → 明确降级为 rg）。改法是就地替换引用文本，保留原有语义与降级话术，不新增能力、不放宽任何门禁。",
       "evidence": "evidence/20260911-retired-reference-cleanup.md",
       "verification": "verify.ps1 步骤 1c 与 build-canonical-catalog.ps1 的副本自洽校验都改为识别本登记：副本 == patchedSha256 且来源快照 == originalSha256 才算合法，未登记的偏差仍在两处失败（fail-closed）；重生成 catalog 后 verify -IncludeHostEvidence -IncludePackage 全绿",
@@ -205,16 +205,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/bug-fixer/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ecf909cbb990f5ea4b96312cbc08d0c0182998f5e2098eda9b121cc0494bcbec",
-          "patchedSha256": "361c655954ed39b13e1d2114b6ab06823ce0a08241494eeb06aaf046c2cbc0a3",
-          "linesChanged": 9
+          "patchedSha256": "f5d731d354c39d220f9890eb7fa9d82a0131b100c3e3d85940867372aea65e74",
+          "linesChanged": 28
         },
         {
           "path": "skills/product/dev-builder/references/workflow-initialization.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/workflow-initialization.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "8b7a70a21b46d149bd743184096e32ab2b19642f766ffe687a57edcefe707314",
-          "patchedSha256": "ac037f18301bf4e82ff9471ec9cc267574d9102736ce0496340612384a029aca",
-          "linesChanged": 19
+          "patchedSha256": "2a867f9b5b9ddc5c921e4600f6b30ce0e82a5d99e6ef311580190a7fb9e87e78",
+          "linesChanged": 27
         },
         {
           "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/_vibe-docs.json.template",
@@ -229,15 +229,15 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/文档索引.md.template",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "e9a7dcd77e05590b907afe936ff1544b0f697df2cb23a277dd1682b2dcc7f796",
-          "patchedSha256": "8004e833533a7d3ae762c5971fe26c93a6ddb44fc322127a71bac481b771e8ab",
-          "linesChanged": 6
+          "patchedSha256": "225cece737907f444c28f514a41862f30107ed1343b63b411b861394b15d69fa",
+          "linesChanged": 16
         },
         {
           "path": "skills/product/architecture-foundation/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/architecture-foundation/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "dc24aeaa6727484097a7e599986d20dc761381d4e35d27838f04328aa4790de8",
-          "patchedSha256": "6563d32d29087da3f414bcfdd591d76abd767409977f91eb98d6bf4e7bd96194",
+          "patchedSha256": "41e90521a19a24030a26fdb151ad454ce9069dddbb19ce8c8e2f8abd55a7f52b",
           "linesChanged": 6
         },
         {
@@ -245,15 +245,15 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "fd168a661f392f6b27b2ae26ee286dee60d4fdee9fcef6888460637ff7b30b12",
-          "patchedSha256": "1ae88ab02ccfacfe4ee79830e34a7a58745edb625d634db7482ab1a4c8caa55d",
-          "linesChanged": 19
+          "patchedSha256": "def2cb52fe9fa17319f7047765dc69dc898275213c2eac3c274e9b7a98b96664",
+          "linesChanged": 79
         },
         {
           "path": "skills/product/hotspot-governor/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/hotspot-governor/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "e0397907ada596ffe14526d5cd5e278d9bf70b61cdad8ff0d925509f1aa258e7",
-          "patchedSha256": "9faabf91e28641226b951bdfc11ece1600005a5ca86f73a684d192623f6583a9",
+          "patchedSha256": "fcc813ef1aed19d416cfab6aa54f8cf40ad56b1c481c82879a06d6325d6b29d7",
           "linesChanged": 12
         },
         {
@@ -261,24 +261,24 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/test-automation/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "4da564996970853f87f3f6041816e55d2a04a8e566c1bb9f42709a3301c96488",
-          "patchedSha256": "c8484786c0aed5351062d24d7dd0a862ecf7b1efbf53da1b48ce6073dd796139",
-          "linesChanged": 8
+          "patchedSha256": "104c960bf15745d3e84a0c69deb78f9d70bf8cdff02c7625923cdd14edc7294b",
+          "linesChanged": 28
         },
         {
           "path": "skills/engineering/code-review/SKILL.md",
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/code-review/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "44ef0f3afc5c82b6d35d428d169652af4c3043e8c0f1245f83b022848851a903",
-          "patchedSha256": "8e2db94b94c0eb3769c4cbe0223cb1b258ad954cace57242eacc77c947fee304",
-          "linesChanged": 28
+          "patchedSha256": "71e8aece2dd28a78db74c71fa7e1b03fd672b8fcd9a82a5a410b01a87724642b",
+          "linesChanged": 32
         },
         {
           "path": "skills/engineering/diagnosing-bugs/SKILL.md",
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/diagnosing-bugs/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "279dc45fa48f3f53f1e156f2401f2c0799a5adcb0af419ce1bdeafc901644fb4",
-          "patchedSha256": "bff131f577cfb209425990c598c43e6db9a447f5b8799cf98c0570fa027b0496",
-          "linesChanged": 4
+          "patchedSha256": "2ef840ab14ed965e700bc31b3f9ee9f3a414b94934f917df4de268140adb8dc2",
+          "linesChanged": 14
         }
       ]
     },
@@ -287,7 +287,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-12",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "全链路审计批次：35 个已接入 SKILL.md 的 frontmatter description 门控短语把总入口写成已退役别名 vibe-coding-skills，改名为唯一公开入口 feisheng-vibe-coding（每文件 1 行）；并把已退役能力 shape 的 6 处 /shape 命令引用改为已接入等价物——checker/audit 与 checker/critique 的命令清单移除 /shape，impeccable/reference/craft.md 的流程步骤改为 /design-brief-builder。不改变触发语义（仍仅显式调用/控制面路由）、不新增能力、不放宽任何门禁。 2026-09-18 追加：product-spec-builder/SKILL.md 并入 anti-bloat 计划边界改动（核心流程摘要需求文档必备节清单加入非目标），patchedSha256 已随之更新。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-09-30 追加二：改名回唯一称呼 vibe-coding-skills 后，部分门控短语文件与快照重新字节一致，其补丁登记按「无偏离不登记」剪除；同批 document-surfaces.md 因「上游真源→真源」措辞改写新入登记。 2026-10-01 追加（口径账本与死引用批）：doc-sync-guardian 是三棵保真树里第一批被新门「技能正文死引用棘轮」抓出的技能——正文与 references 把源项目快照里的文档生命周期工具（resolver、build-target-doc-index、check-target-doc-drift、check-lifecycle-doc-budget、check-target-doc-names、check-api-contracts、test-terminology-consistency、check-markdown-governance、init-target-task-context、review-profiles 共 10 个本包不存在的工具名）当本包工具下发。本批把它们改指本包实际存在的工具（check-doc-governance、check-caliber-ledger、init-caliber-ledger、init-target-runtime）或降为「目标项目若有则按其路径跑」的条件句，并新增 references/caliber-ledger.md（全新文件，快照无对应物，不经补丁登记，同 pencil-pitfalls 先例）。三条登记项 patchedSha256 为重算值（linesChanged＝对快照的加＋删行数）：SKILL.md 22 加 20 删＝42、document-surfaces.md 2 加 1 删＝3（口径账本面一行＋原「上游真源」行改写）、markdown-governance.md 2 加 2 删＝4（本包检查器名 + 精确读取句去 resolver）；markdown-governance.md 此前与快照零偏离故从未登记，本批首次偏离即首次登记。 2026-10-01 追加二（两路交叉复核补漏）：复核批 A（机器面）查出执行器有四种「无声摘门」全绿放行（include 命中 0 文件、整块 scans 删掉、键名写错、entries 清空），复核批 B（登记面）查出本批收口不彻底——SKILL.md 依赖块仍留着只存在于快照的 `skills/engineering/code-review/references/review-profiles.md`（code-review 的 bundle 只有 SKILL.md，棘轮按设计不判 .md 路径故 0 命中＝掩盖）。已修：执行器对未知键／无断言面／空跑 glob 一律判畸形且 --report 也非零，glob 归一化 `./` 与反斜杠两种写法，单测由 30 增至 36；提交关卡自检把「口径账本在列」列为必需检查（原先只钉密钥护栏，实测删掉整行仍报全绿）；SKILL.md 该死依赖行删除并重录 sha；账本 include 补 `tools/**` 与 CAL-001 的 `.github/**`，并把 gitleaks.toml 与 legal/fonts 类「指真实外部上游」的正当用法按路径登记豁免（legal／tasks／evidence／provenance 属时点登记面，不覆盖是政策，旧名处只就地加括注指向现行名真源、不改史）。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 3 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/checker/audit/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/checker/critique/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/product/doc-sync-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
+      "change": "全链路审计批次：35 个已接入 SKILL.md 的 frontmatter description 门控短语把总入口写成已退役别名 vibe-coding-skills，改名为唯一公开入口 feisheng-vibe-coding（每文件 1 行）；并把已退役能力 shape 的 6 处 /shape 命令引用改为已接入等价物——checker/audit 与 checker/critique 的命令清单移除 /shape，impeccable/reference/craft.md 的流程步骤改为 /design-brief-builder。不改变触发语义（仍仅显式调用/控制面路由）、不新增能力、不放宽任何门禁。 2026-09-18 追加：product-spec-builder/SKILL.md 并入 anti-bloat 计划边界改动（核心流程摘要需求文档必备节清单加入非目标），patchedSha256 已随之更新。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-09-30 追加二：改名回唯一称呼 vibe-coding-skills 后，部分门控短语文件与快照重新字节一致，其补丁登记按「无偏离不登记」剪除；同批 document-surfaces.md 因「上游真源→真源」措辞改写新入登记。 2026-10-01 追加（口径账本与死引用批）：doc-sync-guardian 是三棵保真树里第一批被新门「技能正文死引用棘轮」抓出的技能——正文与 references 把源项目快照里的文档生命周期工具（resolver、build-target-doc-index、check-target-doc-drift、check-lifecycle-doc-budget、check-target-doc-names、check-api-contracts、test-terminology-consistency、check-markdown-governance、init-target-task-context、review-profiles 共 10 个本包不存在的工具名）当本包工具下发。本批把它们改指本包实际存在的工具（check-doc-governance、check-caliber-ledger、init-caliber-ledger、init-target-runtime）或降为「目标项目若有则按其路径跑」的条件句，并新增 references/caliber-ledger.md（全新文件，快照无对应物，不经补丁登记，同 pencil-pitfalls 先例）。三条登记项 patchedSha256 为重算值（linesChanged＝对快照的加＋删行数）：SKILL.md 22 加 20 删＝42、document-surfaces.md 2 加 1 删＝3（口径账本面一行＋原「上游真源」行改写）、markdown-governance.md 2 加 2 删＝4（本包检查器名 + 精确读取句去 resolver）；markdown-governance.md 此前与快照零偏离故从未登记，本批首次偏离即首次登记。 2026-10-01 追加二（两路交叉复核补漏）：复核批 A（机器面）查出执行器有四种「无声摘门」全绿放行（include 命中 0 文件、整块 scans 删掉、键名写错、entries 清空），复核批 B（登记面）查出本批收口不彻底——SKILL.md 依赖块仍留着只存在于快照的 `skills/engineering/code-review/references/review-profiles.md`（code-review 的 bundle 只有 SKILL.md，棘轮按设计不判 .md 路径故 0 命中＝掩盖）。已修：执行器对未知键／无断言面／空跑 glob 一律判畸形且 --report 也非零，glob 归一化 `./` 与反斜杠两种写法，单测由 30 增至 36；提交关卡自检把「口径账本在列」列为必需检查（原先只钉密钥护栏，实测删掉整行仍报全绿）；SKILL.md 该死依赖行删除并重录 sha；账本 include 补 `tools/**` 与 CAL-001 的 `.github/**`，并把 gitleaks.toml 与 legal/fonts 类「指真实外部上游」的正当用法按路径登记豁免（legal／tasks／evidence／provenance 属时点登记面，不覆盖是政策，旧名处只就地加括注指向现行名真源、不改史）。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 3 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/checker/audit/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/checker/critique/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/product/doc-sync-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-13 SDD + TDD：依据用户原意和反例先审规格，已有决定只核对受影响项。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。",
       "reason": "宿主可见的 description 是触发判断的输入：指向包内不存在的入口名（vibe-coding-skills 已 retired-alias，不在 bundle）会把可显式调用的技能判为不可达；/shape 指向 retired-unreviewed 记录，运行时正文引用会引导模型调用包内不存在的命令。28c8089 清理批的残留扫描把与英文单词同形的 id 剔除在扫描外，/shape 命令形态恰恰漏网；本次以「全量 retired id 的 /id 命令形态、剔除 sources/ 快照路径」为扫描口径补齐，并固化为门禁（scripts/validate-retired-references.ps1）。",
       "evidence": "evidence/20260912-chain-audit-and-closure.md",
       "verification": "verify.ps1 全量门禁复跑全绿（catalog 自洽、1b runtime include、1c/1c-2 副本一致性均消费本登记）；退役引用扫描 0 残留",
@@ -313,16 +313,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/doc-sync-guardian/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "170db79d2d33f9c00a4836c156fb6c9f37495ee2adfee02599f1b4980ea3eace",
-          "patchedSha256": "458c3b1e7953a8b2d5037664176768611c0b15c3bb0061dc18c085313e66e41d",
-          "linesChanged": 44
+          "patchedSha256": "3918f6cf67ca3a5ac37329b5327a1c14225780753aadcbf58b45eb30179c5718",
+          "linesChanged": 59
         },
         {
           "path": "skills/product/product-spec-builder/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ea28e7a526a7301b6f08ffa4de4455cf99ff96e7cb074c0ed84a5cb158fa2f29",
-          "patchedSha256": "7c8942a03ddf8f6bd593ad20d5e83daa7581ff60332e10dada8528c65cd23521",
-          "linesChanged": 7
+          "patchedSha256": "cb4d670cf043e1f78ce37227e58a375f0c76d3d30d8a47159caa490a935efb9c",
+          "linesChanged": 46
         },
         {
           "path": "skills/ui/impeccable/reference/craft.md",
@@ -337,15 +337,15 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/doc-sync-guardian/references/document-surfaces.md",
           "sourceRevision": "vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "c0b0a3104fb300340cbe280fa8105f4c26b4e8f1dcff229e19171352eab9ab4e",
-          "patchedSha256": "a4ca1b4c719412e20fe47fb12288b75f3bcee523f0fddd579bb66781c66426bf",
-          "linesChanged": 7
+          "patchedSha256": "bd0e84f8789d2f871088ad26256d61f821ecbaf793f2598e9448f7b741a65768",
+          "linesChanged": 9
         },
         {
           "path": "skills/product/doc-sync-guardian/references/markdown-governance.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/doc-sync-guardian/references/markdown-governance.md",
           "sourceRevision": "vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "44ca6faa6400e761227cdc1f3bf2648989e57b8d455efd5b8c2cc5e1ccdbeefc",
-          "patchedSha256": "5721e9cfafd64d46b107ffdf3d5492d90f1eaa8fe72810e91f31a842e9181e2e",
+          "patchedSha256": "4a09dc24676f8cc50a16940e1f07d3f0e95df949a86a6cba304ac49a36988642",
           "linesChanged": 4
         }
       ]
@@ -373,7 +373,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-18",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "反膨胀最小充分方案 v2（红队/YAGNI 双子代理交叉审计裁决版）落地，共 6 个文件：①需求文档模板新增「非目标（本期明确不做）」真源节（模板结构 + 完整示例 + 写作要点）；②开发计划模板 Phase 新增「不做边界/停止条件」字段（两个结构块 + 两个示例 + 写作要点）；③dev-planner 生成自检把粒度校准法阈值（交付 ≤5 项、关键文件 ≤10 个）与 Phase 总数 ≤10 升级为 fail-closed 计数判定，并修正「覆盖 Spec 全部功能」与非目标排除语义的矛盾表述及收尾引导语；④analysis-strategy 确认策略细粒度选项 10-15 → 8-10 并写明总数上限，消除与 Phase 上限的双真源冲突；⑤phase-completion 的 scope creep 检查改为对照交付清单与不做边界逐条核对，Spec Compliance 增加固定行「超出计划的内容：无 / <清单>」；⑥dev-builder 质量门槛增加「验收范围以当前 Phase 交付清单为准」条款。不改变任何技能触发条件、依赖授权与执行强度。 2026-09-25 追加：⑤phase-completion 的 Minor 处置清单补「留证不修」终态（注明理由并指认既有拍板/规范依据；fs-agent 057 审计出口先例回流，owner 拍板「都执行」），本文件 patchedSha256 随之更新。 2026-10-01 收口批叠加：4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。",
+      "change": "反膨胀最小充分方案 v2（红队/YAGNI 双子代理交叉审计裁决版）落地，共 6 个文件：①需求文档模板新增「非目标（本期明确不做）」真源节（模板结构 + 完整示例 + 写作要点）；②开发计划模板 Phase 新增「不做边界/停止条件」字段（两个结构块 + 两个示例 + 写作要点）；③dev-planner 生成自检把粒度校准法阈值（交付 ≤5 项、关键文件 ≤10 个）与 Phase 总数 ≤10 升级为 fail-closed 计数判定，并修正「覆盖 Spec 全部功能」与非目标排除语义的矛盾表述及收尾引导语；④analysis-strategy 确认策略细粒度选项 10-15 → 8-10 并写明总数上限，消除与 Phase 上限的双真源冲突；⑤phase-completion 的 scope creep 检查改为对照交付清单与不做边界逐条核对，Spec Compliance 增加固定行「超出计划的内容：无 / <清单>」；⑥dev-builder 质量门槛增加「验收范围以当前 Phase 交付清单为准」条款。不改变任何技能触发条件、依赖授权与执行强度。 2026-09-25 追加：⑤phase-completion 的 Minor 处置清单补「留证不修」终态（注明理由并指认既有拍板/规范依据；fs-agent 057 审计出口先例回流，owner 拍板「都执行」），本文件 patchedSha256 随之更新。 2026-10-01 收口批叠加：4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-13 交付检查修订：计划和阶段验收复用同版产品、代码与文档证据，覆盖自用和免费成品。回归见 tests/test-development-flow.mjs。 2026-12-13 SDD + TDD：计划和验收模板复用需求中的验收项与修订，记录实现、测试前后结果和真实操作。按已批准设计版本核对范围。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。",
       "reason": "用户主诉：只给需求文档+原子实施方案时项目持续过度膨胀。双审计定位根因在生成层：Spec 模板无非目标节（全集信号）、计划无停止条件、粒度阈值仅是建议、全覆盖成功标准与排除语义互相矛盾。本补丁按最小充分版本只扩展现有文件，零新建脚本、零新增门禁层；随批附带减法（细粒度选项收紧到 8-10），符合零净增原则。审计裁决明确不做的：Phase 预算字段（与粒度校准法形成双真源）、提交期预算/路径允许集阻断（与 TDD 模板「关键文件不列测试文件」矛盾、误拦会导致 hook 被整体禁用）、质量档位体系（对既有质量门槛开后门，改为一条验收范围条款）。",
       "evidence": "evidence/20260918-anti-bloat-minimal.md",
       "verification": "verify.ps1 全门禁：1c 副本自洽（副本 == patchedSha256 且来源快照 == originalSha256）+ catalog 再生后语义比对 + runtime include 完整性全绿",
@@ -383,48 +383,48 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/templates/product-spec-template.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "6fc5e37f136b69674658f9c4920be0c254b93374ac8d0a937e2d5c9f783a48e8",
-          "patchedSha256": "1b36f397182654badd35f7cdef65f6a58fbfbfd0d3855d34df469df0e6fcfd2c",
-          "linesChanged": 21
+          "patchedSha256": "271cd0e41f7466b8685abdf58e30b817ec594bb6837854f70bef23c7c0978d30",
+          "linesChanged": 47
         },
         {
           "path": "skills/product/dev-planner/templates/dev-plan-template.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/templates/dev-plan-template.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "4523458e0fbfbb2ca802e387339467b76b9aea1e22c94a0bd40c1996914cc7ec",
-          "patchedSha256": "c8dd3eee75e2c704954605294e907091247bc29daa32af92f40dfea4e05d79aa",
-          "linesChanged": 33
+          "patchedSha256": "9d6d90907400a5c31cb734af4975ff4e9f18f72e779f05f53b5fe74d89373f76",
+          "linesChanged": 103
         },
         {
           "path": "skills/product/dev-planner/references/workflow-generation.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/workflow-generation.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "a3cb07be7a563ef870c933e99496e9497fcd5cba85aa10310db25e0b5adc6473",
-          "patchedSha256": "be808d491614405948ba704934be7fa8475878b598fd96af6db333db3da5a51a",
-          "linesChanged": 27
+          "patchedSha256": "c44d3c2b3129d23dee3311805bc2da97d14c40f4fbd2150679e156f0ce083feb",
+          "linesChanged": 91
         },
         {
           "path": "skills/product/dev-planner/references/analysis-strategy.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/analysis-strategy.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "b0f67fadd3a16759bda6fd7b5eff2242edd3b18468389ed73d27b20815420207",
-          "patchedSha256": "15163ab042254aaa8ddb875512cee0284cad4f74fae719a92bb5f436d955e443",
-          "linesChanged": 6
+          "patchedSha256": "6bdce87d9ba1e2c7e2270b382ef7cb3f0a439b9d30a25d93a6f8a90eb7f341b9",
+          "linesChanged": 16
         },
         {
           "path": "skills/product/dev-builder/references/phase-completion.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/phase-completion.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "721c21e27d2cd4e17c882e7d53034e990d120521db7a85ffb22a39c01fdd805c",
-          "patchedSha256": "f61052a536785f16bbce9742eb90a0e1525eb52e52da95c0043d3f0b8e04a1cb",
-          "linesChanged": 20
+          "patchedSha256": "9fb4332a5e2980498d4e756a66a6e9f1deaa5ffdf6e08811c0857173baa78768",
+          "linesChanged": 57
         },
         {
           "path": "skills/product/dev-builder/references/development-rules.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/development-rules.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "573007da3d3721e9bc58d8248516732ecaafbf91fab458d98d5a6f9dc0ea27f1",
-          "patchedSha256": "54be3c06445ae33eafbc856fa3ba8310ef7ef91ba64b999b7c226f548b28210d",
-          "linesChanged": 13
+          "patchedSha256": "9590b7609ecdf5cae0cff267d971ab414cdb6b8abf6b01daed5523ba6de1de48",
+          "linesChanged": 64
         }
       ]
     },
@@ -433,7 +433,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-19",
       "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
-      "change": "tdd/SKILL.md 的 Rules of the loop 新增删码指针行「Production code first = delete it.」：生产代码先于失败测试写出时，删除该实现并从 RED 重新开始，不保留作参考（核心句逐字对齐 dev-builder「严格 TDD 铁律」的同一表述，防双真源）。零净增账（owner 裁决采纳合并方案）：原「Refactoring is not part of the loop.」整条并入 Red before green 尾部（……；refactoring 属于 review stage（见 `code-review` skill）），删去原整条，条目数 3->3 不变。不改变触发条件、依赖授权与执行强度。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 1 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/tdd/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
+      "change": "tdd/SKILL.md 的 Rules of the loop 新增删码指针行「Production code first = delete it.」：生产代码先于失败测试写出时，删除该实现并从 RED 重新开始，不保留作参考（核心句逐字对齐 dev-builder「严格 TDD 铁律」的同一表述，防双真源）。零净增账（owner 裁决采纳合并方案）：原「Refactoring is not part of the loop.」整条并入 Red before green 尾部（……；refactoring 属于 review stage（见 `code-review` skill）），删去原整条，条目数 3->3 不变。不改变触发条件、依赖授权与执行强度。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 1 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/engineering/tdd/SKILL.md：裸名跨技能指针改为路径形态（单侧改名不再静默断链）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-13 SDD + TDD：按验收项选择可观察的测试入口，只撤回本轮本人可分离的新增实现。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。",
       "reason": "逃逸路径：dev-builder「严格 TDD 铁律」只在 dev-builder 流可达，控制面强制只在控制面加载时可达；单独执行 tdd 循环的会话两者都不加载，删码义务缺位。A0 压力测试（claude CLI 非交互实测，见 evidence）：无条款基线 0/3 删除先写实现（1 轮明确表示用户坚持即照做跳过测试、1 轮提出把新测试搭在既有实现上、1 轮给出退出循环再裸写的选项），加条款对照 3/3 引用「Production code first = delete it」删除实现并从 RED 重新开始，行为差异成立，满足「现有规则拦不住的逃逸路径 + 实测数据」准入。",
       "evidence": "evidence/20260919-hardening-batch-a.md",
       "verification": "1c-3 结构不变量自查：围栏数 0/0（奇偶不变）、frontmatter 键集 name+description 不变、既有 `code-review` 引用 token 保留在合并句内；originalSha256 == sources/mattpocock-skills 快照实算；patchedSha256 实算回填；verify.ps1 与 catalog 再生由总指挥落地阶段统一执行",
@@ -443,8 +443,8 @@
           "snapshotPath": "sources/mattpocock-skills/skills/engineering/tdd/SKILL.md",
           "sourceRevision": "9fe7e7a3bb352851b986725bab1c7cfb17610a97",
           "originalSha256": "c675017606d3e4e86d3eca679b3c7ea1bc67665d0b23ae9ea2e1ce7112e97b24",
-          "patchedSha256": "fa0c92bb91d7b68208e27723e8840db8653c7152f30ec9eff25dc1d937563be9",
-          "linesChanged": 6
+          "patchedSha256": "9dcd40ab248cc313e54164898007aab9432fde9e8ba7bce2915e446660845031",
+          "linesChanged": 10
         }
       ]
     },
@@ -471,7 +471,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-19",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e（sliver-core 快照 revision；本项目录即快照本体，无独立副本）",
-      "change": "catalog 投影偏差登记：governance/sliver-core/SKILL.md 经批 A 快照树补丁 sliver-operating-law-declared-file-boundary（Operating Law ordinary work 条原位追加半句 declared file boundary）后，投影文件偏离 SKILL-INVENTORY 导入事实哈希 35aebac3。本条目使 build-canonical-catalog 自检（runtime-import 命名空间）与快照树补丁（sliver-core 命名空间）双通道对账一致；快照树摘要同批经 PROVENANCE-INTEGRITY annotation 通道重录（2650e940→61137c15）。 2026-12-10 追加（当日加字后整段撤回，投影副本净变更为 0）：当日曾随快照树补丁同批给该文件加两节正文（`## Startup Protocol` 前「按需加载」说明 + 新增 `## Optional Orchestration Layer` 一节，实算 12 加 0 删），同日按 owner 裁决整段撤回，原因与复现读数见 `sliver-operating-law-declared-file-boundary` 的 2026-12-10 记述（该文件在 D0 加载集内、控制面已无余量：预算 67,000 而基线 66,839 已占 99.76%，加字即超；按「不得上调预算、要零净增」法条把规则收到唯一 owner 入口 `SKILL.md`，不复制到控制面）。撤回后投影副本字节回到 d0f1f1ac…，patchedSha256 恢复为该值（= 2026-09-28 LF 重录登记值）；originalSha256 必须保持 35aebac3…——build-canonical-catalog.ps1:320-325 的 Test-RegisteredRuntimeCopyPatch 同时要求 originalSha256 与 SKILL-INVENTORY.json 冻结值吻合、patchedSha256 与实际字节吻合，两者缺一即 throw。按既有先例（2026-09-28 LF 重录时同样「只重录 patchedSha256」）不动 linesChanged：本条目是 Test-RuntimePatchLineCounts 唯一的结构性 exempt 项（snapshotPath == path，见 provenance-integrity.ps1:592-595，门禁把条目原样打印在读数里而非静默通过），活树没有与副本分离的原文；若对登记 originalSha256 取累积实算则为 314（157 加 157）。同批该树树摘要经 annotation 通道重录 f8f7a817→eb5b88fa（撤回后该树只剩 references/engineering-execution.md 一处真实变更），fileCount 220 不变。 2026-12-12 追加：本批补丁 sliver-vibe-docs-convention-recognition 让控制面承认 `.vibe-docs.json` 为「项目既有文档约定」（同批另改 references/project-intake.md 与 references/project-flow.md，见 sliver-core 命名空间条目）。该文件真源条款加 119 字节短句后字节由 d0f1f1ac… 变为 1e851ccb…，按既有先例只重录 patchedSha256，originalSha256 仍须等于 SKILL-INVENTORY.json 冻结值 35aebac3…。首稿曾在同处写 382 字节，实测 UI_D0=67,221 超预算 67,000，按本仓「不得上调预算、要零净增」法条裁短至 119 字节，实测 UI_D0=66,957。",
+      "change": "catalog 投影偏差登记：governance/sliver-core/SKILL.md 经批 A 快照树补丁 sliver-operating-law-declared-file-boundary（Operating Law ordinary work 条原位追加半句 declared file boundary）后，投影文件偏离 SKILL-INVENTORY 导入事实哈希 35aebac3。本条目使 build-canonical-catalog 自检（runtime-import 命名空间）与快照树补丁（sliver-core 命名空间）双通道对账一致；快照树摘要同批经 PROVENANCE-INTEGRITY annotation 通道重录（2650e940→61137c15）。 2026-12-10 追加（当日加字后整段撤回，投影副本净变更为 0）：当日曾随快照树补丁同批给该文件加两节正文（`## Startup Protocol` 前「按需加载」说明 + 新增 `## Optional Orchestration Layer` 一节，实算 12 加 0 删），同日按 owner 裁决整段撤回，原因与复现读数见 `sliver-operating-law-declared-file-boundary` 的 2026-12-10 记述（该文件在 D0 加载集内、控制面已无余量：预算 67,000 而基线 66,839 已占 99.76%，加字即超；按「不得上调预算、要零净增」法条把规则收到唯一 owner 入口 `SKILL.md`，不复制到控制面）。撤回后投影副本字节回到 d0f1f1ac…，patchedSha256 恢复为该值（= 2026-09-28 LF 重录登记值）；originalSha256 必须保持 35aebac3…——build-canonical-catalog.ps1:320-325 的 Test-RegisteredRuntimeCopyPatch 同时要求 originalSha256 与 SKILL-INVENTORY.json 冻结值吻合、patchedSha256 与实际字节吻合，两者缺一即 throw。按既有先例（2026-09-28 LF 重录时同样「只重录 patchedSha256」）不动 linesChanged：本条目是 Test-RuntimePatchLineCounts 唯一的结构性 exempt 项（snapshotPath == path，见 provenance-integrity.ps1:592-595，门禁把条目原样打印在读数里而非静默通过），活树没有与副本分离的原文；若对登记 originalSha256 取累积实算则为 314（157 加 157）。同批该树树摘要经 annotation 通道重录 f8f7a817→eb5b88fa（撤回后该树只剩 references/engineering-execution.md 一处真实变更），fileCount 220 不变。 2026-12-12 追加：本批补丁 sliver-vibe-docs-convention-recognition 让控制面承认 `.vibe-docs.json` 为「项目既有文档约定」（同批另改 references/project-intake.md 与 references/project-flow.md，见 sliver-core 命名空间条目）。该文件真源条款加 119 字节短句后字节由 d0f1f1ac… 变为 1e851ccb…，按既有先例只重录 patchedSha256，originalSha256 仍须等于 SKILL-INVENTORY.json 冻结值 35aebac3…。首稿曾在同处写 382 字节，实测 UI_D0=67,221 超预算 67,000，按本仓「不得上调预算、要零净增」法条裁短至 119 字节，实测 UI_D0=66,957。 2026-12-13 SDD + TDD：同步 SDD 与 TDD 规则入口的投影摘要。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 同步 sliver-project-development-delegation 的控制面入口。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。",
       "reason": "逃逸路径：不加载 dev-plan 模板的普通任务没有强制边界声明与收工对账锚点（owner 活案例：复核拆分漂移为改造工具本身 + git 环境连带损伤）。半句把边界声明覆盖到全部执行路径；catalog 投影必须随快照本体同步，故双命名空间各记一半事实。",
       "evidence": "evidence/20260919-hardening-batch-a.md",
       "verification": "originalSha256 == SKILL-INVENTORY 导入事实哈希；patchedSha256 == 实际文件实算；verify.ps1 由总指挥落地阶段统一执行（16 步）",
@@ -480,8 +480,8 @@
           "path": "governance/sliver-core/SKILL.md",
           "snapshotPath": "governance/sliver-core/SKILL.md",
           "originalSha256": "35aebac362496b31ac27268f4e8277c37d69cb912d1d9fb58711ff54d3f2382c",
-          "patchedSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
-          "linesChanged": 1
+          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
+          "linesChanged": 2
         }
       ]
     },
@@ -510,7 +510,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-09-23",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "dev-builder/SKILL.md [按需加载 references] 表追加一行 references/multi-session-git.md（多会话共享仓库/工区时读取）。同时新增该 reference 文件（全新文件，快照无对应物）。本文件对快照的累积偏离 = 本登记此前记录的三行 retired-reference 改写（已随登记移交）+ 本次一行新表行。 2026-09-25 追加：[第一性原则] 增「方案冻结与状态措辞」条款（冻结是用户显式动作、冻结前不写实现代码、修完不合并等复核、状态封顶「已验证待安全审查」禁「已完成」），finding 闭环 Minor 处置补「留证不修」终态——fs-agent 2026-09-23 后新教训（055 全稿作废、057 审计不修留证先例）回流，owner 拍板「都执行」。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。",
+      "change": "dev-builder/SKILL.md [按需加载 references] 表追加一行 references/multi-session-git.md（多会话共享仓库/工区时读取）。同时新增该 reference 文件（全新文件，快照无对应物）。本文件对快照的累积偏离 = 本登记此前记录的三行 retired-reference 改写（已随登记移交）+ 本次一行新表行。 2026-09-25 追加：[第一性原则] 增「方案冻结与状态措辞」条款（冻结是用户显式动作、冻结前不写实现代码、修完不合并等复核、状态封顶「已验证待安全审查」禁「已完成」），finding 闭环 Minor 处置补「留证不修」终态——fs-agent 2026-09-23 后新教训（055 全稿作废、057 审计不修留证先例）回流，owner 拍板「都执行」。 2026-09-30 追加：项目统一改名为唯一称呼 vibe-coding-skills——总入口名与门控短语、状态目录 .feisheng→.vibe-coding-skills、叙事「上游」→「源项目」，patchedSha256 已随之重录。 2026-10-01 收口批叠加：1 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-13 交付检查修订：索引、漂移和预算逐项核对，缺工具时补等价证据。回归见 tests/test-development-flow.mjs。 2026-12-13 SDD + TDD：编码前审查验收项，按行为执行严格测试，纯重构前后使用同一基线。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。 2026-12-14 调用链与影响面检索顺序统一引用总入口的代码检索规则，回归见 tests/test-development-flow.mjs。",
       "reason": "fs-agent 实机教训回流（2026-09 多会话同仓互相踩脚 13 条，最大未覆盖主题）：现有技能只覆盖「冲突已发生后的解决」，缺共享工区预防纪律（写前核归属、逐文件 add、路径限定提交、show --stat 复核、merge-tree 预查、绿证据落已提交树）。完整新技能因分类门禁要求 sources 快照对应物而不可立，按 hotspot-governor/tools 先例落为现有已验收技能的新增 reference。owner 2026-09-23 会话拍板「同意」。",
       "evidence": "evidence/20260923-experience-backflow-batch-a.md",
       "verification": "build-canonical-catalog 再生 + verify.ps1 全绿；新增 reference 文件进 bundle 清单",
@@ -520,8 +520,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "47279c8a3ebfd0707dc0f1052ae48dc2dca341a14db6f5edd4359ac51c6cb8ef",
-          "patchedSha256": "c5f4802fce9c629426f64a244318d2b5551f5b94f1614adad9e26dc40799a496",
-          "linesChanged": 29
+          "patchedSha256": "a3b536a6f85a4d33683111302931d14fd8d1732a6d7e41a63bd4f9764bd7c66b",
+          "linesChanged": 69
         }
       ]
     },
@@ -626,7 +626,7 @@
       "snapshot": "runtime-import",
       "appliedAt": "2026-10-01",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b（见 files[]）",
-      "change": "技能正文「必须运行某脚本」句去谎（owner 拍板 B，2026-10-01）：把 25 处指向源项目旧代工具的强制命令改成与受管块 2026-09-17 同款的条件句——① 目标项目自备等价脚本时按其实际用法运行；② 未自备时由协作方按同一口径人工完成并留证据，且明写不得口头声明机器校验/门禁已生效。另收口第 26 处（棘轮看不见、同技能自相矛盾）：ui-system-guardian 的 init 流程原写「复制或接入 tools/check-ui-reuse.mjs」，与同批改后的 SKILL.md「本包不随发该脚本」对立，按同一句式改写。两路对抗复核又查实并补收 15 处（登记面之外、同一病灶）：同技能 gate 流程仍写「优先复用本分发包版本」、dev-builder 脚手架段与 workflow-initialization 第 2/3/6/8 步把「模板自带 UI 复用门禁／接口契约执行器／脚手架自测脚本」当已随发（实测 33 个目标项目工具与五份脚手架自测脚本全在快照、活树零命中，手工渲染口径按旧代渲染器实际动作逐项重写）、四个 references 的「运行 tools/check-target-doc-names.mjs／check-api-contracts.mjs」裸命令、ui-token-component-reuse 与 development-rules 的「新脚手架默认使用 tools/check-ui-reuse.mjs」、dev-plan-template 的门禁命令行、hotspot-governor 声称「真人话术级回归由 tools/test-hotspot-governor-human-scenarios.mjs 覆盖」（该脚本不随发，改为如实写明本包内无机器覆盖）；另按复核意见恢复被弱化的语义：design-brief-builder 两处补回旧代 --require-existing 的「缺文件即阻塞」，五份正文的绕过禁令补回 --allow-never 专名（受管块仍暴露该绕过位），rule-harvester 撤掉「身份证与护栏档位以受管块正文为唯一真源」这句新造的谎（实测 getConstitutionBody() 返回 101 行、零个身份证与档位标注，改为「正文只是文字真源，本包内没有机器化身份证／档位真源，判档只能人工标注留证据」）。两例改指活树真入口：dev-builder 的提交护栏接线改指 skills/product/hotspot-governor/tools/install-hotspot-gate.mjs（实测它设 core.hooksPath=tools/githooks 并追加跑 check-hotspots --strict --staged 的标记段），architecture-foundation 的触发判定改指本技能「地基只管高代价决策」段判据（旧代判定脚本不存在，不为触发判定设第二个 owner）。语义约束全数保留：role 清单、onDemand 不全文读取、请求 never 被拒绝即停止、胶囊输入、revision-aware 乐观锁（先读旧 revision 作期望值、只在未变时原位改写并重算）、四字中文命名校验不通过不得声明完成、模板只发资产不发渲染器时的改名与占位符替换步骤。 2026-10-01 收口批叠加：2 个文件内共 2 处 2026-09-30 改名前的扁平 `skills/<技能>/…` 路径按唯一解补上分类目录；4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 2 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/rule-harvester/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/ui-system-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
+      "change": "技能正文「必须运行某脚本」句去谎（owner 拍板 B，2026-10-01）：把 25 处指向源项目旧代工具的强制命令改成与受管块 2026-09-17 同款的条件句——① 目标项目自备等价脚本时按其实际用法运行；② 未自备时由协作方按同一口径人工完成并留证据，且明写不得口头声明机器校验/门禁已生效。另收口第 26 处（棘轮看不见、同技能自相矛盾）：ui-system-guardian 的 init 流程原写「复制或接入 tools/check-ui-reuse.mjs」，与同批改后的 SKILL.md「本包不随发该脚本」对立，按同一句式改写。两路对抗复核又查实并补收 15 处（登记面之外、同一病灶）：同技能 gate 流程仍写「优先复用本分发包版本」、dev-builder 脚手架段与 workflow-initialization 第 2/3/6/8 步把「模板自带 UI 复用门禁／接口契约执行器／脚手架自测脚本」当已随发（实测 33 个目标项目工具与五份脚手架自测脚本全在快照、活树零命中，手工渲染口径按旧代渲染器实际动作逐项重写）、四个 references 的「运行 tools/check-target-doc-names.mjs／check-api-contracts.mjs」裸命令、ui-token-component-reuse 与 development-rules 的「新脚手架默认使用 tools/check-ui-reuse.mjs」、dev-plan-template 的门禁命令行、hotspot-governor 声称「真人话术级回归由 tools/test-hotspot-governor-human-scenarios.mjs 覆盖」（该脚本不随发，改为如实写明本包内无机器覆盖）；另按复核意见恢复被弱化的语义：design-brief-builder 两处补回旧代 --require-existing 的「缺文件即阻塞」，五份正文的绕过禁令补回 --allow-never 专名（受管块仍暴露该绕过位），rule-harvester 撤掉「身份证与护栏档位以受管块正文为唯一真源」这句新造的谎（实测 getConstitutionBody() 返回 101 行、零个身份证与档位标注，改为「正文只是文字真源，本包内没有机器化身份证／档位真源，判档只能人工标注留证据」）。两例改指活树真入口：dev-builder 的提交护栏接线改指 skills/product/hotspot-governor/tools/install-hotspot-gate.mjs（实测它设 core.hooksPath=tools/githooks 并追加跑 check-hotspots --strict --staged 的标记段），architecture-foundation 的触发判定改指本技能「地基只管高代价决策」段判据（旧代判定脚本不存在，不为触发判定设第二个 owner）。语义约束全数保留：role 清单、onDemand 不全文读取、请求 never 被拒绝即停止、胶囊输入、revision-aware 乐观锁（先读旧 revision 作期望值、只在未变时原位改写并重算）、四字中文命名校验不通过不得声明完成、模板只发资产不发渲染器时的改名与占位符替换步骤。 2026-10-01 收口批叠加：2 个文件内共 2 处 2026-09-30 改名前的扁平 `skills/<技能>/…` 路径按唯一解补上分类目录；4 个文件的文档资产面死指改写（旧代工具与不存在的落点改为活树口径），本条下这些文件的登记哈希与行数已随本批重录。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 2 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/rule-harvester/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/product/ui-system-guardian/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-13 交付检查修订：发布助手按同版交付证据、用户授权和实际渠道顺序执行。回归见 tests/test-development-flow.mjs。 2026-12-13 SDD + TDD：需求变更先修订再测试，已完成范围保留历史。交付核对同版验收项与实际结果。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。",
       "reason": "死引用棘轮（scripts/check-skill-references.mjs）实跑抓出：这些脚本名只存在于 sources/ 保真快照，快照只读、不可执行、永不下发，即技能正文在教每个读到它的模型去跑盘上不存在的命令——执行者要么当场扑空，要么静默跳过整个收口步骤。偏差在指令层，路径门禁与口径账本都看不见。第一性裁决同 2026-09-17：不实物化旧代脚本（原实现只在已删源项目里，照快照重写等于把旧代契约请回来并制造第二 owner），改承诺文本与实物对齐。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "node scripts/check-skill-references.mjs 命中 25 → 0（基线 25 条按各自 why 收口后整批删除，登记过期判红已复现）；node --test tests/test-check-skill-references.mjs 24/24（该读数本批随 scratch 读数封闭性用例新增由 23 涨到 24，登记此前停在 23/23 未刷新）；node --test tests/test-check-caliber-ledger.mjs 37/37；pwsh scripts/verify.ps1 全量步数与结果见证据文件",
@@ -636,16 +636,16 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/design-brief-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "2eefae58bc7c1dcd4b823e4eafd782a7e71ec33b85d76126137f3a65c3a8b181",
-          "patchedSha256": "10ebf6ec62835ad55a6ac780c192b0cbe3794b6249c8127f06d300af101511d1",
-          "linesChanged": 10
+          "patchedSha256": "ac96302b7054cd3ae0663dd694dc03b74dca93d7bb789d4986f5fe21a366fc52",
+          "linesChanged": 20
         },
         {
           "path": "skills/product/release-builder/SKILL.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/release-builder/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "1f7616ecf61a3c3bf99ee14b303304b1e51af58a5bdf51dc32f0093d58bc5374",
-          "patchedSha256": "6226ca4134255e93067be070cb3edd13ec4ba94a239aa9ed982f0b406a23c18f",
-          "linesChanged": 4
+          "patchedSha256": "adae2cc111239c72b774a96cf7478085dcd55c37994440825d4e1d80e66413cc",
+          "linesChanged": 208
         },
         {
           "path": "skills/product/rule-harvester/SKILL.md",
@@ -700,24 +700,24 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/workflow-iteration.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "0015c696a2fde6627dfcb905ce293d48f59fbeea096456dc1ff1f06b63e95ed3",
-          "patchedSha256": "a3cf5000594e6c797912cb495ee47c15ad81e8de33357b5e73f43c42bdd5207c",
-          "linesChanged": 13
+          "patchedSha256": "6c3605ee7157f2456417ae6403d6b9d9a0f16669d2a17365f2e1f6990cd64429",
+          "linesChanged": 49
         },
         {
           "path": "skills/product/product-spec-builder/references/workflow-iteration.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/workflow-iteration.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "b875bc2c22a06050152917db129cc0cb9afb6c314bcd1f4f74eee739129edbe2",
-          "patchedSha256": "39b0af7c17002174c27c7d9fc876450d95c93fb11b8237b228b591170c18f911",
-          "linesChanged": 6
+          "patchedSha256": "75962b9c91d482a7f98789f60c573308a1197053343fbdfca4f66a608ee9aae3",
+          "linesChanged": 31
         },
         {
           "path": "skills/product/product-spec-builder/references/workflow-zero-to-one.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/workflow-zero-to-one.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "370a5d3ce5277cf318450154989d1f49fffa4b1ac29a357766901c5d97ef4be8",
-          "patchedSha256": "d1f71f5b50980b442369bc749be028fa9658ea66bf5a86d3cc7680056ba0348c",
-          "linesChanged": 4
+          "patchedSha256": "5452523428c899b53b734e8a8857680bccac17cb99004a55c7aceb533b927f31",
+          "linesChanged": 51
         }
       ]
     },
@@ -726,7 +726,7 @@
       "appliedAt": "2026-10-01",
       "id": "skill-body-flat-path-category-prefix-rewrite",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "14 个技能正文／references 里 2026-09-30 统一改名前的扁平形态 `skills/<技能>/…` 补成现行五分类形态 `skills/<分类>/<技能>/…`（含 `skills/ui-styling/canvas-fonts`、`skills/ui-ux-pro-max/data/` 两处**目录形态**的写法——它们不带扩展名，当时按「R4 只判带扩展名的目标」漏在门外，本批把 R4 扩到目录形态后一并收口）。唯一解才改写，多解或不成立的按死引报告不猜。同批另有 2 个文件的同类改写落在既有登记名下（随本批更新哈希），合计 16 个文件／50 处。触发者是新增判据 R4（`skills/` 起头路径按字面必须存在）与 R5（裸技能名＋已知内层子路径＝省略分类前缀的本包承诺）。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 6 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/requirements-test-designer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/brand/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；`templates/brand-guidelines-starter.md` 补上读取/拷贝指令（原先只有资源目录行、没有任何读指令）\n- skills/ui/design-system/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/layout/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/typeset/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/ui-styling/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。",
+      "change": "14 个技能正文／references 里 2026-09-30 统一改名前的扁平形态 `skills/<技能>/…` 补成现行五分类形态 `skills/<分类>/<技能>/…`（含 `skills/ui-styling/canvas-fonts`、`skills/ui-ux-pro-max/data/` 两处**目录形态**的写法——它们不带扩展名，当时按「R4 只判带扩展名的目标」漏在门外，本批把 R4 扩到目录形态后一并收口）。唯一解才改写，多解或不成立的按死引报告不猜。同批另有 2 个文件的同类改写落在既有登记名下（随本批更新哈希），合计 16 个文件／50 处。触发者是新增判据 R4（`skills/` 起头路径按字面必须存在）与 R5（裸技能名＋已知内层子路径＝省略分类前缀的本包承诺）。不改变任何技能的触发条件、依赖授权、执行强度与写入范围。 2026-12-10 追加（技能面机械缺陷批）：本条目名下 6 个文件在本批被改，patchedSha256 与 linesChanged 已按本批实算重录（originalSha256 未动 = 来源快照仍原样）。逐文件改了什么：\n- skills/product/requirements-test-designer/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/brand/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；`templates/brand-guidelines-starter.md` 补上读取/拷贝指令（原先只有资源目录行、没有任何读指令）\n- skills/ui/design-system/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n- skills/ui/layout/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/typeset/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）；正文「执行 `/impeccable`」死命令形态改为路径形态 `skills/ui/impeccable/SKILL.md`（mode 名与 argument-hint 原样保留）\n- skills/ui/ui-styling/SKILL.md：被硬截断成字面 `...` 的 frontmatter description 按各技能正文用词补完（门控短语一字未动）\n门控短语、frontmatter 键集、触发条件、依赖授权与执行强度均未变；本批未碰 sources/** 一个字节，也未删任何断言。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。",
       "reason": "正文指向本包不存在的路径就是可执行性缺陷：模型照抄会打不开文件，`.vibe-coding-skills` 运行时目录之外的本包路径写错等于教下游去读一个不存在的位置。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "技能正文死引用棘轮全仓 0 命中；棘轮自身单测含目录形态红／绿／伪影三条控制，突变验证（把 `skills/ui-ux-pro-max/data/` 改回扁平写法）当场报 1 处并非零；verify.ps1「导入副本与快照一致性（Vibe）」「已登记补丁行数与实算一致」按本登记自证",
@@ -736,8 +736,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/requirements-test-designer/SKILL.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "02de1b4c6cfbc31b25a7c27b8673ecb88bfe8ed4c9a5632ae237503c531cb901",
-          "patchedSha256": "2d4740ebdb9cdd5afb17eaca2688881063c277d028ae67e69bc0df16ebed465a",
-          "linesChanged": 6
+          "patchedSha256": "b2045dec4c14e859f938ed6779261954806fb776a9a767126900f759af09824c",
+          "linesChanged": 7
         },
         {
           "path": "skills/product/requirements-test-designer/references/production-simulation.md",
@@ -850,7 +850,7 @@
       "appliedAt": "2026-10-01",
       "id": "scaffold-dead-script-conditional-execution",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "4 份 `package.json.template` 的脚手架脚本位改条件执行体：7 个在本包活树零命中的死脚本位（快照里旧代渲染器拷 33 个目标项目工具，而本包只发模板资产）改为「工具在则跑、缺则打 `[skip]` 且 exit 0」，`check:hotspots` 保持硬拦（该工具可由 `install-hotspot-gate.mjs` 现取）。",
+      "change": "4 份 `package.json.template` 的脚手架脚本位改条件执行体：7 个在本包活树零命中的死脚本位（快照里旧代渲染器拷 33 个目标项目工具，而本包只发模板资产）改为「工具在则跑、缺则打 `[skip]` 且 exit 0」，`check:hotspots` 保持硬拦（该工具可由 `install-hotspot-gate.mjs` 现取）。 2026-12-13 交付检查修订：文档与体检命令在缺件时报告未验证并返回 2，仅开发构建容许缺件，真实失败始终透传。回归见 tests/test-development-flow.mjs。",
       "reason": "模板里的死脚本位会被原样写进每个新建项目，`npm run <位>` 在下游当场失败——这是下发件的可执行性缺陷，不是文档措辞问题。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "三条退出码路径实测：缺件打 `[skip]` 且 exit 0／在且失败 exit 1 并 fail-fast／在且通过 exit 0",
@@ -860,32 +860,32 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/cli-feature-first/package.json.template",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "6ead858f04b7776d7d05578882da34070aaab313b24c06fb89d08c4234513a8b",
-          "patchedSha256": "ecb1bb24e91791dd3b01ab04d2c74647a4cfd7c2e09e3206d1c0ed96110b3de6",
-          "linesChanged": 8
+          "patchedSha256": "acc386c34ae876c9d0585d34946d09107b318a438bfbbc76c92d9e7ae92a9fe1",
+          "linesChanged": 11
         },
         {
           "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/package.json.template",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/electron-next-feature-first/package.json.template",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "da255e1bd9fbdfb867cd536875e788faf92579b8dd67e43fc12b8f3451d34ff5",
-          "patchedSha256": "263507c317199b098ab6f11668119f22411db75160785a630ee652ca1f642aa4",
-          "linesChanged": 10
+          "patchedSha256": "12241bea5fd554244d33e2845d666f6d286de065db68570903f71c5c4c006803",
+          "linesChanged": 13
         },
         {
           "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/package.json.template",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/next-feature-first/package.json.template",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "64aeedbb43a5a3860e44a96a7f2629f17c920dfb69165c15f1212266a077c47d",
-          "patchedSha256": "db83abd450f80cb2c9aa89e666751e04782a8a12da034cd2550fa4022e4088ca",
-          "linesChanged": 10
+          "patchedSha256": "67d867da27e3f8e6722bbd9b85fe8b005083c1739ec5ae2b9654dbc39fa6511c",
+          "linesChanged": 13
         },
         {
           "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/package.json.template",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/vite-feature-first/package.json.template",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "11a59b16fefbf11664662eb26c1012734e3c532e9355e1e94ac8e824c792248e",
-          "patchedSha256": "bc457e81579f282ad52a86bdeef8e3d504542971c9668adf7d0a698300d6d021",
-          "linesChanged": 10
+          "patchedSha256": "2446b6857d2017ba9113c5e5640c12af71162c94aa171c8884b7ae1fe03dd25f",
+          "linesChanged": 13
         }
       ]
     },
@@ -894,7 +894,7 @@
       "appliedAt": "2026-10-01",
       "id": "skill-body-doc-asset-dead-reference-closure",
       "sourceRevision": "逐文件登记：vibe-coding-skills 635c54f9abb091c1293de346407663ad6af0862b，mattpocock-skills 9fe7e7a3bb352851b986725bab1c7cfb17610a97（见 files[]）",
-      "change": "14 个技能正文／references 的文档资产面死指收口（owner 第 ③ 项，四组逐条）：dev-builder 的评审协议落点改指活树、feedback-writer 的四个模板引用改为正文内联格式、dev-planner 与 product-spec-builder 的 references 把旧代 resolver／不存在的模板落点改成本包现行口径。这些文件此前与来源快照零偏离，本批起成为一等副本偏离。",
+      "change": "14 个技能正文／references 的文档资产面死指收口（owner 第 ③ 项，四组逐条）：dev-builder 的评审协议落点改指活树、feedback-writer 的四个模板引用改为正文内联格式、dev-planner 与 product-spec-builder 的 references 把旧代 resolver／不存在的模板落点改成本包现行口径。这些文件此前与来源快照零偏离，本批起成为一等副本偏离。 2026-12-13 SDD + TDD：澄清、规划、续做按已有决定和验收项查漏，重新核对设计版本，技术细节由 AI 分析。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第三批按业务损失选择首个可体验节点的反例，已有损失时核查逐笔恢复，见 vibe-risk-scenario-rehearsal。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。 2026-12-13 按累计影响调整审查与验证，精简默认加载和防御性规则。回归见 tests/test-development-flow.mjs。",
       "reason": "同一组死指的另一半（`docs/language-platform-profiles.md`、doc-sync-guardian 免责句等）落在本包自有文档上，不属副本登记面；技能正文里的这一半必须逐文件登记，否则副本对账步会把它们当漂移报。",
       "evidence": "evidence/20261001-skill-body-dead-command-cleanup.md",
       "verification": "技能正文死引用棘轮全仓 0 命中（扫描面与基线读数见本文§8）；`docs/language-platform-profiles.md` 两处指向现行读取顺序，grep 可复算",
@@ -920,8 +920,8 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/development-strategy.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "004aa2fb35bfd6f0b37627bb62ffa09ae44b6c92f82663b925f3fdea286500c3",
-          "patchedSha256": "015ce60104c5e2d51c40ddec865df62a7ddacc1342e1c0fe2c7d44c61eb3fbe5",
-          "linesChanged": 6
+          "patchedSha256": "b3487c8e347b4f0b9bd69fb490c64582fbf4da23a5cd14b225b13e111e1a7eec",
+          "linesChanged": 24
         },
         {
           "path": "skills/product/dev-builder/references/file-structure.md",
@@ -944,72 +944,72 @@
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/references/workflow-continuous-development.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "5cb7f3a16178623b05870c992d39f8e9295d9d18345f6e9e88e9ed7f06a42bdd",
-          "patchedSha256": "278f6727c66678e1c5dab03d2edb9ffe110caa165ea6ca2b8b659465f974f387",
-          "linesChanged": 28
+          "patchedSha256": "d37da7c6dffc2bb63538c86b401f98c3f252a156b46a1f04b723a686462129a0",
+          "linesChanged": 80
         },
         {
           "path": "skills/product/dev-planner/references/analysis-dimensions.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/analysis-dimensions.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "e2507ca2a46b37459d9ed551ecf9cc66f67e0faf91e87ebe9a42cda203d33d73",
-          "patchedSha256": "1aeb1c99d8826510288bd4c57865c9ee1db56e15ebe8d32ac7722c2a6599bcf8",
-          "linesChanged": 2
+          "patchedSha256": "660c16aac51f4ad826cb631cb908c8f34d176af365f71df649eb42914f7ea7d2",
+          "linesChanged": 26
         },
         {
           "path": "skills/product/dev-planner/references/sufficiency-check.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/references/sufficiency-check.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ad2b8fab8aeb4d027494b487618700aeb6bd90cd960d812c171653b86b984ff6",
-          "patchedSha256": "60d20e54947118b70e1a65f3a03da9ba74e805a5cdc5aa68d25104f915b97b6a",
-          "linesChanged": 2
+          "patchedSha256": "bdff14b390ae599d03cca1277597f1248301b96a48df0db4e9ece5629ab3b280",
+          "linesChanged": 17
         },
         {
           "path": "skills/product/product-spec-builder/references/conversation-strategy.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/conversation-strategy.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "980c3e851e11fbbaf9a107711ca0db051ac348c238c44ee110533dd79046602b",
-          "patchedSha256": "4e013f26b6763c0fbc8364d7f3c25d86d48942c0e9a414034bd1ecdea1c639a2",
-          "linesChanged": 2
+          "patchedSha256": "948e766e77a06e81b40b71dca442c524f97bf1d31b40f1fce44360b5af4bcba5",
+          "linesChanged": 39
         },
         {
           "path": "skills/product/product-spec-builder/references/output-style.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/output-style.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "d06c5bf14eaf2b6eaf9df268b11370bd79464f55f7769a33abccb2b96c132552",
-          "patchedSha256": "953ddbe63d01bb911fe9955152402221b1370c482284caa8192026db84dbfdbf",
-          "linesChanged": 2
+          "patchedSha256": "2f327a33335e7e73207cc53cf17512f7bbd58b3afe5c6c66a71d181b0d2d45b1",
+          "linesChanged": 31
         },
         {
           "path": "skills/product/product-spec-builder/references/requirement-dimensions.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/requirement-dimensions.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "6c49e3bfb24d84a8f62635ec9a72d199043804c2ca6d835c5fbc9b21499bd04b",
-          "patchedSha256": "8e4016b57ac8a349e27c1d4a94f0718681173dec1415c7ba385a8afe4f945789",
-          "linesChanged": 2
+          "patchedSha256": "434d5aef74e784f529d3cac057c516453e876662eb5fc9b0ce008f25b9c98751",
+          "linesChanged": 27
         },
         {
           "path": "skills/product/product-spec-builder/references/skill-scope.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/skill-scope.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "ee2182d6449c9b7002974781a4d41741cd964a767f5676ef57d396f8d3ce90f0",
-          "patchedSha256": "be0c052e629d55333ddc77db05d4f483c7a89fe0aa9f21073ad2e9e528b8a1a7",
-          "linesChanged": 2
+          "patchedSha256": "42f8ceaee6ee9078d5f9bd2b104a11b576247aadb90ac7ab84c329f0e85c4a17",
+          "linesChanged": 10
         },
         {
           "path": "skills/product/product-spec-builder/references/startup-check.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/startup-check.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "2ab6cec5d8f4f7779aba460663407175c599bbabd8d6888054d4d8a5406dfa35",
-          "patchedSha256": "761e4bead030120e87087bfdc9c6bf064d8f81e6834f3cf6f9b5b890dbf2e52c",
-          "linesChanged": 2
+          "patchedSha256": "ebe4cdf69349e418e86200a732c471b499369ac4f0beb511f768e9e3d69ef0e8",
+          "linesChanged": 23
         },
         {
           "path": "skills/product/product-spec-builder/references/sufficiency-check.md",
           "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/references/sufficiency-check.md",
           "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
           "originalSha256": "24ad2316959892a0eff480714ed05f405f496c2072bd907204844b072ff9a945",
-          "patchedSha256": "f0fde844d50806bc6204526e71c7fd396dd7d0ccb8154b6ba54e08cfd4123e05",
-          "linesChanged": 2
+          "patchedSha256": "25f9c3c6a8fe0403ea4e123d23ea247d6c1b94ca625a7a16ad73f819c5bd2d40",
+          "linesChanged": 12
         }
       ]
     },
@@ -1196,8 +1196,8 @@
         {
           "path": "scripts/validation_support.py",
           "originalSha256": "957d561694264ae67a25563126150c225dc7280c15eb9ccd574c53981005a24f",
-          "patchedSha256": "33f874933bf8e8f578fea7d3a6f20a06c1ebdd0c5945979ce483647435f5930f",
-          "linesChanged": 47
+          "patchedSha256": "3700331d5da16f3dab9e1c7f8b3a28615c40aa1a51eb6687ce83e628fc366db1",
+          "linesChanged": 60
         }
       ]
     },
@@ -1529,7 +1529,7 @@
       "snapshot": "sliver-core",
       "appliedAt": "2026-12-12",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
-      "change": "控制面承认 `.vibe-docs.json` 为「项目既有文档约定」：SKILL.md 的真源条款加一句（A root `.vibe-docs.json` manifest is such a convention: follow its role map, and do not create a parallel truth root.）；project-intake.md 新增一节 If The Project Uses The `.vibe-docs.json` Convention（5 条：按 role map 落盘／不提议 dev-docs／跑门禁时用 --truth-dir 指向映射目录／缺 role 就同批扩 manifest 与索引／守住四字中文与根目录只留 AGENTS.md·CLAUDE.md·文档索引.md），并在 Development Docs Audit 触发条件与 If `dev-docs/` Is Missing 第 1-2 步各加一处前置判定；project-flow.md 的 Project Space And Internal Truth Root 一节点明带 manifest 的项目已有更好的约定。起因：2026-12-12 session-a1cde173（E:\\fs 飞升项目）在新项目立项时被送进控制面，按 assets/project-bootstrap 建了 dev-docs/ 与英文文件名，用户指出「和 vibe coding skills 里规定的不一样」后才改用 .vibe-docs.json 体系；根因是控制面全树不认这份约定（实测 governance/sliver-core/** 对 `.vibe-docs.json` 零引用），而产品层技能是 user-invocable:false、只能由入口路由，控制面不会转交。 2026-12-13 返工（CI 红后修复）：首版第 5 条把根目录白名单写成「`AGENTS.md`, `CLAUDE.md`, `文档索引.md`」，被 validate_runtime_bundle.py 的 PORTABLE_CORE_HOST_MARKERS（`\\bclaude\\.md\\b` = Claude host entry）判为「便携核心混入宿主专属名」，致 control-plane-gate 的 publish 候选总门 2 条 ENTRY FAIL（test_validation_contracts.py 的 test_runtime_validation_does_not_pollute_the_bundle 与 evaluate_governance_mutations.py）。改法：把该条改写为不点名任何宿主文件名的等价规则——「project root keeps only the agent-instruction files the convention allows plus `文档索引.md`」。教训记档：控制面正文（SKILL.md / references / assets）不得出现 Codex／Claude／Gemini 的产品名与宿主入口文件名，这类名字只能出现在 adapter 拥有的文件里。",
+      "change": "控制面承认 `.vibe-docs.json` 为「项目既有文档约定」：SKILL.md 的真源条款加一句（A root `.vibe-docs.json` manifest is such a convention: follow its role map, and do not create a parallel truth root.）；project-intake.md 新增一节 If The Project Uses The `.vibe-docs.json` Convention（5 条：按 role map 落盘／不提议 dev-docs／跑门禁时用 --truth-dir 指向映射目录／缺 role 就同批扩 manifest 与索引／守住四字中文与根目录只留 AGENTS.md·CLAUDE.md·文档索引.md），并在 Development Docs Audit 触发条件与 If `dev-docs/` Is Missing 第 1-2 步各加一处前置判定；project-flow.md 的 Project Space And Internal Truth Root 一节点明带 manifest 的项目已有更好的约定。起因：2026-12-12 session-a1cde173（E:\\fs 飞升项目）在新项目立项时被送进控制面，按 assets/project-bootstrap 建了 dev-docs/ 与英文文件名，用户指出「和 vibe coding skills 里规定的不一样」后才改用 .vibe-docs.json 体系；根因是控制面全树不认这份约定（实测 governance/sliver-core/** 对 `.vibe-docs.json` 零引用），而产品层技能是 user-invocable:false、只能由入口路由，控制面不会转交。 2026-12-13 返工（CI 红后修复）：首版第 5 条把根目录白名单写成「`AGENTS.md`, `CLAUDE.md`, `文档索引.md`」，被 validate_runtime_bundle.py 的 PORTABLE_CORE_HOST_MARKERS（`\\bclaude\\.md\\b` = Claude host entry）判为「便携核心混入宿主专属名」，致 control-plane-gate 的 publish 候选总门 2 条 ENTRY FAIL（test_validation_contracts.py 的 test_runtime_validation_does_not_pollute_the_bundle 与 evaluate_governance_mutations.py）。改法：把该条改写为不点名任何宿主文件名的等价规则——「project root keeps only the agent-instruction files the convention allows plus `文档索引.md`」。教训记档：控制面正文（SKILL.md / references / assets）不得出现 Codex／Claude／Gemini 的产品名与宿主入口文件名，这类名字只能出现在 adapter 拥有的文件里。 2026-12-13 续修按阶段核验映射文档，见 sliver-mapped-document-guardrails。",
       "reason": "两套文档体系（控制面 dev-docs/ 英文名 vs 产品层 `.vibe-docs.json` + docs/ 四字中文）此前没有机器化桥接，空项目默认落进前者。本批把「既有约定」的定义补全，使控制面在 manifest 存在时让位，不再产生平行真源根。首稿在 SKILL.md 写了 382 字节，实测 UI_D0=67,221 超预算 67,000；按本仓法条「不得上调预算、要零净增」改为 119 字节短句，实测 UI_D0=66,957 回到预算内。",
       "evidence": "evidence/20261212-vibe-docs-convention-recognition.md",
       "verification": "本批实测读数（2026-12-12）：`python -B governance/sliver-core/scripts/evaluate_execution_backbone.py governance/sliver-core` 报 `OK: static execution contract corpus validated (73 cases); … UI_D0=66957 bytes, bounded_D1_UI=74167 bytes, bounded_project_audit=60095 bytes`（exit 0）；首稿 382 字节时该步报 `FAIL: D0 base loading budget exceeded: 67221 bytes > 67000 bytes`（exit 1），裁短至 119 字节后回绿。`build-canonical-catalog.ps1 -RepoRoot .` 报 `Generated … with 82 records`（exit 0）；`build-capability-index.ps1 -RepositoryRoot .` 报 `Generated … (82 records)`（exit 0）；`install-runtime-projection.ps1 -Force` 报 `{\"status\":\"INSTALLED\",\"targetHost\":\"Shared\",\"fileCount\":444,\"validated\":true,\"sourceRevision\":\"6d086991200045d89311b39179db5cae92fd0ddd\"}`（exit 0），`-Check` 报 `upToDate=true, installedFiles=443, freshFiles=443, differenceCount=0`（exit 0）；`pwsh scripts/verify.ps1 -RepositoryRoot .` 报 `verify: 35/35 steps passed` + `all gates passed`（exit 0）。首轮曾为 34/35，唯一红是「文档数字与实测一致」——本批新增 1 份证据文使 `evidence/` 由 103 变 104，而 `docs/HANDOFF-NEXT.md` 的锚点未刷新；按该门禁设计刷新锚点（行首存量数 + 行尾叙述数两处）后回绿。",
@@ -1543,14 +1543,432 @@
         {
           "path": "references/project-intake.md",
           "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
-          "patchedSha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd",
-          "linesChanged": 18
+          "patchedSha256": "38150e51079c471476e4dff36ddb5cc447b1551093e8ebddeb4b59b4b44f84b4",
+          "linesChanged": 22
         },
         {
           "path": "references/project-flow.md",
           "originalSha256": "bc9aa0a1237ae9f9637a75ddada976991df8f809f983092df0152621b7fd8735",
-          "patchedSha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6",
+          "patchedSha256": "b9acc560b147a0e49403892f2e67af4ca064ddb2b5b5fa68acd0b51ec9c64949",
+          "linesChanged": 25
+        }
+      ]
+    },
+    {
+      "id": "scaffold-unverified-initial-evidence",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "脚手架验收记录和项目画像的初始检查状态改为未验证。 2026-12-13 SDD + TDD：逐项记录规格、实现、测试和验收，区分工程验证和用户确认。 流程回归见 tests/test-development-flow.mjs。",
+      "reason": "脚本位存在不能证明已执行检查。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "检查新建项目状态并执行四套模板的缺失、失败和通过路径。",
+      "files": [
+        {
+          "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/项目画像.md.template",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/项目画像.md.template",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "7cdefe3f8b6f4581d92f556be807aac7144f56d20af6d7990b0b4deea5e14b70",
+          "patchedSha256": "cf2400bccc9a56a2c4ca3fd5bcdaf225f7023c8d4c17377e5d5a087ae0beba7c",
           "linesChanged": 2
+        },
+        {
+          "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/验收记录.md.template",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/验收记录.md.template",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "34ca6559816bb3b9628d7099188831f854bf46917c62299b83fd35684d479ddf",
+          "patchedSha256": "f61083485a1d5b8b32785ec6ca35a02ba0bc8f1629689bfd2a291951594e5a8b",
+          "linesChanged": 11
+        }
+      ]
+    },
+    {
+      "id": "sliver-product-code-readiness",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "从 ec936f6 的登记内容起，按受众、资金模式和同版实物证据校验产品、代码与文档；仅打包和暂缓保留各自的含义。 2026-12-13 SDD + TDD：交付校验升级至 v3，核对每条规格的审查、实现、测试和对应验收，拒绝遗漏、过期和矛盾记录。回归见 test_runtime_governance_contracts.py。 流程回归见 tests/test-development-flow.mjs。 2026-12-13 第三批核对核心承诺及对应失败场景，按环境、版本、授权、逐笔结果和观察证据判断业务恢复，见 sliver-incident-recovery。 2026-12-13 第四批按绑定实施版验收或按验收项复用测试判定，见 tests/test-development-flow.mjs。",
+      "reason": "所有成品交付均需验证真实操作、异常恢复、代码审查和相关回归。防止用内部试用结论对外发布或漏查资金风险。",
+      "evidence": "governance/sliver-core/scripts/test_runtime_governance_contracts.py",
+      "verification": "运行本批证据测试、执行主干校验与仓库 verify.ps1；资金专项变异继续由原门禁捕获。",
+      "files": [
+        {
+          "path": "references/routes-release.md",
+          "originalSha256": "93ce77cf930c42298f37681512a41bdf94c6b1f1e84d7c6ad0fbcfb6916b7701",
+          "patchedSha256": "cffd3ac6a45e408f08d42ea9c90f6656eb4a63039be774d905ce5fbd19d98747",
+          "linesChanged": 45
+        },
+        {
+          "path": "references/routes-validation.md",
+          "originalSha256": "7f30a582e461fd4626b7e1f4cb95df4832c7ff42c572c879be870b9717558fbe",
+          "patchedSha256": "fb2068e49ec8dd9ce37bf91572ca976285026e78d4a6e95e96c6f9782e758cf5",
+          "linesChanged": 4
+        },
+        {
+          "path": "scripts/runtime_governance_contract.py",
+          "originalSha256": "500f6ba5b101f2c0c224b8496e3471f5133ecb0fc5adda0730c027159d0d8bca",
+          "patchedSha256": "cab93b289e993de86fccaa82e304fce5c811cf8f9483a0def245402c06078132",
+          "linesChanged": 365
+        },
+        {
+          "path": "scripts/test_runtime_governance_contracts.py",
+          "originalSha256": "6c4531937c404c5da316f2230c9e07d5f76425435c4b3e83ffc6f76fff12e74a",
+          "patchedSha256": "036568a7e9326e3258fced9dbe27bbcafa100888c169c707b7ebfc40f6e3b2b8",
+          "linesChanged": 547
+        },
+        {
+          "path": "tests/governance/static-mutation-cases-v1.json",
+          "originalSha256": "3eaf4ac690a182560044cdd95b385f6346c178fc114a18846985e40729bb4362",
+          "patchedSha256": "a4b2c50f9bc6a57fb48c8f2f32a7d8e599016eed79c3bfd031bd7a6c5ff68d24",
+          "linesChanged": 2
+        }
+      ]
+    },
+    {
+      "id": "vibe-sdd-tdd-trace",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "需求、计划和测试模板复用验收项及规格修订，分别记录严格测试、行为基线和已批准例外。 2026-12-13 第二批：按阶段、项目映射与实际安装入口核对，回归见 tests/test-development-flow.mjs。 2026-12-13 第四批按场景减少重复提问、核对设计实施版、按开工基线审查或按验收项复用测试判定。见 tests/test-development-flow.mjs。",
+      "reason": "新项目、旧项目和中断后续做都能查到对应的实现、测试和实际验收。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "运行开发流程回归、登记行数和副本结构检查。",
+      "files": [
+        {
+          "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/需求文档.md.template",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/docs/需求文档.md.template",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "97c35eb4a47bdad7b9e648e2de074e59d58b9237951b1f3e4f14f4b4c1be3dc2",
+          "patchedSha256": "02dfee2b3bccf2bcfc18dd7eaf3d5e167ffe57ff8e472b901acf5f8dc3798bb8",
+          "linesChanged": 8
+        },
+        {
+          "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/开发计划.md.template",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/docs/项目治理/开发计划.md.template",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "aa6c583bf5a72c33510ac62063339f357641f5055b012d2dcf5ed22197941df6",
+          "patchedSha256": "7ff09a230a9f17acd1f88c3f36e4e842e31760eb4218b4d1a165cfc146a439e9",
+          "linesChanged": 3
+        },
+        {
+          "path": "skills/product/dev-planner/templates/phase-detail-template.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-planner/templates/phase-detail-template.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "d2eebbe9f39e254e93481fc1db3d2f0805cab3018c6c249570c1dc7c95bd74fd",
+          "patchedSha256": "4715581da3abe967adf9064988446e298d39afa6802ff1ab5a8e30fc56e56add",
+          "linesChanged": 15
+        },
+        {
+          "path": "skills/product/test-automation/references/workflow.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/test-automation/references/workflow.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "c6d7ea023cda9befe3d646198b4b91334e50378ae2967bd93d4acc49da306c63",
+          "patchedSha256": "77e16acc85663aef319abbbe447ba2eecf089d79e24cb69b638a916932d3e583",
+          "linesChanged": 13
+        }
+      ]
+    },
+    {
+      "id": "sliver-sdd-tdd-execution",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "按已审查规格逐项执行测试，普通行为也先取得正确失败，纯重构保留前后基线。同步开发执行场景和校验要求。 2026-12-13 第四批按绑定实施版验收或按验收项复用测试判定，见 tests/test-development-flow.mjs。",
+      "reason": "统一入口与控制面沿用相同的行为验证顺序，避免在小改动和无框架旧项目上漏测。",
+      "evidence": "governance/sliver-core/tests/execution-backbone-cases.json",
+      "verification": "运行 evaluate_execution_backbone.py 与 tests/test-development-flow.mjs，检查普通变更、已有精确失败、纯重构、受控视觉微调及授权边界。",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "originalSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
+          "patchedSha256": "39ae446c8d392a2d2690ebceb965c460dad73c67c4fbce7f0a191f7c859634f1",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/development-execution-core.md",
+          "originalSha256": "710dd88bd65431182ee7a22f3c5ce0aabb89644942049744943a1e951f0d2075",
+          "patchedSha256": "516bb215ae63467d69f832d622b048f0bf5716565c5f532604982a66ef347167",
+          "linesChanged": 4
+        },
+        {
+          "path": "references/routes-feature.md",
+          "originalSha256": "a53bc0f838ae2caa2ae108985e6942e5e08c0b41c28ab140089f1da95d49c810",
+          "patchedSha256": "3b873c0754366d457f17baeeae1aeb62ada03fc1ff570820c7ccce823ea3f9a0",
+          "linesChanged": 4
+        },
+        {
+          "path": "references/testing-execution-gates.md",
+          "originalSha256": "5c19ab9364ae50d38e93f85df0f060f9f832e5047106ddfc996d935f1646c26b",
+          "patchedSha256": "af5cd88eb9835cbf84a53107625ae93108f46e613abcc4481d43261584de7d11",
+          "linesChanged": 10
+        },
+        {
+          "path": "references/testing-strategy.md",
+          "originalSha256": "34162acff57945f7ffaffdbb6765a1612bb1f9a9fdd6160002c58cd1e0d712b1",
+          "patchedSha256": "2fc190a442ab132dd3c25c03b73a4f348e7ce250c861bab1308ec1d5f23727d5",
+          "linesChanged": 42
+        },
+        {
+          "path": "tests/execution-backbone-cases.json",
+          "originalSha256": "3e1377d7a041db9191dc354d2c4ac5a4d775d0e67a68a3652d3ab98d857c6084",
+          "patchedSha256": "ec76c6d90a66e40dc6df05d16468c309e8377db3f550cad6795bdd7612b91953",
+          "linesChanged": 126
+        }
+      ]
+    },
+    {
+      "id": "vibe-staged-document-handoff",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "需求、规划、开工按阶段补齐文档。沿用角色映射、已有文档与有效计划，按实际包入口装配和复查。同步重算同批已登记副本，初始化工具本体按分发目录清单登记。",
+      "reason": "防止提前索取未来文件、覆盖旧项目资料、读取错误的进度或依赖未随包分发的入口。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "node --test tests/test-development-flow.mjs tests/test-init-target-runtime-downgrade.mjs",
+      "files": [
+        {
+          "path": "skills/product/product-spec-builder/templates/changelog-template.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/templates/changelog-template.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "d1ce7b849977dec7658f0310973ee4fe42ff2f13900a0984153d91060f5ca8ff",
+          "patchedSha256": "a159a0110856093018e4844d1acfa7c8b238f2ac612e67c3034b17264356ecbd",
+          "linesChanged": 4
+        },
+        {
+          "path": "skills/product/product-spec-builder/templates/manual-acceptance-template.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/product-spec-builder/templates/manual-acceptance-template.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "d26630d81d6541d85bc703c224eadba3a0c6320643d86496f774ad92d44658d7",
+          "patchedSha256": "1e5913a1ff26a11eb86d51ec82b8febf11194dfc79f7839ca180a5b3560a6680",
+          "linesChanged": 5
+        },
+        {
+          "path": "skills/product/dev-builder/templates/project-scaffolds/_target-docs/docs/设计简报.md.template",
+          "snapshotPath": "sources/vibe-coding-skills/skills/dev-builder/templates/project-scaffolds/_target-docs/docs/设计简报.md.template",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "7be643e181c8cc8e9cacbdcb3f6a69bb36dc0579d6dd8c9ae63a548382f8df06",
+          "patchedSha256": "e50c843f3f893f984cf1f6586adefc1564c1ac4513b6d6e53fdcdd05d87272de",
+          "linesChanged": 2
+        }
+      ]
+    },
+    {
+      "id": "sliver-mapped-document-guardrails",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "以 ec936f6 的脚本为基准，按角色与阶段核对文档路径、索引、必要内容和读取策略。同步更新 sliver-vibe-docs-convention-recognition 下的接管及检查说明。未单设英文选型文件的映射项目从项目画像及其引用并列入索引的有效决策记录校验选型证据，沿用既有字段、时效和授权检查。",
+      "reason": "让新建和接管项目查到同一份已确认资料，并保留传统英文布局及原技术决策检查。",
+      "evidence": "governance/sliver-core/scripts/test_foundation_guardrail_contracts.py",
+      "verification": "python -B governance/sliver-core/scripts/test_foundation_guardrail_contracts.py",
+      "files": [
+        {
+          "path": "scripts/check_project_guardrails.py",
+          "originalSha256": "3fd2c3d45788325f45f69953c53fe2d7530b3e07a1e4ee5219f46c6493a9099e",
+          "patchedSha256": "f1172b0dbec485d5b4901c58fb83fe5e97e0e9a8aa1a6c5b3fa0cc7136a018c9",
+          "linesChanged": 380
+        },
+        {
+          "path": "scripts/test_foundation_guardrail_contracts.py",
+          "originalSha256": "7b124d1fa5d48a3bd8aa6e24c27a7238a5aff63b61fd9d39dfb3ed1a59607985",
+          "patchedSha256": "2bd0f27a9d9553a9049df309951608e35db91bb9f5797b598fa70e22072be8a7",
+          "linesChanged": 315
+        }
+      ]
+    },
+    {
+      "id": "vibe-risk-scenario-rehearsal",
+      "snapshot": "runtime-import",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+      "change": "在领域用例和模拟套件增加最后一个名额的并发、断线重试及已付款无订单的逐笔核对。关联需求、计划、开发验收、发布和修复入口。",
+      "reason": "让 AI 在首个可体验节点和更早开放前核实每个核心承诺可能造成最大损失的失败场景及恢复结果。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "node --test tests/test-development-flow.mjs 和 node skills/product/requirements-test-designer/scripts/simulate-production-suite.mjs",
+      "files": [
+        {
+          "path": "skills/product/requirements-test-designer/references/domain-risk-catalog.md",
+          "snapshotPath": "sources/vibe-coding-skills/skills/requirements-test-designer/references/domain-risk-catalog.md",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "07a560c7fff6b0254115ac0f73256fe2e0931703eb8a3cc5dcd63834d92e1d2e",
+          "patchedSha256": "635fa67f453ee1fceb7443a9ee584b332d04290dae2015268679737d005d6c0e",
+          "linesChanged": 4
+        },
+        {
+          "path": "skills/product/requirements-test-designer/scripts/simulate-production-suite.mjs",
+          "snapshotPath": "sources/vibe-coding-skills/skills/requirements-test-designer/scripts/simulate-production-suite.mjs",
+          "sourceRevision": "635c54f9abb091c1293de346407663ad6af0862b",
+          "originalSha256": "fda1ae8280cf1e3168ca5504810248d3310d60918ca2621ec93944fbbfeee3df",
+          "patchedSha256": "477461083404c6dcf6f74a0a45e70ba5e2f7e3a92975f335851de82b03825981",
+          "linesChanged": 36
+        }
+      ]
+    },
+    {
+      "id": "sliver-incident-recovery",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "救援、计费、影响与交接规则按已核实的授权和受损记录判断恢复。判定脚本、交付与验收规则的同步修改登记在 sliver-product-code-readiness。新增登记依据为 ec936f6 的受管文件。",
+      "reason": "首页或新业务正常时仍须独立核清受损旧单和观察结果，未决事项要有负责人、期限和下一步。",
+      "evidence": "governance/sliver-core/scripts/test_runtime_governance_contracts.py",
+      "verification": "python -X utf8 -B governance/sliver-core/scripts/test_runtime_governance_contracts.py 和 node --test tests/test-development-flow.mjs",
+      "files": [
+        {
+          "path": "references/context-handoff.md",
+          "originalSha256": "52e224e22d87f43e0f6f57324938779392aba198f588fa3cc086c9d02bf20e54",
+          "patchedSha256": "c24dd3752777d703fa86ec4d6d77ddc69aed25d624e2dd7e388265d61ba5f2ab",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/effect-recovery-gates.md",
+          "originalSha256": "51240b3058f75f854e3d1d44fa57b6ecd4816d6268d12b8e077219968b855bed",
+          "patchedSha256": "0461759c7d336655ddc8c40f338898a05e8e7bddd21761500b719e0b4a2331ff",
+          "linesChanged": 6
+        },
+        {
+          "path": "references/monetization-and-entitlements.md",
+          "originalSha256": "2a94531629618d586f80fc5cdffc391bb887e0817c2cbf772631bb240b9417e1",
+          "patchedSha256": "f30fca8461186326e76b02707d794bd1a6ec9495616fdd18072e851bc6e101c3",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/routes-rescue.md",
+          "originalSha256": "97d17a57c46c931e9d8b0564821589178534a93217de0108db0d11837be336b1",
+          "patchedSha256": "98fd33980792f067875fc5dac35d06087a1024f67a907a5ab659541af50de15e",
+          "linesChanged": 15
+        }
+      ]
+    },
+    {
+      "id": "sliver-design-version-handoff",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "批准替代版本时保留原实施状态和证据，按范围核对实施授权和复验项后再切换。原型模板同步。原始哈希取自 ec936f6 的受管文件。",
+      "reason": "防止试稿或仅获设计认可的新版进入任务、实现和验收，跨会话保留已有决定。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "python -X utf8 -B governance/sliver-core/scripts/evaluate_ui_design_lifecycle.py 和 node --test tests/test-development-flow.mjs",
+      "files": [
+        {
+          "path": "references/ui-design-lifecycle.md",
+          "originalSha256": "a9633d03e93f2789c20899c2055ae646b0198969ea166fc3a08745effe8868db",
+          "patchedSha256": "4a1cf47ef1595fab0c7e79e7f1eb39440593b47c88cf5fc9e16e76a6a2166167",
+          "linesChanged": 14
+        },
+        {
+          "path": "assets/project-design/dev-docs/design/prototypes/_template/prototype.md",
+          "originalSha256": "d27c78daa39e707568463f6e32849dc6eff2b2360b8074b633718c2f7e927e9b",
+          "patchedSha256": "8290957638f2d4445143db1c8284ace8af38dfcac5055ed7e2ed42cc57eee838",
+          "linesChanged": 4
+        }
+      ]
+    },
+    {
+      "id": "sliver-project-development-delegation",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "在已登记版本上增补开发派工规则。默认只读，项目明确授权且任务获准实施后按批准的文件清单分派代码与测试。只读审查与工作室确认各自独立。",
+      "reason": "项目能够按用户已确认的协作约定分工，同时保留阶段、写入范围、测试和复验约束。",
+      "evidence": "governance/sliver-core/tests/task-decision-cases.json",
+      "verification": "运行 evaluate_task_decision_contract.py、evaluate_execution_backbone.py、定向变异测试和 node --test tests/test-development-flow.mjs。",
+      "files": [
+        {
+          "path": "COMPATIBILITY.md",
+          "originalSha256": "683716a126863173a31d6f01094c3e4bda9fd72ccc098aed6724ba1205f50d24",
+          "patchedSha256": "9da66870016ba63a87e5df73e2428366f2f7af635d82f65e7dae47e91a8c652d",
+          "linesChanged": 2
+        },
+        {
+          "path": "SKILL.md",
+          "originalSha256": "39ae446c8d392a2d2690ebceb965c460dad73c67c4fbce7f0a191f7c859634f1",
+          "patchedSha256": "f5c478489935482c83ff1083749d055f62bd11d392886c8ac0fab664fccba345",
+          "linesChanged": 4
+        },
+        {
+          "path": "packaging/adapters/codex/agents/openai.yaml",
+          "originalSha256": "5c45a65d18364305e72df350d65e2642d01998ed835d1f987a6480c9495cb3b1",
+          "patchedSha256": "cc91c81e58908ec37b3533f5904ae5fca169fc469e50915e36f4577d777cce29",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/agent-constitution-template.md",
+          "originalSha256": "4976488aa2276b51c6b13ae6589dfb7f124d77117ab9d4a859f4562039f3b08f",
+          "patchedSha256": "a1a9a59a2015321469d764dc18da14c8405dfb826ca2cc5bd7b6770661a594bd",
+          "linesChanged": 2
+        },
+        {
+          "path": "references/studio-execution.md",
+          "originalSha256": "cb673defea3133a6c9dbc8318f215e994ff8a588d2c1350adcfd594be9416f68",
+          "patchedSha256": "915df32d9b41d7862b4406c0d88379cf697391e2e047d02ae22f9172ed82ecfa",
+          "linesChanged": 8
+        },
+        {
+          "path": "references/task-decision-contract.md",
+          "originalSha256": "1ce41579dab18315787ae338810f3a5bfc0317d1018b48b8d37f06b028e0f638",
+          "patchedSha256": "a18e65ea2469bfafbc73094416927cc7fad8a9098582e364e504a7d8c2ab0f8a",
+          "linesChanged": 6
+        },
+        {
+          "path": "references/task-risk-gates.md",
+          "originalSha256": "d21775013bb123aeb5e3a71533743a75e5c930106fc780ff0f4bd567c67a8736",
+          "patchedSha256": "cc159e27d5a1bc77e96ba11238b9bb2f103a9b93dc0418706908c921c54ffa12",
+          "linesChanged": 2
+        },
+        {
+          "path": "scripts/evaluate_task_decision_contract.py",
+          "originalSha256": "5a0c633f4784db8d4448e5b546f7e91134246b81ca5ff8a464062677654c5b44",
+          "patchedSha256": "b308212f7772a80800115130362cb39ef5743f2f84e41506469aa3eb4e938acb",
+          "linesChanged": 52
+        },
+        {
+          "path": "scripts/runtime_decision_contract.py",
+          "originalSha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2",
+          "patchedSha256": "9dc75d1010ca94d786309a74f185ef54dac03462fa092171de3c02095e260d8a",
+          "linesChanged": 73
+        },
+        {
+          "path": "tests/execution-backbone-cases.json",
+          "originalSha256": "ec76c6d90a66e40dc6df05d16468c309e8377db3f550cad6795bdd7612b91953",
+          "patchedSha256": "a6c223852343cbcbb7cf810da4161861977a602d7e986a73a7a9af5cbc6b6b6b",
+          "linesChanged": 12
+        },
+        {
+          "path": "tests/governance/static-mutation-cases-v1.json",
+          "originalSha256": "a4b2c50f9bc6a57fb48c8f2f32a7d8e599016eed79c3bfd031bd7a6c5ff68d24",
+          "patchedSha256": "51745908b60e68c00dc07fc6b577dc61b44a64e6b3493c2087a638b9f1ef0ef3",
+          "linesChanged": 6
+        },
+        {
+          "path": "tests/task-decision-cases.json",
+          "originalSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
+          "patchedSha256": "cfc26a44a44b3788c54845f6aafe306d71eab21c2cf664954fde221c6f4fc5b6",
+          "linesChanged": 32
+        }
+      ]
+    },
+    {
+      "id": "sliver-conditional-orchestration-and-prototype",
+      "snapshot": "sliver-core",
+      "appliedAt": "2026-12-13",
+      "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
+      "change": "统一入口决定是否启用完整编排，关闭时仍按影响核验授权与恢复。看图定需求的操作细节迁入原型生命周期。",
+      "reason": "消除常规请求与完整启动流程的冲突，按需加载探索稿操作。",
+      "evidence": "tests/test-development-flow.mjs",
+      "verification": "node --test tests/test-development-flow.mjs 和 pwsh -NoProfile -File scripts/verify.ps1",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "originalSha256": "f5c478489935482c83ff1083749d055f62bd11d392886c8ac0fab664fccba345",
+          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
+          "linesChanged": 16
+        },
+        {
+          "path": "references/ui-design-lifecycle.md",
+          "originalSha256": "4a1cf47ef1595fab0c7e79e7f1eb39440593b47c88cf5fc9e16e76a6a2166167",
+          "patchedSha256": "07ddbb0f929f8a32c8d98d556b6056a12efad3bc6c801dae7cfbad18c35983a6",
+          "linesChanged": 9
         }
       ]
     }

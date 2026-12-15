@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate conditional truth, formal-materialization, UI-shape, and release records."""
+"""Validate truth, formal-materialization, UI-shape, release and recovery records."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +21,8 @@ class GovernanceContractError(ValueError):
 TRUTH_SCHEMA = "sliver-truth-resolution/v1"
 FORMAL_SCHEMA = "sliver-formal-materialization/v1"
 DELIVERY_SHAPE_SCHEMA = "sliver-delivery-shape-lock/v3"
-RELEASE_SCHEMA = "sliver-release-readiness/v1"
+RELEASE_SCHEMA = "sliver-release-readiness/v3"
+RECOVERY_SCHEMA = "sliver-incident-recovery/v1"
 
 PLANES = (
     "product_contract",
@@ -72,6 +75,19 @@ RELEASE_EVIDENCE_PLANES = {
     "runtime",
     "protected_boundary",
     "external_current_state",
+    "product_journey",
+    "product_recovery",
+    "code_review",
+    "regression",
+    "docs_index",
+    "docs_drift",
+    "docs_budget",
+}
+READY_BY_TARGET = {
+    "local": "local_ready",
+    "demo": "sandbox_ready",
+    "internal": "sandbox_ready",
+    "production": "release_ready",
 }
 MONEY_RELEASE_CONTROLS = {
     "lifecycle_state_effect",
@@ -1122,8 +1138,13 @@ def validate_delivery_shape_lock(value: Any, context_value: Any) -> dict[str, An
     return record
 
 
-def _release_evidence(value: Any, label: str) -> dict[str, Any]:
+def _release_evidence(value: Any, label: str, *, optional: bool = False) -> dict[str, Any]:
     evidence = _object(value, label)
+    if optional and evidence.get("status") == "not_applicable":
+        _exact_fields(evidence, {"status", "reason", "evidence_refs"}, label)
+        _string(evidence["reason"], f"{label} reason")
+        _string_list(evidence["evidence_refs"], f"{label} evidence_refs", allow_empty=False)
+        return evidence
     _exact_fields(evidence, {"status", "evidence_refs"}, label)
     status = _enum(evidence["status"], {"collected", "unverified", "failed"}, f"{label} status")
     refs = _string_list(evidence["evidence_refs"], f"{label} evidence_refs")
@@ -1134,63 +1155,198 @@ def _release_evidence(value: Any, label: str) -> dict[str, Any]:
     return {"status": status, "evidence_refs": refs}
 
 
+def _index_spec_trace(rows: Any, label: str) -> dict[str, dict[str, Any]]:
+    if not isinstance(rows, list) or not rows:
+        raise GovernanceContractError(f"{label} must contain reviewed acceptance criteria")
+    indexed = {}
+    for item in rows:
+        row = _object(item, label)
+        criterion = _string(row.get("criterion"), f"{label} criterion")
+        if criterion in indexed:
+            raise GovernanceContractError(f"{label} duplicate criterion: {criterion}")
+        indexed[criterion] = row
+    return indexed
+
+
+def _validate_spec_trace(
+    record: dict[str, Any], context: dict[str, Any], *, require_pairs: bool
+) -> None:
+    # 以确认过的验收项为准，防止只从已实现的功能反推覆盖范围。
+    expected = _index_spec_trace(context["expected_spec_trace"], "expected_spec_trace")
+    actual = _index_spec_trace(record["spec_trace"], "spec_trace")
+    if actual.keys() != expected.keys():
+        raise GovernanceContractError(
+            f"spec_trace missing {sorted(expected.keys() - actual.keys())}, "
+            f"unexpected {sorted(actual.keys() - expected.keys())}"
+        )
+    planes = record["evidence_planes"]
+    acceptance_refs: dict[str, set[str]] = {"product_journey": set(), "product_recovery": set()}
+    failed_runs: set[tuple[str, str]] = set()
+    passed_runs: set[tuple[str, str]] = set()
+    for criterion, row in actual.items():
+        label = f"spec_trace {criterion}"
+        method = _enum(
+            row.get("method"), {"tdd", "preserved", "visual", "approved_exception"},
+            f"{label} method",
+        )
+        fields = {
+            "criterion", "spec_revision", "spec_review_ref", "implementation_ref",
+            "method", "test_ref", "before_ref", "after_ref", "acceptance_plane", "acceptance_ref", "status",
+            "red_reason" if method == "tdd" else "basis_ref",
+        }
+        if method == "approved_exception":
+            fields.add("exception_kind")
+            _enum(row.get("exception_kind"), {"prototype", "generated", "config"}, f"{label} exception_kind")
+        _exact_fields(row, fields, label)
+        for field in sorted(fields):
+            _string(row[field], f"{label} {field}")
+        plane = _enum(row["acceptance_plane"], {"product_journey", "product_recovery"}, f"{label} acceptance_plane")
+        if row["status"] != "passed" or row["acceptance_ref"] not in planes[plane]["evidence_refs"]:
+            raise GovernanceContractError(f"{label} requires verified product acceptance")
+        before, after = row["before_ref"].strip(), row["after_ref"].strip()
+        acceptance = row["acceptance_ref"].strip()
+        acceptance_refs[plane].add(acceptance)
+        if before == after:
+            raise GovernanceContractError(f"{label} requires distinct before and after results")
+        if method == "tdd" and before == acceptance:
+            raise GovernanceContractError(f"{label} cannot use a failed test as product acceptance")
+        if method == "approved_exception" and row["basis_ref"].strip() in {after, acceptance}:
+            raise GovernanceContractError(f"{label} requires prior approval independent of results")
+        if row != expected[criterion]:
+            raise GovernanceContractError(f"{label} differs from reviewed scope or evidence")
+        # 不同验收项可以复用同一结果，但同一测试在同一次运行中只能有一个结论。
+        test = row["test_ref"].strip()
+        passed_runs.add((test, after))
+        if method == "tdd":
+            failed_runs.add((test, before))
+        elif method == "preserved":
+            passed_runs.add((test, before))
+    if not all(acceptance_refs.values()):
+        raise GovernanceContractError("spec_trace requires both product_journey and product_recovery")
+    if acceptance_refs["product_journey"] & acceptance_refs["product_recovery"]:
+        raise GovernanceContractError("spec_trace needs distinct acceptance references for success and recovery")
+    conflicts = failed_runs & passed_runs
+    if conflicts:
+        raise GovernanceContractError(f"spec_trace conflicting test results: {sorted(conflicts)}")
+
+    # 从已审节点独立取核心承诺及其反例，避免用无关的失败测试补位。
+    if not require_pairs and "expected_recovery_pairs" not in context:
+        return
+    pairs = _object(context.get("expected_recovery_pairs"), "expected_recovery_pairs")
+    if not pairs:
+        raise GovernanceContractError("expected_recovery_pairs must contain the reviewed core journeys")
+    for journey, cases in pairs.items():
+        if journey != _string(journey, "expected_recovery_pairs journey"):
+            raise GovernanceContractError("expected_recovery_pairs journey has surrounding whitespace")
+        if journey not in actual or actual[journey]["acceptance_plane"].strip() != "product_journey":
+            raise GovernanceContractError(f"expected_recovery_pairs missing product_journey: {journey}")
+        for case in _string_list(cases, f"expected_recovery_pairs {journey}", allow_empty=False):
+            if case not in actual or actual[case]["acceptance_plane"].strip() != "product_recovery":
+                raise GovernanceContractError(f"expected_recovery_pairs {journey} missing product_recovery: {case}")
+
+
 def validate_release_readiness(value: Any, context_value: Any) -> dict[str, Any]:
     record = _object(value, "release readiness")
     context = _object(context_value, "release readiness context")
-    _exact_fields(
-        record,
-        {
-            "schema",
-            "artifact_identity",
-            "source_revision",
-            "target",
-            "funds_mode",
-            "risk_lanes",
-            "evidence_planes",
-            "protected_controls",
-            "verdict",
-            "blockers",
-        },
-        "release readiness",
-    )
-    _exact_fields(
-        context,
-        {"expected_artifact_identity", "expected_source_revision", "expected_risk_lanes"},
-        "release readiness context",
-    )
-    if record["schema"] != RELEASE_SCHEMA:
+    schema = record.get("schema")
+    legacy = schema == "sliver-release-readiness/v1"
+    if schema not in ("sliver-release-readiness/v1", "sliver-release-readiness/v2", RELEASE_SCHEMA):
         raise GovernanceContractError("release readiness schema is invalid")
+    fields = {
+        "schema", "artifact_identity", "source_revision", "target", "funds_mode",
+        "risk_lanes", "evidence_planes", "protected_controls", "verdict", "blockers",
+    }
+    context_fields = {"expected_artifact_identity", "expected_source_revision", "expected_risk_lanes"}
+    if schema == RELEASE_SCHEMA:
+        fields.add("spec_trace")
+        context_fields.add("expected_spec_trace")
+        if "expected_recovery_pairs" in context:
+            context_fields.add("expected_recovery_pairs")
+    _exact_fields(record, fields, "release readiness")
+    if not legacy:
+        context_fields.update({
+            "expected_target", "expected_funds_mode",
+            "expected_evidence_planes", "expected_protected_controls",
+        })
+    _exact_fields(context, context_fields, "release readiness context")
+    if schema == RELEASE_SCHEMA:
+        for rows in (record["spec_trace"], context["expected_spec_trace"]):
+            if not isinstance(rows, list):
+                raise GovernanceContractError("spec_trace must be a list")
     artifact = _string(record["artifact_identity"], "artifact_identity")
+    if not legacy:
+        _digest(artifact, "artifact_identity")
+        _object(context["expected_evidence_planes"], "expected_evidence_planes")
+        _object(context["expected_protected_controls"], "expected_protected_controls")
     revision = _string(record["source_revision"], "source_revision")
     if artifact != _string(context["expected_artifact_identity"], "expected_artifact_identity"):
         raise GovernanceContractError("release artifact identity does not match host context")
     if revision != _string(context["expected_source_revision"], "expected_source_revision"):
         raise GovernanceContractError("release source revision does not match host context")
-    _enum(record["target"], {"demo", "internal", "production"}, "target")
+    target = _enum(record["target"], set(READY_BY_TARGET), "target")
     funds_mode = _enum(record["funds_mode"], {"none", "sandbox", "real"}, "funds_mode")
     risk_lanes = _string_list(record["risk_lanes"], "risk_lanes")
     expected_lanes = _string_list(context["expected_risk_lanes"], "expected_risk_lanes")
-    if risk_lanes != expected_lanes:
+    verdict = _enum(
+        record["verdict"],
+        {"artifact_only", "defer", "block", *READY_BY_TARGET.values()},
+        "verdict",
+    )
+    blockers = _string_list(record["blockers"], "blockers")
+    deferred = verdict in {"defer", "block"}
+    if deferred and not blockers:
+        raise GovernanceContractError("defer or block verdict requires blockers")
+    if not deferred and blockers:
+        raise GovernanceContractError("ready or artifact-only verdict cannot retain blockers")
+    if schema != RELEASE_SCHEMA and verdict in READY_BY_TARGET.values():
+        raise GovernanceContractError("v1/v2 readiness requires v3 spec_trace and host context")
+    if not deferred and set(risk_lanes) != set(expected_lanes):
         raise GovernanceContractError("release risk lanes do not match host context")
+    if not legacy and (
+        target != context["expected_target"] or funds_mode != context["expected_funds_mode"]
+    ):
+        raise GovernanceContractError("release target or funds mode does not match host context")
 
     planes = _object(record["evidence_planes"], "evidence_planes")
-    _exact_fields(planes, RELEASE_EVIDENCE_PLANES, "evidence_planes")
+    required = RELEASE_EVIDENCE_PLANES
+    if legacy:
+        required = {"build", "runtime", "protected_boundary", "external_current_state"}
+    _exact_fields(planes, required, "evidence_planes")
+    optional = {"docs_index", "docs_drift", "docs_budget"}
+    if not risk_lanes and funds_mode == "none":
+        optional.add("protected_boundary")
+    if funds_mode == "none" and not {"money_entitlement", "external_provider_effect"}.intersection(risk_lanes):
+        optional.add("external_current_state")
     normalized_planes = {
-        key: _release_evidence(planes[key], f"evidence_planes.{key}")
-        for key in sorted(RELEASE_EVIDENCE_PLANES)
+        key: _release_evidence(item, f"evidence_planes.{key}", optional=key in optional)
+        for key, item in planes.items()
     }
     controls = _object(record["protected_controls"], "protected_controls")
     normalized_controls = {
         key: _release_evidence(item, f"protected_controls.{key}")
         for key, item in controls.items()
     }
-    verdict = _enum(
-        record["verdict"],
-        {"artifact_only", "sandbox_ready", "release_ready", "defer", "block"},
-        "verdict",
-    )
-    blockers = _string_list(record["blockers"], "blockers")
-    if "money_entitlement" in risk_lanes and funds_mode in {"sandbox", "real"}:
+    if deferred:
+        return record
+    if not legacy and (
+        planes != context["expected_evidence_planes"]
+        or controls != context["expected_protected_controls"]
+    ):
+        raise GovernanceContractError("release evidence does not match host context")
+    if verdict == "artifact_only":
+        if funds_mode != "none" or (not legacy and target != "local"):
+            raise GovernanceContractError("artifact_only is limited to local packaging without funds")
+        if normalized_planes["build"]["status"] != "collected":
+            raise GovernanceContractError("artifact_only requires build evidence")
+        return record
+
+    if verdict != READY_BY_TARGET[target]:
+        raise GovernanceContractError("ready verdict does not match the target audience")
+    if target == "production" and funds_mode == "sandbox":
+        raise GovernanceContractError("sandbox funds cannot prove production release readiness")
+    if funds_mode != "none" and "money_entitlement" not in risk_lanes:
+        raise GovernanceContractError("funds require the money_entitlement risk lane")
+    if "money_entitlement" in risk_lanes:
         if set(controls) != MONEY_RELEASE_CONTROLS:
             raise GovernanceContractError("money release controls are incomplete")
         money_complete = all(
@@ -1201,32 +1357,117 @@ def validate_release_readiness(value: Any, context_value: Any) -> dict[str, Any]
             normalized_planes["protected_boundary"]["status"] == "collected"
             and normalized_planes["external_current_state"]["status"] == "collected"
         )
-        if verdict in {"sandbox_ready", "release_ready"} and not (
-            money_complete and protected_complete
-        ):
+        if not (money_complete and protected_complete):
             raise GovernanceContractError(
                 "real-funds readiness requires collected protected evidence"
             )
-    complete_planes = all(item["status"] == "collected" for item in normalized_planes.values())
-    if verdict in {"sandbox_ready", "release_ready"} and not complete_planes:
-        raise GovernanceContractError("ready verdict requires every release evidence plane")
-    if verdict in {"sandbox_ready", "release_ready", "artifact_only"} and blockers:
-        raise GovernanceContractError("ready or artifact-only verdict cannot retain blockers")
-    if verdict in {"defer", "block"} and not blockers:
-        raise GovernanceContractError("defer or block verdict requires blockers")
-    if verdict == "sandbox_ready" and funds_mode != "sandbox":
-        raise GovernanceContractError("sandbox_ready requires sandbox funds_mode")
-    if verdict == "release_ready" and funds_mode == "sandbox":
-        raise GovernanceContractError("sandbox funds cannot prove production release readiness")
-    if verdict == "artifact_only" and funds_mode != "none":
-        raise GovernanceContractError("artifact_only cannot authorize sandbox or real funds")
+    missing = [
+        key for group in (normalized_planes, normalized_controls)
+        for key, item in group.items()
+        if item["status"] in {"unverified", "failed"}
+    ]
+    if missing:
+        raise GovernanceContractError(f"release evidence incomplete: {', '.join(sorted(missing))}")
 
+    _validate_spec_trace(
+        record, context, require_pairs=target == "production" or "money_entitlement" in risk_lanes,
+    )
     return record
+
+
+def _check_follow_up(item: dict[str, Any]) -> None:
+    _string(item["owner"], "owner")
+    _string(item["next_check"], "next_check")
+    due = _string(item["due"], "due")
+    try:
+        deadline = datetime.fromisoformat(due)
+    except ValueError as exc:
+        raise GovernanceContractError("due requires an ISO 8601 deadline") from exc
+    if deadline.tzinfo is None:
+        raise GovernanceContractError("due requires a time zone")
+
+
+def validate_incident_recovery(value: Any, context_value: Any) -> dict[str, Any]:
+    """按独立核查的影响范围和结果推导恢复状态，保留未决项。"""
+    record = _object(value, "recovery")
+    context = _object(context_value, "recovery context")
+    identity = {"incident_id", "environment", "source_revision"}
+    _exact_fields(context, {"expected_" + key for key in identity} | {"checks", "expected_items"},
+                  "recovery context")
+    fields = identity | {"schema", "owner", "items"}
+    if "follow_up" in record:
+        fields.add("follow_up")
+    _exact_fields(record, fields, "recovery")
+    if record["schema"] != RECOVERY_SCHEMA:
+        raise GovernanceContractError("invalid recovery schema")
+    for key in identity:
+        if _string(record[key], key) != _string(context["expected_" + key], "expected_" + key):
+            raise GovernanceContractError(f"recovery {key} mismatch")
+    _string(record["owner"], "owner")
+
+    checks = _object(context["checks"], "checks")
+    _exact_fields(checks, {"scope", "authority", "contained", "cause", "new_journey", "observation"}, "checks")
+    gaps = []
+    check_refs = {}
+    for name in sorted(checks):
+        result = _release_evidence(checks[name], name)
+        if result["status"] == "collected":
+            check_refs[name] = result["evidence_refs"]
+        else:
+            gaps.append(name)
+
+    if gaps:
+        follow_up = _object(record.get("follow_up"), "follow_up")
+        _exact_fields(follow_up, {"due", "next_check"}, "follow_up")
+        _check_follow_up(dict(follow_up, owner=record["owner"]))
+    elif "follow_up" in record:
+        raise GovernanceContractError("clear outstanding follow_up only after verifying all checks")
+
+    items = _object(record["items"], "items")
+    expected = _object(context["expected_items"], "expected_items")
+    if items.keys() != expected.keys():
+        raise GovernanceContractError("affected items differ from independent reconciliation")
+    pending = 0
+    evidence_refs = set()
+    for key, raw in items.items():
+        if key != _string(key, "affected item id"):
+            raise GovernanceContractError("affected item id has surrounding whitespace")
+        item = _object(raw, "affected item")
+        status = _enum(item.get("status"), {"pending", "resolved"}, "item status")
+        evidence = _string(item.get("evidence_ref"), "item evidence_ref")
+        if evidence in evidence_refs:
+            raise GovernanceContractError("affected items require distinct evidence anchors")
+        evidence_refs.add(evidence)
+        if expected[key] != {"status": status, "evidence_ref": evidence}:
+            raise GovernanceContractError("item status or evidence differs from reconciliation")
+        fields = {"status", "evidence_ref"}
+        if status == "pending":
+            fields.update({"owner", "due", "next_check"})
+        _exact_fields(item, fields, "affected item")
+        if status == "pending":
+            _check_follow_up(item)
+            pending += 1
+
+    # 允许共用报告，但每项检查都要能定位到独立于其他检查和逐笔结果的依据。
+    uses = Counter(ref for refs in check_refs.values() for ref in refs)
+    for name, refs in check_refs.items():
+        if not any(uses[ref] == 1 and ref not in evidence_refs for ref in refs):
+            raise GovernanceContractError(f"{name} requires a distinct evidence anchor")
+    return {"verdict": "open" if pending or gaps else "recovered", "pending": pending, "gaps": gaps}
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise GovernanceContractError(f"duplicate JSON field: {key}")
+        result[key] = value
+    return result
 
 
 def _load(path: Path, label: str) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_fields)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise GovernanceContractError(f"cannot read {label}: {exc}") from exc
     return _object(value, label)
@@ -1235,7 +1476,7 @@ def _load(path: Path, label: str) -> dict[str, Any]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--kind", choices=("truth", "formal", "delivery-shape", "release"), required=True
+        "--kind", choices=("truth", "formal", "delivery-shape", "release", "recovery"), required=True
     )
     parser.add_argument("--record", type=Path, required=True)
     parser.add_argument("--context", type=Path)
@@ -1256,10 +1497,22 @@ def main() -> int:
                     "delivery shape validation requires --context"
                 )
             validate_delivery_shape_lock(record, _load(args.context, "context"))
+        elif args.kind == "recovery":
+            if args.context is None:
+                raise GovernanceContractError("recovery validation requires --context")
+            result = validate_incident_recovery(record, _load(args.context, "context"))
+            identity = " ".join(
+                f"{key}={json.dumps(record[key].strip())}"
+                for key in ("incident_id", "environment", "source_revision")
+            )
+            print(f"verdict={result['verdict']} pending={result['pending']} gaps={','.join(result['gaps'])} {identity}")
+            if result["verdict"] == "open":
+                return 2
         else:
             if args.context is None:
                 raise GovernanceContractError("release validation requires --context")
             validate_release_readiness(record, _load(args.context, "context"))
+            print(f"target={record['target']} funds_mode={record['funds_mode']} verdict={record['verdict']}")
     except GovernanceContractError as exc:
         print(f"FAIL: {exc}")
         return 1

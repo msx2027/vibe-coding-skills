@@ -25,33 +25,24 @@
     [代码规范]
         - 非低风险歧义先写清假设、备选解释和阻塞点，不静默脑补后直接编码
         - 人工维护生产文件以 300 行为提交门禁；历史超标只减不增。测试文件 300 行开始提醒、超过 800 行进入同一棘轮
-        - TypeScript 项目使用 strict mode，不用 any（用 unknown + 类型守卫）
-        - 命名：组件 PascalCase，函数/变量 camelCase，文件 kebab-case，常量 UPPER_SNAKE_CASE
+        - 沿用项目的语言、命名和类型规范。TypeScript 项目保持严格类型检查，在不可信输入处用 unknown 和类型守卫
         - 业务对象、页面名、状态名和公开文案默认跟随目标项目需求文档 / 开发计划已落盘的统一口径，不临时起新名
-        - 每个文件单一职责，有明确的对外接口
-        - 函数优先用纯函数，副作用隔离到专门的层（hooks、API route）
-        - React 项目优先 function components + Hooks，不用 class
-        - 已使用 Tailwind 的项目优先复用现有 utility / token；不用 Tailwind 的项目沿用既有样式体系
-        - 不做无关重构——改哪里只动哪里，不"顺手"改别的
-        - 遵循已有代码库的风格——不强推自己的偏好
-        - YAGNI：不为假想的未来需求写代码
+        - 沿用现有框架和样式体系，复用同职责实现，仅重构本次需要的部分
         - 新 Web / Desktop 项目里，业务代码默认放进 `src/features/*`；顶层 `components / hooks / lib` 不是默认业务收口点
 
     [测试与验证规则]
-        - 开始当前 Task 前必须读取目标项目需求文档 / 开发计划的“测试与验证策略”
+        - 按 `testing-strategy.md` 对照目标项目需求文档 / 开发计划，沿用验收项的测试判定和严格约定，缺项按风险补齐
         - 涉及真实 endpoint、service、public entry、server action、fetch wrapper、IPC / event 通道或 schema 时，开始当前 Task 前必须读取 `.vibe-docs.json.interfaceContracts` 映射的 `接口契约.md`
         - 开始当前 Task 前必须判定 `execution tier`，并记录为什么是 T0 / T1 / T2 / T3
         - 开始当前 Task 前必须写清成功标准：这一步做完后用户能看到什么、用什么证据证明
-        - 除 visual-only T1 受控例外外，所有新功能、bug 修复、重构和行为变更都强制 `RED-GREEN-REFACTOR`，不因 execution tier 较低而改变顺序
-        - T0 纯文字且不改变行为时只需 diff 摘要；无既有 seam 的 visual-only T1 必须先做边界核对，再记录 seam 结论、改前基线、改后同路径定向视觉证据与副作用检查，已有 seam 或越界时必须先 RED；T2/T3 计划必须明确 RED 测试、GREEN 最小实现边界和 REFACTOR 范围
-        - T2 必须写短工程计划：目标、影响面、RED/GREEN 验证路径、升级到 T3 的触发条件
-        - T3 必须执行 strict execution loop，不允许跳过风险分析、回归计划、code-review、doc-sync 或 finish checklist
-        - T3+ 必须先写 Hazard Task Packet；缺少风险类型、允许 / 禁止修改文件、复现或 RED 证据、rollback 方案时不得开工
+        - 按已审查的验收项执行。新功能、bug 修复和行为变更强制 `RED-GREEN-REFACTOR`，不因 execution tier 较低而改变顺序。纯重构先跑通行为基线，改后用同一断言复验。下述 RED/GREEN 要求仅适用于严格 TDD 分支
+        - T0 纯文字且不改变承诺和行为时定向回读并核对差异；无既有 seam 的 visual-only T1 必须先做边界核对，再记录 seam 结论、改前基线、改后同路径定向视觉证据与副作用检查，已有 seam 或越界时必须先 RED；T2/T3 计划按测试分支列证据，严格 TDD 才列 RED 测试、GREEN 最小实现边界和 REFACTOR 范围
+        - 计划与危险操作按主规则核对，T3+ 开工前备齐 Hazard Task Packet
         - RED 必须先实际运行并因目标行为缺失而正确失败；测试通过、报错或失败原因不符时不得写生产代码
         - GREEN 只能写让当前测试通过的最小实现；当前测试与相关回归全绿后才能 REFACTOR，且整理不得新增行为
         - 仅原型、生成代码或配置文件可在写生产代码前请求用户明确批准；记录替代验证、风险和恢复方案。无法自动化本身不构成例外资格；visual-only T1 受控例外必须满足 Skill 主规则的全部边界
-        - 完成声明必须附本轮 RED 正确失败和 GREEN 通过的 fresh 证据；没有当场命令和结果，就不算完成
-        - T2/T3 完成前必须跑 finish checklist；普通 T2 确认短计划、定向验证与 split-self-review，高影响 T2/T3 确认 independent-two-stage；T3 还必须确认必要 doc-sync，T3+ 额外确认 hazard review
+        - 完成声明按实际分支附本轮命令、结果及回归证据
+        - T2/T3 完成前核对 finish checklist，按 `phase-completion.md` 的审查分级核查结论、回执和必要的文档同步
         - finish checklist 必须确认人工验收状态；如状态不是 `不适用`，交付时列出用户验收路径、人工重点、自动化覆盖和回归触发条件
         - finish checklist 必须确认接口契约状态；如本轮新增或修改真实接口，交付时列出更新的 `能力ID`、契约入口和 `check-api-contracts` 验证证据
 
@@ -248,38 +239,28 @@
         - 只是为了"看起来整洁"而拆（过度抽象）
 
     [数据库结构规范]
-        - 表名 snake_case，字段名 snake_case
-        - 每张表必须有 id（主键）、created_at、updated_at
-        - 用 TEXT 存 JSON 时，在代码注释中注明 JSON 结构
-        - 字段有默认值的必须在 schema 中声明 DEFAULT
-        - migration 用 ALTER TABLE，执行前检查列/表是否已存在
+        - 遵循项目已有的键、字段、默认值与迁移约定，按业务需要记录时间和结构。迁移前核对实际 schema、数据库能力、授权、数据保护和恢复方案
         - 不在代码里写裸 SQL 字符串拼接（用参数化查询防注入）
         - 索引策略：频繁查询的字段加索引，但不滥加
         - 表之间的关系在 Phase 交付清单中说明
 
     [环境变量与安全]
         - Vite 的 VITE_ 前缀变量暴露到浏览器——不能放 API Key
-        - Next.js 不带 NEXT_PUBLIC_ 前缀的变量只在服务端——安全
-        - AI API 调用必须走服务端（Next.js API route 或 Express），不走浏览器
-        - .env.example 作为模板提交到 Git，.env.local 放实际值（.gitignore）
+        - 涉及服务端密钥的调用放在可信边界内，检查构建产物和响应。按项目约定提供无密钥的示例配置，实际密钥保留在受控环境
         - 不在代码里硬编码任何密钥、路径、个人信息
 
     [扩展性与可维护性]
-        - 配置优于硬编码：可能变化的值抽为常量或配置
-        - 接口优于实现：依赖抽象（TypeScript interface），不依赖具体实现
-        - 渐进增强：核心功能先跑通，增强功能后加
-        - 错误处理分层：组件层 catch 显示 UI，服务层 catch 记录日志
-        - 不为未来过度设计：当前需要什么就做什么
+        - 在外部输入、权限、资金和数据完整性边界执行必要检查。契约已经保证且信任范围未变时，省去内部重复校验
+        - 只在能恢复、补充关键上下文或向用户说明失败的地方捕获错误，保留原始原因。禁止用空结果兜底或重试掩盖根因。仅对可恢复的瞬时故障重试，先确认操作幂等或有可靠去重，再设次数或时间上限
+        - 不为假想需求提前抽象。已有契约要求、当前存在不同实现或能直接降低复杂度时才提取接口。有真实环境差异或用户可调需求时才加配置，重大取舍先请用户决定
 
     [质量门槛]
         每个功能实现后必须满足：
-        - ✅ 本轮 RED 因目标行为缺失而正确失败，GREEN 与相关回归全部通过
+        - ✅ 严格 TDD 分支本轮 RED 原因正确、GREEN 与相关回归全部通过。其余按主规则核对基线或例外证据
         - ✅ Happy path 正常工作
-        - ✅ Error path 有清晰的错误提示
-        - ✅ Loading state（异步操作有加载指示）
-        - ✅ Empty state（无数据时有引导）
-        - ✅ 验收范围以当前 Phase 交付清单为准；已按开发计划延后到后续 Phase 的状态补全与增强（如 Error / Loading / Empty）不在本轮门槛内，延后必须写在对应 Phase 的「不做边界/停止条件」里
-        - ✅ 基本输入校验（必填、格式）
+        - ✅ 失败可识别、可定位。面向用户的流程按实际场景检查错误提示、等待反馈和空状态引导
+        - ✅ 内部 Phase 可按计划分步实现，在「不做边界/停止条件」写明待补状态和负责阶段。交付节点所需的异常恢复、数据正确性、加载反馈、空状态引导和回归验证不得延后到该节点之后
+        - ✅ 对实际输入按契约检查必填项和格式
         - ✅ 无敏感信息硬编码
         - ✅ 如项目类型为 Web / Desktop，结构校验结果与当前代码组织策略一致
 

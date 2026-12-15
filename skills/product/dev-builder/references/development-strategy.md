@@ -33,24 +33,24 @@
     - 唯一当前执行光标：新目标项目使用 `.vibe-docs.json` 的 `currentExecution`，默认 `docs/plans/执行光标.md`
     - 详细任务状态统一使用 `todo / doing / blocked / done`
     - 所有补充计划文档同一时间最多只能有 1 个 `doing`
-    - 新 session 恢复顺序：`.vibe-docs.json` → `docs/项目治理/开发计划.md` → `docs/plans/执行光标.md` → `docs/项目治理/验收记录.md` → 对应四字中文 Phase 明细
-    - 如 `docs/plans/执行光标.md` 的状态为 `doing` 或 `blocked`，先恢复或对账该任务，不得直接开始新 Task
-    - 开始编码前，先把当前 Task 标记为 `doing`，再写入 `docs/plans/执行光标.md`
+    - 新会话恢复顺序按项目映射或已确认路径定位 `currentExecution` → `devPlan` → `manualAcceptance` → 相关 Phase 明细，核对授权、验收节点和停止原因。
+    - 如 `currentExecution` 的状态为 `doing` 或 `blocked`，先恢复或对账该任务，不得直接开始新 Task
+    - 开始编码前，先把当前 Task 标记为 `doing`，再写入 同一 `currentExecution`
     - 每个关键 checkpoint 后更新当前执行光标中的 `Last Checkpoint` 和 `Resume Next Step`
-    - 任务完成或阻塞后，立即同步更新详细任务表和 `docs/plans/执行光标.md`
+    - 任务完成或阻塞后，立即同步更新详细任务表和 同一 `currentExecution`
 
     **设计稿参照策略**
 
-    如有设计工具 MCP 已连接（如 Pencil、Figma 等），以下步骤**不可跳过**：
+    约定设计稿时，每个相关 Task 按 `ui-design-lifecycle.md` 核对 `implementation_version`、批准记录、规格与授权。排除草稿，换版按规划迭代流程核对影响和复验。工具断连时使用清单与摘要可核对的同版归档，缺少必需证据就暂停受影响项。
 
     **每个功能开发前**：
-    - 通过设计工具 API 读取涉及的所有页面和变体的精确数值（宽高、padding、gap、字号、字重、颜色、圆角、阴影）
+    - 从核准的工具版本或同版归档读取涉及的页面和变体的精确数值（宽高、padding、gap、字号、字重、颜色、圆角、阴影）
     - 查看设计稿视觉效果
     - 不是 Phase 开头看一次就够——每个 Task 开始前都要重新读取，不凭记忆
 
     **编码过程中**：
     - 逐个组件对照提取的数值实现
-    - 遇到设计稿与 Design Brief 冲突时，以设计稿为准
+    - 与 Design Brief 或项目约束冲突时先核对同版依据。能兼容则复用项目约定，影响用户体验、成本或行为时暂停对应项，说明建议和代价，请用户决定
 
     **每个功能开发后**：
     - 读取代码中的实际值（Tailwind class / style），逐项与设计数值核对
@@ -58,9 +58,7 @@
     - 有偏差先修正再提交
     - 将最终视觉效果列入相应产品验收节点，请用户在浏览器中确认
 
-    如无设计工具（降级模式）：
-    - 以目标项目设计简报为主要参照
-    - 如无目标项目设计简报 → 以目标项目需求文档文字描述为参照
+    无设计稿约定时，按已确认的需求和适用的设计简报执行。
 
     **联网搜索策略**
     以下场景必须先 WebSearch 再动手：

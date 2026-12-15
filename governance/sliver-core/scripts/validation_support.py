@@ -78,11 +78,16 @@ def load_json_object(path: Path) -> dict[str, Any]:
 
 def active_markdown(text: str) -> str:
     """Remove HTML comments and fenced code blocks before contract parsing."""
-    active: list[str] = []
+    return "\n".join(line for _, line in active_markdown_lines(text))
+
+
+def active_markdown_lines(text: str) -> list[tuple[int, str]]:
+    """保留正文对应的原始行号，避免相同文字出现在代码块时定位错误。"""
+    active: list[tuple[int, str]] = []
     fence_char: Optional[str] = None
     fence_length = 0
     in_comment = False
-    for raw_line in text.splitlines():
+    for number, raw_line in enumerate(text.splitlines(), 1):
         if fence_char is not None:
             match = re.match(r"^ {0,3}(`{3,}|~{3,})", raw_line)
             if match and match.group(1)[0] == fence_char and len(match.group(1)) >= fence_length:
@@ -124,13 +129,13 @@ def active_markdown(text: str) -> str:
             fence_char = marker[0]
             fence_length = len(marker)
             continue
-        active.append(line)
+        active.append((number, line))
 
     if in_comment:
         raise ContractError("unclosed HTML comment")
     if fence_char is not None:
         raise ContractError("unclosed Markdown fence")
-    return "\n".join(active)
+    return active
 
 
 def markdown_section(text: str, heading: str, *, level: int = 2) -> Optional[str]:

@@ -1,15 +1,15 @@
 # 文档索引
 
-本文件只提供导航，不复制需求、计划、契约或验收正文。`build-target-doc-index` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时由它根据 `.vibe-docs.json` 刷新本表；未自备时由协作方按 `.vibe-docs.json` 的 role 路径逐项核对本表条目（缺文件即阻塞），不得只改正文后口头声明索引已同步。
+按 `.vibe-docs.json` 中的角色与项目相对路径生成本表。这里只作导航，写回后核对到期项和已用项。尚未到期的路径在生成索引时标记为待生成，有自定义映射时替换示例路径。
 
 | 角色 | 路径 | Owner | 权威类型 | 加载策略 |
 | --- | --- | --- | --- | --- |
-| productSpec | `需求文档.md` | product-spec-builder | source | onDemand |
-| productSpecChangelog | `需求变更.md` | product-spec-builder | log | onDemand |
+| productSpec | `docs/需求文档.md` | product-spec-builder | source | onDemand |
+| productSpecChangelog | `docs/需求变更.md` | product-spec-builder | log | onDemand |
 | designBrief | `docs/设计简报.md` | design-brief-builder | source | onDemand |
-| devPlan | `开发计划.md` | dev-planner | source | onDemand |
+| devPlan | `docs/项目治理/开发计划.md` | dev-planner | source | onDemand |
 | currentExecution | `docs/plans/执行光标.md` | dev-builder | projection | onDemand |
-| manualAcceptance | `验收记录.md` | dev-builder | log | onDemand |
-| interfaceContracts | `接口契约.md` | product-spec-builder | source | onDemand |
-| projectProfile | `项目画像.md` | sliver-vibe-coding | source | onDemand |
-| constitutionDesign | `宪法设计.md` | sliver-vibe-coding | source | onDemand |
+| manualAcceptance | `docs/项目治理/验收记录.md` | dev-builder | log | onDemand |
+| interfaceContracts | `docs/接口契约.md` | product-spec-builder | source | onDemand |
+| projectProfile | `docs/项目治理/项目画像.md` | sliver-vibe-coding | source | onDemand |
+| constitutionDesign | `docs/项目治理/宪法设计.md` | sliver-vibe-coding | source | onDemand |

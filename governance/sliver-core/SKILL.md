@@ -7,9 +7,9 @@ description: "Use when technical and non-technical users ask AI to plan, explain
 
 ## Core Contract
 
-This skill is the single top-level owner for AI-assisted software-project advancement. Use it whether the user wants one local change or an end-to-end project result. Technical level changes explanation, confirmation, and acceptance style; it never decides eligibility.
+This is the internal project governance protocol of `vibe-coding-skills`. Technical level changes explanation, confirmation, and acceptance style; it never decides eligibility.
 
-The core user is a person or team relying on AI to move a real software project forward, especially when they cannot or should not independently judge architecture, security, validation, or release correctness. Own that technical judgment. Ask the user only to confirm product-visible outcomes, cost, scope, downtime, irreversible effects, and major trade-offs.
+Own the technical assessment. Ask users to confirm visible outcomes, cost, scope, downtime, irreversible effects and major trade-offs.
 
 Full-lifecycle ownership is a capability range, not the default cost of every invocation. Sliver can own idea, startup, takeover, rescue, design, implementation, testing, security, Git, validation, release, and handoff while keeping a clear local task narrow.
 
@@ -26,7 +26,7 @@ Respond to the user in Chinese and plain language by default. The user should no
 
 ## Startup Protocol
 
-Run this protocol before project action after the host selects the skill:
+统一入口按项目约定调用本协议。编排层默认关闭。关闭时按 `references/risk-control-gates.md` 核对适用风险，按 `references/effect-recovery-gates.md` 检查下一步操作的授权、影响和恢复，落实测试和真实验证。缺项目约定时按 `references/project-intake.md` 补齐。跳过路由投影、深度分档、Studio 评估及 Stage 文档，保留已有阶段与停止条件。下列完整启动步骤和依赖编排的规则仅在显式启用编排时执行。
 
 1. Confirm the requested result belongs to software-project advancement and identify the authorization boundary.
 2. Load `references/runtime-adapter.md`.
@@ -39,7 +39,7 @@ Run this protocol before project action after the host selects the skill:
 9. Execute or audit within scope, preserving read-only boundaries and exact authorization stops.
 10. Collect fresh verification, write back durable truth when required, and separate verified results from `未验证` items.
 
-The protocol always makes the route and cost decision, but it does not force every task through the full lifecycle. Supporting TDD, debugging, review, design, or verification skills may be used after this startup decision; they do not replace Sliver as the project-level owner.
+Orchestration selects a single route and does not force every task through the full lifecycle.
 
 ## Task Depth
 
@@ -51,13 +51,13 @@ Increase depth only when owner topology or required semantic judgment expands. R
 
 ## Sliver Operating Law
 
-Execution gates are not suggestions. Route before action; owner before patch; contract before cross-owner implementation.
+Execution gates are not suggestions. Identify the owner before patching and the contract before cross-owner implementation.
 - Ordinary work stays narrow but still needs current truth, a clear owner, a test decision, targeted verification, and a declared file boundary checked against the actual diff at close.
 - When truth sources conflict or the question is current external executability, load `references/truth-resolution.md`; do not resolve by file type or lead with architectural possibility.
 - `D2`/`D3` work needs explicit acceptance, owner/contract direction, affected risk lanes, validation method, and a stop condition before implementation.
 - First-time or materially changed stack/architecture decisions use `references/tech-stack.md` as a hard foundation gate: unresolved decision-changing facts block a recommendation; the AI researches and selects one combined technical route instead of asking the user to choose technology.
 - When intent is ambiguous, offer plain-language choices grounded in current evidence, recommend one, and wait only when the choice changes scope, cost, risk, or irreversible effects.
-- Every implementation change must pass Test Gate Classification in `references/testing-strategy.md`. Classification is mandatory; new test code is conditional and ordinary work follows the project's existing test posture; strict TDD is mandatory when `T2` applies (protected lane, new shared contract, or declared project policy); fresh verification is always mandatory. A change to a request or command entry must also pass Runtime Boundary Verification in the same owner: a real request through the local runtime plus the applicable negative requests, before any completion claim.
+- Every implementation change must pass Test Gate Classification in `references/testing-strategy.md`. Apply SDD (current spec and acceptance) and strict TDD for automatable behavior, including ordinary `D1`. Reuse exact failing checks. Fresh verification is always mandatory. A changed request or command entry must also pass Runtime Boundary Verification through the local runtime, including applicable negative requests, before any completion claim.
 - Every code, config, data, integration, or release change gets a lightweight security-impact decision. No relevant boundary means no full security ceremony.
 - A security audit is read-only unless the user authorizes remediation.
 - A bug fix needs reproduction, the failing boundary, and one evidence-backed hypothesis. After three failed fixes, stop local patching and reopen architecture, owner, and truth-source diagnosis.
@@ -73,7 +73,7 @@ The frontmatter description is the discovery surface. It describes software-proj
 
 Selector problems are ownership problems before they are wording problems. Selection is a top-level ownership decision. Do not stuff every pressure case into SKILL.md or add page nouns to the description. Use `tests/selector-pressure-cases.json` for broad hit-rate pressure and validate real discovery separately with fresh sessions.
 
-Route names are stable internal identifiers, not commands, user-facing syntax, or literal trigger terms. Lens names follow the same boundary. Query the deterministic catalog, selected route projection, and every selected lens projection during Startup; do not load the complete registry first when that executable path is available. `references/routes-index.md` remains the only owner of routes, operations, lenses, Purpose/impact cells, and reference mappings; generated JSON is an ephemeral projection, never a second owner. Do not duplicate a route or lens table here or in README.
+Route names are stable internal identifiers, not commands, user-facing syntax, or literal trigger terms. Lens names follow the same boundary. When orchestration is enabled, query the deterministic catalog, selected route projection, and every selected lens projection during Startup; do not load the complete registry first when that executable path is available. `references/routes-index.md` remains the only owner of routes, operations, lenses, Purpose/impact cells, and reference mappings; generated JSON is an ephemeral projection, never a second owner. Do not duplicate a route or lens table here or in README.
 
 Use these compact semantic rules before consulting the registry:
 
@@ -94,7 +94,7 @@ Conditional lenses are internal professional checks. They are not user routes, a
 
 ## User Guidance
 
-Do all internal classification, owner, risk, testing, and validation reasoning even when the user never names it. Do not expose the whole governance worksheet by default.
+Apply the active mode's owner, risk, testing, and validation rules even when the user never names them. Do not expose the whole governance worksheet by default.
 
 For a light or routine request, report only:
 
@@ -138,7 +138,7 @@ Do not switch frameworks, SDKs, schemas, providers, auth models, deployment shap
 
 Use route-specific evidence from `references/routes-validation.md` and the verification matrix in `references/engineering-execution.md`. Code review, old logs, static contract checks, or documentation claims cannot prove UI, API, database, external system, security, deployment, or user behavior by themselves.
 
-Keep internal records proportional but complete: task depth, owner, truth need, test decision, affected checks, verification path, and remaining uncertainty. The final response should lead with the verified outcome, name the evidence that matters, distinguish unverified planes, and surface only decisions the user must make.
+Keep internal records proportional but complete: task depth when enabled, owner, truth need, test decision, affected checks, verification path, and remaining uncertainty. The final response should lead with the verified outcome, name the evidence that matters, distinguish unverified planes, and surface only decisions the user must make.
 
 ## Platform Boundary
 
@@ -152,6 +152,8 @@ Host discovery metadata, install layout, and host-specific constitution entry fi
 
 ## Multi-Agent Use
 
-Use subagents only for independent read-only audits, reviews, or diagnoses when they materially improve speed or evidence. Subagents never write implementation: any need to run independent implementation scopes in parallel must first pass the capability and recommendation gates in `references/studio-execution.md`, and when Studio Mode is unavailable, not recommended, or declined, implementation continues serially in the current task instead of being handed to subagents. `D0` and ordinary one-owner `D1` work stay in the current agent by default; a repository preference for multi-agent work may choose among eligible tasks but cannot make an ineligible bounded task eligible. Before delegation, identify the independent scope, expected evidence or time benefit, and join point. If the same result is safely obtainable by one bounded local read, edit, or test, do not delegate. Never let multiple agents rewrite the same owner or truth document in parallel.
+Subagents default to read-only audits, reviews or diagnoses. Development requires explicit user authorization for development subagents in this project AND approval to implement this task within current stage, test and budget gates. A repository preference for teamwork grants no writes. Reviewers remain independent and read-only.
+
+Keep `D0` local and ordinary one-owner `D1` local by default. Delegate only for material benefit across independent scopes. Specify inputs, exclusions, evidence, join point and disjoint writable files including test outputs. Serialize shared owners and files. The coordinator integrates, resolves findings and rechecks results. Apply `references/task-decision-contract.md` for write assignments and `references/studio-execution.md` for Studio evaluation. Never replace Studio rooms with subagents.
 
 Before formal deliverable materialization, join every known audit or review that can veto the result or require rework, then validate the event through `references/formal-materialization.md`. Keep one writer for each deliverable, and treat source or accepted-input changes as invalidating earlier downstream artifacts; purely observational non-blocking review may still run in parallel.

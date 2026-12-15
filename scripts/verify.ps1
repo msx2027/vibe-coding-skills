@@ -20,7 +20,10 @@ param(
     # 可选：下游登记盘上对账。逐根读 E:/fs-agent 等绝对路径上的受管块标记行，与 provenance/DOWNSTREAMS.json
     # 登记的 version／checksum 对账。默认不跑：CI 是 ubuntu-latest，没有这些盘根（判红不等于判对，见该脚本头注）。
     [Parameter(Mandatory = $false)]
-    [switch]$IncludeDownstreamDisk
+    [switch]$IncludeDownstreamDisk,
+
+    # 仅供提交检查复用。输入为导出的 Git 树，只读文件，不在其中运行脚本。
+    [switch]$SnapshotOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,6 +55,7 @@ Set-StrictMode -Version Latest
 #     2026-12-10 起同一步并含「部署自证」与「README 项数对账」两条断言，见 pre-commit.test.mjs ⑤⑥）
 #   - 密钥面全仓扫描（CI 侧兜底：本地提交关卡可被 --no-verify 绕过，2026-12-10 接线）
 #   - 治理单测（文档治理 + 经验治理 4 套共 156 例，此前零执行引用，2026-12-10 接线）
+#   - 开发流程规则与模板、四类业务场景模拟、隔离 Git 提交快照回归（真实宿主证据另计）
 #   - 口径账本执行器单测（scripts/check-caliber-ledger.mjs 四类断言行为契约，2026-10-01 接线）
 #   - 口径账本断言（本包自食：tools/caliber-ledger.json 禁出／镜像同步／真源锚点全量跑）
 #   - 技能正文死引用棘轮（scripts/check-skill-references.mjs：正文指向本包不存在的工具，新增即阻断）
@@ -87,6 +91,11 @@ if (-not (Test-Path -LiteralPath $provenanceModule -PathType Leaf)) {
     throw "缺少 provenance integrity 模块: $provenanceModule"
 }
 . $provenanceModule
+
+if ($SnapshotOnly -and ($IncludeHostEvidence -or $IncludeDownstreamDisk -or $IncludePackage)) {
+    throw '提交快照核对不能代替完整验证或打包'
+}
+$generatorRoot = if ($SnapshotOnly) { $PSScriptRoot } else { Join-Path $repoRoot 'scripts' }
 
 $results = @()
 # 来源快照实测文件数（步骤 3 填充，步骤 6b 消费）。
@@ -163,11 +172,12 @@ try {
     $dsTestCount = $null
     $dsRoots = $null
     $dsPrefixes = $null
+    $pythonCandidate = $null
 
     # 1) catalog 与分类真源同步
     try {
         $regenCatalog = Join-Path $workRoot 'CANONICAL-CATALOG.json'
-        $null = Invoke-Child -Script (Join-Path $repoRoot 'scripts/build-canonical-catalog.ps1') -Arguments @{
+        $null = Invoke-Child -Script (Join-Path $generatorRoot 'build-canonical-catalog.ps1') -Arguments @{
             RepoRoot = $repoRoot; OutputPath = $regenCatalog
         }
         $committed = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $repoRoot 'provenance/CANONICAL-CATALOG.json') | ConvertFrom-Json
@@ -176,7 +186,7 @@ try {
         $regenerated.PSObject.Properties.Remove('generatedAt')
         $left = $committed | ConvertTo-Json -Depth 12
         $right = $regenerated | ConvertTo-Json -Depth 12
-        if ($left -ne $right) {
+        if ($left -cne $right) {
             Add-Result -Step 'catalog 与 SKILL-CLASSIFICATION.json 同步' -Passed $false -Detail 'catalog 已过期，请重生成'
         } else {
             Add-Result -Step 'catalog 与 SKILL-CLASSIFICATION.json 同步' -Passed $true
@@ -292,7 +302,7 @@ try {
     try {
         $importRecordPath = Join-Path $repoRoot 'provenance/VIBE-IMPORTS.json'
         if (-not (Test-Path -LiteralPath $importRecordPath -PathType Leaf)) {
-            Add-Result -Step '导入副本与快照一致性' -Passed $true -Detail '无 Vibe 导入记录（0 个导入技能）'
+            throw '缺少 provenance/VIBE-IMPORTS.json，无法核对已导入的技能'
         } else {
             $importRecord = Get-Content -Raw -Encoding UTF8 -LiteralPath $importRecordPath | ConvertFrom-Json
             $importFailures = @()
@@ -367,7 +377,7 @@ try {
     try {
         $mattImportRecordPath = Join-Path $repoRoot 'provenance/MATT-IMPORT.json'
         if (-not (Test-Path -LiteralPath $mattImportRecordPath -PathType Leaf)) {
-            Add-Result -Step '导入副本与快照一致性（Matt）' -Passed $true -Detail '无 Matt 导入记录（0 个导入技能）'
+            throw '缺少 provenance/MATT-IMPORT.json，无法核对已导入的技能'
         } else {
             $mattImportRecord = Get-Content -Raw -Encoding UTF8 -LiteralPath $mattImportRecordPath | ConvertFrom-Json
             $mattSnapshotRelativeRoot = ([string]$mattImportRecord.snapshotRoot).Replace('\', '/')
@@ -507,6 +517,8 @@ try {
         Add-Result -Step '已登记补丁行数与实算一致' -Passed $false -Detail $_.Exception.Message
     }
 
+    # Git 树导出目录没有工作区索引，且只作为数据读取。
+    if (-not $SnapshotOnly) {
     # 1d) 保真树的换行可复现性（把刚修好的不变量锁住，防回归）
     #     目标：不管 runner 的 core.autocrlf 是什么值，保真树在 clone 后都得到与登记 sha 一致的字节。
     #     做法：对保真树逐文件检查 ①属性确实是 -text（规则覆盖到、且没被删）
@@ -574,7 +586,6 @@ try {
         if (-not (Test-Path -LiteralPath $backboneScript -PathType Leaf)) {
             throw "缺少控制面评测脚本: $backboneScript"
         }
-        $pythonCandidate = $null
         foreach ($pythonName in @('python3', 'python')) {
             $resolvedPython = Get-Command $pythonName -ErrorAction SilentlyContinue
             if ($null -ne $resolvedPython) { $pythonCandidate = $resolvedPython.Source; break }
@@ -597,10 +608,12 @@ try {
         Add-Result -Step '控制面静态契约评测' -Passed $false -Detail $_.Exception.Message
     }
 
+    }
+
     # 2) 能力索引新鲜度
     try {
         $regenIndex = Join-Path $workRoot 'CAPABILITY-INDEX.md'
-        $null = Invoke-Child -Script (Join-Path $repoRoot 'scripts/build-capability-index.ps1') -Arguments @{
+        $null = Invoke-Child -Script (Join-Path $generatorRoot 'build-capability-index.ps1') -Arguments @{
             RepositoryRoot = $repoRoot; OutputPath = $regenIndex
         }
         $committedIndexPath = Join-Path $repoRoot 'docs/CAPABILITY-INDEX.md'
@@ -609,7 +622,7 @@ try {
         } else {
             $a = (Get-Content -Raw -Encoding UTF8 -LiteralPath $committedIndexPath) -replace "`r`n", "`n"
             $b = (Get-Content -Raw -Encoding UTF8 -LiteralPath $regenIndex) -replace "`r`n", "`n"
-            if ($a -ne $b) {
+            if ($a -cne $b) {
                 Add-Result -Step '能力索引新鲜度' -Passed $false -Detail 'docs/CAPABILITY-INDEX.md 已过期，请重生成'
             } else {
                 Add-Result -Step '能力索引新鲜度' -Passed $true
@@ -621,7 +634,7 @@ try {
 
     # 3) 来源快照完整性（自证树摘要 + 来源逐字节交叉校验；来源不可用时只做自证）
     try {
-        $integrity = Test-ProvenanceIntegrity -RepositoryRoot $repoRoot
+        $integrity = Test-ProvenanceIntegrity -RepositoryRoot $repoRoot -SnapshotOnly:$SnapshotOnly
         if ($integrity.ok) {
             $detail = (@($integrity.snapshots) | ForEach-Object { $_.name + '=' + $_.fileCount }) -join ', '
             # 6b 的数字对账要用快照实测文件数（README 三方表里的 220/553/136 是同一个数）。
@@ -637,6 +650,12 @@ try {
         }
     } catch {
         Add-Result -Step '来源快照完整性' -Passed $false -Detail $_.Exception.Message
+    }
+
+    if ($SnapshotOnly) {
+        if (@($results | Where-Object { -not $_.Passed }).Count -gt 0) { exit 1 }
+        Write-Host ('提交快照核对通过，runtime-import = ' + $patchLines.scanned + '，正文差异 = 0')
+        exit 0
     }
 
     # 3b) 路由绑定：runtime 已接入技能必须在绑定 owner 里唯一命中一次（真源：classification.routeBinding）
@@ -750,6 +769,42 @@ try {
         Add-Result -Step '治理单测（文档治理 + 经验治理 4 套）' -Passed $true
     } catch {
         Add-Result -Step '治理单测（文档治理 + 经验治理 4 套）' -Passed $false -Detail $_.Exception.Message
+    }
+
+    # 直接执行 node:test 文件。空文件不会产生汇总，所有用例都必须实际通过。
+    foreach ($suite in @(
+        @{ Name = '开发流程规则与模板'; Path = 'tests/test-development-flow.mjs'; Minimum = 64 },
+        @{ Name = '提交快照回归'; Path = 'tests/test-commit-snapshot.mjs'; Minimum = 3 }
+    )) {
+        try {
+            $run = Invoke-Node -Script (Join-Path $repoRoot $suite.Path)
+            if ($run.ExitCode -ne 0) {
+                $diagnostics = @($run.Output | Where-Object { $_ -match '^✖ |^not ok |^\s*(\w*Error|\[FAIL\])' } | Select-Object -First 4)
+                if (-not $diagnostics) { $diagnostics = @($run.Output | Select-Object -Last 4) }
+                throw ($suite.Path + ' exit=' + $run.ExitCode + ' ' + ($diagnostics -join ' | '))
+            }
+            $count = Get-NodeTestCount -Output $run.Output -Label $suite.Name
+            if ($count -lt $suite.Minimum -or ($run.Output -join "`n") -notmatch ("(?m)^\D*pass " + $count + "\s*$")) {
+                throw ($suite.Path + ' 未执行完整测试或存在跳过项')
+            }
+            Add-Result -Step $suite.Name -Passed $true -Detail ('tests = ' + $count)
+        } catch {
+            Add-Result -Step $suite.Name -Passed $false -Detail $_.Exception.Message
+        }
+    }
+
+    try {
+        $journeyScript = Join-Path $repoRoot 'tests/test-development-journeys.py'
+        $journeyOutput = @(& $pythonCandidate -X utf8 -B $journeyScript 2>&1 | ForEach-Object { [string]$_ })
+        $summary = [regex]::Match([string]($journeyOutput | Select-Object -Last 1), '^journeys=4 tests=(\d+)$')
+        if ($LASTEXITCODE -ne 0 -or -not $summary.Success -or [int]$summary.Groups[1].Value -lt 12) {
+            $diagnostics = @($journeyOutput | Where-Object { $_ -match '^(FAIL|ERROR|\w*Error:)' })
+            if (-not $diagnostics) { $diagnostics = @($journeyOutput | Select-Object -Last 4) }
+            throw ('四类场景未全部通过：' + ($diagnostics -join ' | '))
+        }
+        Add-Result -Step '开发流程场景模拟' -Passed $true -Detail $journeyOutput[-1]
+    } catch {
+        Add-Result -Step '开发流程场景模拟' -Passed $false -Detail $_.Exception.Message
     }
 
     # 5e) 口径账本执行器单测（scripts/check-caliber-ledger.mjs 的行为契约回归门，2026-10-01 接线）
@@ -1107,9 +1162,9 @@ try {
             [pscustomobject]@{ File = 'README.md'; Pattern = '\| mattpocock-skills \| Engineering primitives \| `sources/mattpocock-skills/` \((\d+) files\) \| (\d+) \| (\d+) \|'; Expect = @($docSnapshotMatt, $docRegisteredMatt, $docMattRecords) }
             # 顶部徽章（URL 编码形态）同样是同一批数字的第二个落点
             [pscustomobject]@{ File = 'README.md'; Pattern = 'badge/skills-(\d+)%20runtime%20%2F%20(\d+)%20registered'; Expect = @($docRuntimeRecords, $docRecordsTotal) }
-            # 运行时入口 SKILL.md 的「当前阶段」段：装到宿主上后这就是用户看到的现状，同样不许手抄
-            [pscustomobject]@{ File = 'SKILL.md'; Pattern = '(\d+) 条来源技能已登记'; Expect = @($docRecordsTotal) }
-            [pscustomobject]@{ File = 'SKILL.md'; Pattern = '已登记，\*\*(\d+) 条通过五道门禁进入 runtime\*\*（(\d+) 文件）'; Expect = @($docRuntimeRecords, $docBundleFiles) }
+            # 来源、可用技能数与文件合计由能力索引展示，按实际目录重新核对。
+            [pscustomobject]@{ File = 'docs/CAPABILITY-INDEX.md'; Pattern = '共 \*\*(\d+)\*\* 项来源技能 —— 可用 (\d+)、'; Expect = @($docRecordsTotal, $docRuntimeRecords) }
+            [pscustomobject]@{ File = 'docs/CAPABILITY-INDEX.md'; Pattern = '运行时文件合计 \*\*(\d+)\*\*'; Expect = @($docBundleFiles) }
             [pscustomobject]@{ File = 'docs/HANDOFF-NEXT.md'; Pattern = '\*\*(\d+) 条记录\*\*'; Expect = @($docRecordsTotal) }
             [pscustomobject]@{ File = 'docs/HANDOFF-NEXT.md'; Pattern = '\*\*(\d+) 条 runtime 已接入\*\*'; Expect = @($docRuntimeRecords) }
             [pscustomobject]@{ File = 'docs/HANDOFF-NEXT.md'; Pattern = '（控制面 (\d+) \+ matt (\d+) \+ vibe (\d+)）'; Expect = @($docControlPlaneRecords, $docMattRecords, $docVibeRecords) }

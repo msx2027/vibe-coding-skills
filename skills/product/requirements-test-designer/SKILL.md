@@ -56,6 +56,7 @@ disable-model-invocation: true
 
     **覆盖风险驱动**：必须逐项判断 happy path、negative path、boundary value、permission、role、state transition、workflow、data persistence、API contract、error handling、security、accessibility、performance / reliability、compatibility、regression；不适用也要标记原因。
 
+    **按业务损失选用例**：逐个核对核心承诺，先为高损失反例设计能验证业务最终状态的用例，关联需求、正常场景和首个可体验节点。按已确认假设覆盖并发、重复、断线和恢复，用户能继续操作且数据正确才通过。用例设计与实测结论分开记录。
     **领域风险触发**：小白输入命中支付、退款、库存、租户、权限、审计、导入导出、批处理、API key、Webhook、移动端、离线同步、AI / RAG、内容审核、隐私合规、GDPR / DSAR、KYC / AML、FHIR / PHI、数据平台、SRE / 发布、物流 / 预约 / 通知等高风险词时，必须读取 `domain-risk-catalog.md` 并补领域专项断言。
 
     **不脑补需求**：PRD 信息不足时先列 assumptions 和 clarifying questions；可以给测试设计占位，但覆盖状态必须标为 `blocked` 或 `needs clarification`。

@@ -22,10 +22,8 @@ Before implementation, apply the schema owner's atomic approval transition to on
 - approved_version: `<active_version>`
 - approval_mode: `<evidence-bearing mode for this version>`
 - approval_evidence: `<approved version + authorization ref + compatible review ref + timestamp>`
-- implementation_version: `pending`
-- implementation_status: `not_started`
 
-Then bind `implementation_version` to that exact `approved_version` before code. Continuous work uses this same recorded transition; it cannot inherit approval, bypass a material conflict, or reuse another version's evidence.
+Use the initial `pending` / `not_started` pair only before the first binding. For a replacement approval preserve `implementation_version`, `implementation_status` and the earlier evidence. Apply the schema owner's scope and retest checks before binding a replacement or starting code. Continuous work uses this same recorded transition; it cannot inherit approval, bypass a material conflict, or reuse another version's evidence.
 
 ## Product And UI Context
 

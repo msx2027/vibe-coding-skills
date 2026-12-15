@@ -63,7 +63,7 @@
       "name": "sliver-core",
       "path": "governance/sliver-core",
       "fileCount": 220,
-      "treeHash": "sha256:1204d2c583df5e90bcb3bbab556d06e1c3a1be5c692ebfb17d9eae3afa633a12",
+      "treeHash": "sha256:50daccfb65aebbc4cf31ad48ebedc8c917cb069bae265495a90f62a06fd70245",
       "sourceRoot": "F:\\skiils工具\\sliver-vibe-coding",
       "sourceKind": "git-clean",
       "sourceRevision": "30c7cfb363c7ea58121e98edfd321c2cf396098e",
@@ -82,9 +82,9 @@
       "locallyPatchedPaths": [
         {
           "path": "SKILL.md",
-          "patchedSha256": "1e851ccb100d65c5e4be1edee954a33a041982de1e94dba9dd29e2895726d4f9",
+          "patchedSha256": "1296a7d906a70cdc6875ceaa98ae5885692319fdcba192e25833c95f049d2ac8",
           "originalSha256": "86a54779954efa0aec366550cc501218d351791e5e06fa6d929318392a62b5b0",
-          "patchId": "sliver-vibe-docs-convention-recognition"
+          "patchId": "sliver-conditional-orchestration-and-prototype"
         },
         {
           "path": "assets/project-audit/audit-report.md",
@@ -118,9 +118,9 @@
         },
         {
           "path": "scripts/evaluate_task_decision_contract.py",
-          "patchedSha256": "5a0c633f4784db8d4448e5b546f7e91134246b81ca5ff8a464062677654c5b44",
+          "patchedSha256": "b308212f7772a80800115130362cb39ef5743f2f84e41506469aa3eb4e938acb",
           "originalSha256": "b31b77c650d902d162481a4b1fd024a40687072734418e2b85966092030f5239",
-          "patchId": "sliver-windows-platform-portability"
+          "patchId": "sliver-project-development-delegation"
         },
         {
           "path": "scripts/governance_baseline.py",
@@ -130,9 +130,9 @@
         },
         {
           "path": "scripts/runtime_decision_contract.py",
-          "patchedSha256": "5a42c34bfd396f2dcb8b8ef288a113e8672d64dafb10982685cbefb4b0df18f2",
+          "patchedSha256": "9dc75d1010ca94d786309a74f185ef54dac03462fa092171de3c02095e260d8a",
           "originalSha256": "cfb3ef25ae81c4654d231e4a58bb3918322c9dd2af1895c48b01497bf7970073",
-          "patchId": "sliver-windows-platform-portability"
+          "patchId": "sliver-project-development-delegation"
         },
         {
           "path": "scripts/runtime_identity.py",
@@ -196,15 +196,15 @@
         },
         {
           "path": "scripts/validation_support.py",
-          "patchedSha256": "33f874933bf8e8f578fea7d3a6f20a06c1ebdd0c5945979ce483647435f5930f",
+          "patchedSha256": "3700331d5da16f3dab9e1c7f8b3a28615c40aa1a51eb6687ce83e628fc366db1",
           "originalSha256": "957d561694264ae67a25563126150c225dc7280c15eb9ccd574c53981005a24f",
           "patchId": "sliver-subprocess-utf8-pinning"
         },
         {
           "path": "tests/execution-backbone-cases.json",
-          "patchedSha256": "3e1377d7a041db9191dc354d2c4ac5a4d775d0e67a68a3652d3ab98d857c6084",
+          "patchedSha256": "a6c223852343cbcbb7cf810da4161861977a602d7e986a73a7a9af5cbc6b6b6b",
           "originalSha256": "a00d313f4caff1029ef42a4aefce673bc6dce8c6cf8f4901322a3a5d7f44b3f8",
-          "patchId": "sliver-execution-loading-budget-raise"
+          "patchId": "sliver-project-development-delegation"
         },
         {
           "path": "tests/governance/baseline-1.0.0.json",
@@ -220,9 +220,9 @@
         },
         {
           "path": "tests/task-decision-cases.json",
-          "patchedSha256": "3f93b7f395295532144da92cc19d37a04626250c696376481c7ece933cd0cd80",
+          "patchedSha256": "cfc26a44a44b3788c54845f6aafe306d71eab21c2cf664954fde221c6f4fc5b6",
           "originalSha256": "c297f3f2bbf7becbf55e54516245deb69f3b07498d9fb2f51fc467d37bcdd2e4",
-          "patchId": "sliver-windows-platform-portability"
+          "patchId": "sliver-project-development-delegation"
         },
         {
           "path": "references/engineering-execution.md",
@@ -292,15 +292,153 @@
         },
         {
           "path": "references/project-flow.md",
-          "patchedSha256": "b12134a2ae771293bbff3d80ef6ffecbd68240c33c8c7316153ba12e2e10eba6",
+          "patchedSha256": "b9acc560b147a0e49403892f2e67af4ca064ddb2b5b5fa68acd0b51ec9c64949",
           "originalSha256": "bc9aa0a1237ae9f9637a75ddada976991df8f809f983092df0152621b7fd8735",
           "patchId": "sliver-vibe-docs-convention-recognition"
         },
         {
           "path": "references/project-intake.md",
-          "patchedSha256": "68417fa9cb8a2e9f33644f12c83636d7933b6f2b667e9563d09414317c2773cd",
+          "patchedSha256": "38150e51079c471476e4dff36ddb5cc447b1551093e8ebddeb4b59b4b44f84b4",
           "originalSha256": "cd6641c5c82aa6f2cb7a6c785868f6d8b1f7b37a60abbb67f52dbda6a4b8549e",
           "patchId": "sliver-vibe-docs-convention-recognition"
+        },
+        {
+          "path": "references/routes-release.md",
+          "patchedSha256": "cffd3ac6a45e408f08d42ea9c90f6656eb4a63039be774d905ce5fbd19d98747",
+          "originalSha256": "93ce77cf930c42298f37681512a41bdf94c6b1f1e84d7c6ad0fbcfb6916b7701",
+          "patchId": "sliver-product-code-readiness"
+        },
+        {
+          "path": "references/routes-validation.md",
+          "patchedSha256": "fb2068e49ec8dd9ce37bf91572ca976285026e78d4a6e95e96c6f9782e758cf5",
+          "originalSha256": "7f30a582e461fd4626b7e1f4cb95df4832c7ff42c572c879be870b9717558fbe",
+          "patchId": "sliver-product-code-readiness"
+        },
+        {
+          "path": "scripts/runtime_governance_contract.py",
+          "patchedSha256": "cab93b289e993de86fccaa82e304fce5c811cf8f9483a0def245402c06078132",
+          "originalSha256": "500f6ba5b101f2c0c224b8496e3471f5133ecb0fc5adda0730c027159d0d8bca",
+          "patchId": "sliver-product-code-readiness"
+        },
+        {
+          "path": "scripts/test_runtime_governance_contracts.py",
+          "patchedSha256": "036568a7e9326e3258fced9dbe27bbcafa100888c169c707b7ebfc40f6e3b2b8",
+          "originalSha256": "6c4531937c404c5da316f2230c9e07d5f76425435c4b3e83ffc6f76fff12e74a",
+          "patchId": "sliver-product-code-readiness"
+        },
+        {
+          "path": "tests/governance/static-mutation-cases-v1.json",
+          "patchedSha256": "51745908b60e68c00dc07fc6b577dc61b44a64e6b3493c2087a638b9f1ef0ef3",
+          "originalSha256": "3eaf4ac690a182560044cdd95b385f6346c178fc114a18846985e40729bb4362",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "references/development-execution-core.md",
+          "patchedSha256": "516bb215ae63467d69f832d622b048f0bf5716565c5f532604982a66ef347167",
+          "originalSha256": "710dd88bd65431182ee7a22f3c5ce0aabb89644942049744943a1e951f0d2075",
+          "patchId": "sliver-sdd-tdd-execution"
+        },
+        {
+          "path": "references/routes-feature.md",
+          "patchedSha256": "3b873c0754366d457f17baeeae1aeb62ada03fc1ff570820c7ccce823ea3f9a0",
+          "originalSha256": "a53bc0f838ae2caa2ae108985e6942e5e08c0b41c28ab140089f1da95d49c810",
+          "patchId": "sliver-sdd-tdd-execution"
+        },
+        {
+          "path": "references/testing-execution-gates.md",
+          "patchedSha256": "af5cd88eb9835cbf84a53107625ae93108f46e613abcc4481d43261584de7d11",
+          "originalSha256": "5c19ab9364ae50d38e93f85df0f060f9f832e5047106ddfc996d935f1646c26b",
+          "patchId": "sliver-sdd-tdd-execution"
+        },
+        {
+          "path": "references/testing-strategy.md",
+          "patchedSha256": "2fc190a442ab132dd3c25c03b73a4f348e7ce250c861bab1308ec1d5f23727d5",
+          "originalSha256": "34162acff57945f7ffaffdbb6765a1612bb1f9a9fdd6160002c58cd1e0d712b1",
+          "patchId": "sliver-sdd-tdd-execution"
+        },
+        {
+          "path": "scripts/check_project_guardrails.py",
+          "patchedSha256": "f1172b0dbec485d5b4901c58fb83fe5e97e0e9a8aa1a6c5b3fa0cc7136a018c9",
+          "originalSha256": "3fd2c3d45788325f45f69953c53fe2d7530b3e07a1e4ee5219f46c6493a9099e",
+          "patchId": "sliver-mapped-document-guardrails"
+        },
+        {
+          "path": "scripts/test_foundation_guardrail_contracts.py",
+          "patchedSha256": "2bd0f27a9d9553a9049df309951608e35db91bb9f5797b598fa70e22072be8a7",
+          "originalSha256": "7b124d1fa5d48a3bd8aa6e24c27a7238a5aff63b61fd9d39dfb3ed1a59607985",
+          "patchId": "sliver-mapped-document-guardrails"
+        },
+        {
+          "path": "references/context-handoff.md",
+          "patchedSha256": "c24dd3752777d703fa86ec4d6d77ddc69aed25d624e2dd7e388265d61ba5f2ab",
+          "originalSha256": "52e224e22d87f43e0f6f57324938779392aba198f588fa3cc086c9d02bf20e54",
+          "patchId": "sliver-incident-recovery"
+        },
+        {
+          "path": "references/effect-recovery-gates.md",
+          "patchedSha256": "0461759c7d336655ddc8c40f338898a05e8e7bddd21761500b719e0b4a2331ff",
+          "originalSha256": "51240b3058f75f854e3d1d44fa57b6ecd4816d6268d12b8e077219968b855bed",
+          "patchId": "sliver-incident-recovery"
+        },
+        {
+          "path": "references/monetization-and-entitlements.md",
+          "patchedSha256": "f30fca8461186326e76b02707d794bd1a6ec9495616fdd18072e851bc6e101c3",
+          "originalSha256": "2a94531629618d586f80fc5cdffc391bb887e0817c2cbf772631bb240b9417e1",
+          "patchId": "sliver-incident-recovery"
+        },
+        {
+          "path": "references/routes-rescue.md",
+          "patchedSha256": "98fd33980792f067875fc5dac35d06087a1024f67a907a5ab659541af50de15e",
+          "originalSha256": "97d17a57c46c931e9d8b0564821589178534a93217de0108db0d11837be336b1",
+          "patchId": "sliver-incident-recovery"
+        },
+        {
+          "path": "references/ui-design-lifecycle.md",
+          "patchedSha256": "07ddbb0f929f8a32c8d98d556b6056a12efad3bc6c801dae7cfbad18c35983a6",
+          "originalSha256": "a9633d03e93f2789c20899c2055ae646b0198969ea166fc3a08745effe8868db",
+          "patchId": "sliver-conditional-orchestration-and-prototype"
+        },
+        {
+          "path": "assets/project-design/dev-docs/design/prototypes/_template/prototype.md",
+          "patchedSha256": "8290957638f2d4445143db1c8284ace8af38dfcac5055ed7e2ed42cc57eee838",
+          "originalSha256": "d27c78daa39e707568463f6e32849dc6eff2b2360b8074b633718c2f7e927e9b",
+          "patchId": "sliver-design-version-handoff"
+        },
+        {
+          "path": "COMPATIBILITY.md",
+          "patchedSha256": "9da66870016ba63a87e5df73e2428366f2f7af635d82f65e7dae47e91a8c652d",
+          "originalSha256": "683716a126863173a31d6f01094c3e4bda9fd72ccc098aed6724ba1205f50d24",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "packaging/adapters/codex/agents/openai.yaml",
+          "patchedSha256": "cc91c81e58908ec37b3533f5904ae5fca169fc469e50915e36f4577d777cce29",
+          "originalSha256": "5c45a65d18364305e72df350d65e2642d01998ed835d1f987a6480c9495cb3b1",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "references/agent-constitution-template.md",
+          "patchedSha256": "a1a9a59a2015321469d764dc18da14c8405dfb826ca2cc5bd7b6770661a594bd",
+          "originalSha256": "4976488aa2276b51c6b13ae6589dfb7f124d77117ab9d4a859f4562039f3b08f",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "references/studio-execution.md",
+          "patchedSha256": "915df32d9b41d7862b4406c0d88379cf697391e2e047d02ae22f9172ed82ecfa",
+          "originalSha256": "cb673defea3133a6c9dbc8318f215e994ff8a588d2c1350adcfd594be9416f68",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "references/task-decision-contract.md",
+          "patchedSha256": "a18e65ea2469bfafbc73094416927cc7fad8a9098582e364e504a7d8c2ab0f8a",
+          "originalSha256": "1ce41579dab18315787ae338810f3a5bfc0317d1018b48b8d37f06b028e0f638",
+          "patchId": "sliver-project-development-delegation"
+        },
+        {
+          "path": "references/task-risk-gates.md",
+          "patchedSha256": "cc159e27d5a1bc77e96ba11238b9bb2f103a9b93dc0418706908c921c54ffa12",
+          "originalSha256": "d21775013bb123aeb5e3a71533743a75e5c930106fc780ff0f4bd567c67a8736",
+          "patchId": "sliver-project-development-delegation"
         }
       ],
       "importRecord": "provenance/SLIVER-IMPORT.json"
@@ -448,6 +586,60 @@
       "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
       "change": "补丁 sliver-vibe-docs-convention-recognition 返工后重录：references/project-intake.md 第 5 条改写为不点名宿主文件名的等价规则（原文写 `CLAUDE.md` 被 PORTABLE_CORE_HOST_MARKERS 判为 Claude host entry，control-plane-gate 的 publish 候选总门因此 2 条 ENTRY FAIL）。树摘要 990b0c35e575… → 1204d2c583df…；locallyPatchedPaths 仍 37 条（只改 intake 的 patchedSha256）。同批复核：控制面正文便携核心标记扫描 0 命中；governance/sliver-core 下 python -B scripts/test_validation_contracts.py 报 124 tests OK。",
       "evidence": "evidence/20261212-vibe-docs-convention-recognition.md"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-product-code-readiness 实物交付核对与回归验证，登记 5 项。树摘要从 1204d2c583df 更新到 7c9318067f20。",
+      "evidence": "governance/sliver-core/scripts/test_runtime_governance_contracts.py"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-sdd-tdd-execution 登记 6 项，sliver-product-code-readiness 同步 v3 的 3 项。树摘要从 7c9318067f20 更新到 cf4c4f51a096。",
+      "evidence": "tests/test-development-flow.mjs"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-mapped-document-guardrails 分阶段核对映射项目文档，含接管与传统布局回归。树摘要从 cf4c4f51a096 更新到 98f31fb04074。",
+      "evidence": "governance/sliver-core/scripts/test_foundation_guardrail_contracts.py"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-mapped-document-guardrails 从映射的项目画像和有效决策记录核验技术选型，同步检查说明和回归测试。树摘要从 98f31fb04074 更新到 3fe865c405fc。",
+      "evidence": "governance/sliver-core/scripts/test_foundation_guardrail_contracts.py"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-incident-recovery 与 sliver-product-code-readiness 核查核心失败场景和受损记录的恢复。树摘要从 3fe865c405fc 更新到 7eba533e47c6。",
+      "evidence": "governance/sliver-core/scripts/test_runtime_governance_contracts.py"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-design-version-handoff 核实设计实施版与验收范围，testing-strategy 统一测试判定。树摘要从 7eba533e47c6 更新到 51efff6c846c。",
+      "evidence": "tests/test-development-flow.mjs"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-project-development-delegation 记录开发派工授权、只读审查和并行写入约束。树摘要从 51efff6c846c 更新到 4234100c0ac8。",
+      "evidence": "governance/sliver-core/scripts/evaluate_task_decision_contract.py"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "6B 单项目复盘在已登记的 scripts/validation_support.py 解析器中保留有效正文行号，排除示例和注释干扰。原有文本接口沿用相同解析结果，MarkdownContractTests 11 项通过。文件指纹由 33f874933bf8 更新到 3700331d5da1，树摘要由 4234100c0ac8 更新到 5811d58b6f0b。",
+      "evidence": "tests/test-workflow.mjs"
+    },
+    {
+      "at": "2026-12-13",
+      "scope": "snapshots[sliver-core].treeHash + locallyPatchedPaths",
+      "change": "sliver-conditional-orchestration-and-prototype 按需加载编排与看图定需求细则。树摘要从 5811d58b6f0b 更新到 50daccfb65ae。",
+      "evidence": "tests/test-development-flow.mjs"
     }
   ]
 }

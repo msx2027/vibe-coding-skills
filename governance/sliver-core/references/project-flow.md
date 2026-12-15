@@ -491,8 +491,7 @@ Use templates only when they reduce ambiguity and create usable truth.
 
 Rules:
 
-- Empty projects use the bootstrap template set only after the project root and privacy/Git boundary are clear.
-- Existing projects use the adoption template set only after a read-only audit. Do not treat a half-built repo as empty.
+- Select the document convention first. On new projects follow the product layer's role map once the project root and privacy/Git boundary are clear. On adoption audit the existing material read-only and preserve the established layout. Only use the English bootstrap or adoption template set for a project that selected that layout.
 - UI prototype work may add the shared `assets/project-design/` template only after the active truth root is known. For an existing root, merge its `dev-docs/design/` subtree into `<truth-root>/design/` and add only the design link to the current root index; do not replace that index or create a second truth root.
 - Do not copy template text as final truth. Replace generic fields with current file paths, owners, commands, risks, and user decisions.
 - If a field cannot be known from files or user answers, write `未验证` and ask the smallest blocking question.
@@ -501,6 +500,26 @@ Rules:
 - If the truth docs are private, decide whether to keep them out of the public code remote before the first push.
 
 ## Project Guardrail Check
+
+For projects with a root `.vibe-docs.json`, check the highest phase reached, including previous phases. Use `--mode adoption` for an existing project. Run the local interpreter and guardrail from `runtime-adapter.md`.
+
+```bash
+python3 -B <sliver-runtime-root>/scripts/check_project_guardrails.py <project-root> --mode bootstrap --docs-phase spec --json
+python3 -B <sliver-runtime-root>/scripts/check_project_guardrails.py <project-root> --mode bootstrap --docs-phase plan --json
+python3 -B <sliver-runtime-root>/scripts/check_project_guardrails.py <project-root> --mode bootstrap --docs-phase execute --json
+```
+
+- `spec` checks `documentIndex`, `productSpec` (scope, exclusions and acceptance), `manualAcceptance` (pending is valid) and `interfaceContracts` (record an explicit absence when applicable).
+- `plan` adds `devPlan` and `currentExecution` with status and a next step.
+- `execute` adds `projectProfile` and `constitutionDesign`. Append `--require-role designBrief` when design is an input and `--require-role productSpecChangelog` for a requirement change. Both flags can be combined at any phase.
+
+Use the schema v2 top-level mappings and matching `documents[]` entries. The index table lists each due role except itself in column one and its project-relative path in column two. Future paths may be reserved before files are due. Correct missing content and conflicts before handing off dependent work. Continue to verify the actual decisions, local document policies and acceptance evidence separately.
+
+On mapped bootstrap and adoption checks, even with no explicit phase, the auxiliary privacy scan checks bounded filename hints, skipping the contents of mapped documents outside the requested roles. If the mapping or read policy fails, the scan uses filenames only. A foundation check that cannot read its evidence stays blocked. Inspect `private_risk_note` for coverage. Run the independent privacy checks before staging or publishing.
+
+An explicit `--docs-phase` checks document structure only unless `--foundation-gate` is also specified. Omitting the phase on a mapped project checks execute documents and retains the default recommendation gate. For a separate foundation decision, point `--truth-dir` at the project's existing foundation evidence when applicable. Missing foundation evidence blocks that decision. Keep other established layouts and their checks; the following bootstrap and adoption examples use the English template layout.
+
+For foundation checks, an existing `technical-selection.md` under `--truth-dir` retains precedence. Otherwise a mapped project uses `projectProfile` and `documentIndex`, including when the foundation gate is requested during `spec` or `plan` or run with `constitution`. Keep evidence in the profile or its indexed decision records. Link each live decision (`status: accepted` or `status: active`) from `## 技术栈证据` and the index. Use a list or a `层 / 选型 / 状态` table for the summary. The checker accepts each decision section once, with its original heading or the Chinese title reported in `foundation_missing_sections`. Use the same `sliver-foundation/v1` fields, tables, freshness and confirmation rules. `foundation_decision_records` lists the records read. The summary and record links alone cannot establish readiness.
 
 After creating or changing bootstrap/adoption/constitution/stage truth, run the structural guardrail when a local project path is available:
 

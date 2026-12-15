@@ -33,11 +33,13 @@ Studio Mode is available only when the current host exposes all capabilities nee
 - send bounded follow-up or rework instructions to an existing task;
 - return artifacts and evidence to the director task.
 
-If any required capability is absent, classify Studio Mode as `unavailable` and continue with serial execution in the current task. Do not silently degrade Studio Mode into subagents, background prompts, or invisible workers. Host adapters own exact tool names and invocation details; this portable owner defines behavior only.
+If any required capability is absent, classify Studio Mode as `unavailable`. Default to serial execution in the current task. Do not silently degrade Studio Mode into subagents, background prompts, or invisible workers. Host adapters own exact tool names and invocation details; this portable owner defines behavior only.
 
 ## Studio Recommendation Gate
 
-Evaluation is a director duty, not a user request. Whenever the task depth is `D2` or `D3` and the requested result contains at least two independent deliverables, run the Capability Gate and this gate before choosing serial execution or subagents, and state the decision with its reason to the user even when the decision is negative. The user must never have to name `工作室模式` to get the evaluation, and independent implementation scopes are never handed to subagents in its place.
+Evaluation is a director duty, not a user request. Whenever the task depth is `D2` or `D3` and the requested result contains at least two independent deliverables, run the Capability Gate and this gate before choosing serial execution or subagents, and state the decision with its reason to the user even when the decision is negative. The user must never have to name `工作室模式` to get the evaluation. Never bypass these gates and never substitute subagents for Studio rooms.
+
+If Studio is unavailable or not recommended, use serial implementation by default. Development subagents within the current task require separate project authorization and the full `task-decision-contract.md` delegation checks. Resolve unclear or overlapping boundaries before dispatch. A pending Studio proposal waits for confirmation. Respect an explicit refusal or serial-only instruction.
 
 Return exactly one internal decision, each with a concrete reason tied to current evidence:
 
@@ -355,7 +357,7 @@ Validation should target topology invariants and metamorphic changes instead of 
 - removing the integration gate must prevent `recommend_studio`;
 - `REWORK` must return to the original producer and reviewer identifiers;
 - adding task size or fashionable role names without independent deliverables must not create eligibility;
-- a multi-deliverable `D2`/`D3` result without a capability probe must not settle as `do_not_recommend`, and eligible implementation scopes must not become subagent work;
+- a multi-deliverable `D2`/`D3` result without a capability probe must not settle as `do_not_recommend`. Subagent work cannot replace a Studio decision, user confirmation or room evidence;
 - raising any room's model tier without that room's user confirmation must fail;
 - closing a run with accepted rooms left undispositioned must fail.
 

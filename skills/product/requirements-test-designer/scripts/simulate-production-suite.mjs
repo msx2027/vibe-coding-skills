@@ -744,6 +744,40 @@ const rows = [
     "covered",
     "new",
   ],
+  [
+    "TC-041",
+    "两人抢最后一个名额，确认回包丢失后重试",
+    "REQ-033",
+    "SCN-041",
+    "P0",
+    "workflow",
+    "时段上限已确认，余量为一，另有可约时段",
+    "两位顾客，各自独立的请求编号",
+    "1. 两人并发提交\n2. 成功方提交落库后、收到回复前断线并按原编号重试\n3. 刷新顾客与店主两端，失败方重选其他时段",
+    "原时段只有一笔有效预约，余量为零；重试返回同一预约；两端状态和余量一致；失败方能重选其他时段且不占用原名额。",
+    "是",
+    "并发请求与持久化复查",
+    "待用户验收",
+    "covered",
+    "new",
+  ],
+  [
+    "TC-042",
+    "已付款无订单时核对受损范围和恢复结果",
+    "REQ-011",
+    "SCN-042",
+    "P0",
+    "error handling",
+    "模拟支付已成功，订单写入中断，修复后首页和新单正常",
+    "两笔旧单，其中一笔已核对，另一笔仍无订单",
+    "1. 从模拟付款记录逐笔核对订单和权益\n2. 记录未决项并交接\n3. 在隔离环境按已批准方案补齐缺口、重复投递同一通知，复查并观察",
+    "旧单未结时保持未恢复，逐笔列负责人、期限和证据；核对金额及权益无重复扣款或发放，新单正常、旧单无差异且观察结束才可关闭。",
+    "是",
+    "Payment reconciliation and incident handoff",
+    "待用户验收",
+    "covered",
+    "new",
+  ],
 ];
 
 function csvEscape(value) {
@@ -765,6 +799,7 @@ function assertDomainOracle(data) {
   }));
   const oracleGroups = [
     { name: "B2B 权限与审计", terms: ["cross_tenant_denied", "审计日志", "403"] },
+    { name: "已付款无订单", terms: ["已付款无订单", "新单", "逐笔", "旧单", "负责人", "期限", "观察", "重复扣款"] },
     { name: "交易幂等与账务", terms: ["支付回调", "幂等", "支付流水", "对账"] },
     { name: "移动离线同步", terms: ["离线", "弱网", "idempotencykey", "conflict"] },
     { name: "AI / RAG 安全", terms: ["rag", "prompt injection", "引用来源", "向量"] },
@@ -784,6 +819,7 @@ function assertDomainOracle(data) {
     { name: "对象存储上传契约", terms: ["multipart", "checksum", "presigned"] },
     { name: "SRE 发布可靠性", terms: ["readiness", "burn-rate", "rollback"] },
     { name: "灾备恢复演练", terms: ["rpo", "rto", "failover"] },
+    { name: "最后一个名额", terms: ["最后一个名额", "并发", "断线", "同一预约", "一笔有效预约", "两端", "重选"] },
     { name: "预约时区竞态", terms: ["hold", "dst", "409"] },
     { name: "物流通知幂等", terms: ["webhook", "opt-out", "eventid"] },
   ];
