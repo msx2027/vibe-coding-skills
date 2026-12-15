@@ -309,6 +309,8 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $target2 ".vibe-coding-skills/vibe-hook-state/$($indexLine2.dedupKey).digested"))) { throw '消化标记未落盘' }
     # 台账外人工区必须原样保留
     if ((Get-Content -Raw -Encoding UTF8 -LiteralPath $ledgerPath2) -notmatch '人工登记区') { throw '台账围栏外人工区被破坏' }
+    # 围栏标记后必须换行再写 JSON（写回时不得变成 ```json vibe-experience-ledger{ 粘连在一行）
+    if ((Get-Content -Raw -Encoding UTF8 -LiteralPath $ledgerPath2) -notmatch '```json vibe-experience-ledger\r?\n\{') { throw '台账围栏标记与 JSON 左花括号粘在同一行' }
     # 重放（同 payload 同 occurredAt）→ no-op
     $r = Invoke-Recorder -RecorderArgs @((Join-Path $target2 '.'), '--action', 'record', '--event-id', $indexLine2.eventId, '--prompt-hash', $indexLine2.promptHash, '--occurred-at', $occurredAt, '--experience-id', 'EXP-001', '--expected-revision', '1')
     if ($r.ExitCode -ne 0 -or -not (Get-LastJsonLine -Text $r.Output).replay) { throw "重放应 no-op 成功: $($r.Output)" }

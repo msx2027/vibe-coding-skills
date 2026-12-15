@@ -242,6 +242,10 @@ function parseLedgerMarkdown(markdown) {
   const openIdx = body.indexOf(FENCE_OPEN);
   if (openIdx === -1) fail("schema", "未找到经验治理真源块（```json vibe-experience-ledger）");
   const bodyStart = openIdx + FENCE_OPEN.length;
+  // 围栏标记后的换行属于围栏本身：写回时若把它当作 JSON 正文的一部分丢掉，
+  // 首行会变成 ```json vibe-experience-ledger{，标准 Markdown 解析器会把 JSON 算进 info string。
+  const fenceNewline = body.slice(bodyStart, bodyStart + 2) === "\r\n" ? "\r\n"
+    : body[bodyStart] === "\n" ? "\n" : "";
   const closeIdx = body.indexOf(`\n${FENCE_CLOSE}`, bodyStart);
   if (closeIdx === -1) fail("schema", "真源块缺少闭合围栏 ```");
   let parsed;
@@ -250,7 +254,8 @@ function parseLedgerMarkdown(markdown) {
   } catch (error) {
     fail("schema", `真源 JSON 非法: ${error.message}`);
   }
-  return { ledger: parsed, prefix: body.slice(0, bodyStart), suffix: body.slice(closeIdx), bom: markdown.charCodeAt(0) === 0xfeff ? "\uFEFF" : "" };
+  const prefixEnd = bodyStart + fenceNewline.length;
+  return { ledger: parsed, prefix: body.slice(0, prefixEnd) + (fenceNewline ? "" : "\n"), suffix: body.slice(closeIdx), bom: markdown.charCodeAt(0) === 0xfeff ? "\uFEFF" : "" };
 }
 
 function isCanonicalIsoStrict(value) {
