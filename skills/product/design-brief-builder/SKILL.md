@@ -266,6 +266,7 @@ disable-model-invocation: true
             写回 `designBrief` 的原路径。首次创建按项目约定登记，采用默认布局时放在 `docs/设计简报.md`。
             映射项目同步核对顶层路径、`documents[]` 和索引，按已达最高阶段运行需求流程的文档检查，追加 `--require-role designBrief`。
             读回实际简报和设计依据，已有其他布局按原约定检查。缺失或冲突先核实，检查未执行标未验证。
+            已启用开发日志且获准读取简报时，按 dev-builder 的 references/workflow-pilot.md 用 includeDesign 引用已确认的 designBrief 正文，记录新增决定或变化。
 
         第四步：引导下一步
             "✅ Design Brief 已生成！

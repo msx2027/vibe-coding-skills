@@ -66,7 +66,7 @@
 2. UI 预览构建，例如 `pnpm --filter <ui-package> preview:build`
 3. token parity / component export parity 测试
 4. 正式前端设计系统复用门禁
-   - 优先运行 `node tools/check-ui-reuse.mjs . --all` 或目标项目的 `npm run check:ui-reuse`
+   - 优先运行已核实的项目复用检查。涉及设计母件时按 `project-checks.md` 核对母件、组件导出、页面引用和禁改属性。
 5. 组件级截图 / 设计源局部截图 / 左右对照图
 
 只有整页截图不够证明组件级通过。组件、token 或视觉基础件变更时，优先补组件级证据。

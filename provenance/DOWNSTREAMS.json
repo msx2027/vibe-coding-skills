@@ -63,25 +63,25 @@
   },
   "downstreams": [
     {
-      "root": "E:/fs-agent",
-      "kind": "owner 主用项目（本包能力的实接下游，2026-10-01／10-02 两批返工都在这里发生）",
+      "root": "E:/fs",
+      "kind": "飞升主工区。v32 双端统一决策边界与分级复验，旧 E:/fs-agent 和 E:/fs-agent-worktrees/ 路径已失效，原普查读数仅供历史对照。",
       "runtimeRegistry": true,
       "entries": [
         {
           "file": "AGENTS.md",
-          "blockVersion": "27",
-          "checksum": "sha256:3480e4e4c803fbaa9846dff34e22632dfdd3ccff9c8c70ad74dc76ea84a7df7e"
+          "blockVersion": "32",
+          "checksum": "sha256:eac83ac1e9b216fba250f979a7ab208b82ad7b0ea6e7f956a4b2faf9eb190716"
         },
         {
           "file": "CLAUDE.md",
-          "blockVersion": "27",
-          "checksum": "sha256:7c7561031da0b1a36b01a4a6127a583ba781083b695c95c2def64083fe9c306e"
+          "blockVersion": "32",
+          "checksum": "sha256:21e4c399f8b49e6732cbc8d8f9544d0e7271f71e2d53ccb249dce9919a63a77f"
         }
       ]
     },
     {
       "root": "F:/skiils/sess-find",
-      "kind": "同代实接下游（与 fs-agent 同一批刷到 v27，正文哈希逐份相同）",
+      "kind": "实接下游，保留 v27",
       "runtimeRegistry": true,
       "entries": [
         {
@@ -98,7 +98,7 @@
     },
     {
       "root": "G:/历史项目/deyy",
-      "kind": "历史项目，停在 v21（落后本代 6 个版本；刷不刷由 owner 定，本门只报不判红）",
+      "kind": "历史项目，保留 v21，升级由 owner 决定",
       "runtimeRegistry": true,
       "entries": [
         {
@@ -115,7 +115,7 @@
     },
     {
       "root": "G:/历史项目/ddzj",
-      "kind": "历史项目，停在 v3（落后本代 24 个版本；最老的一份在装块，留作版本方向的对照）",
+      "kind": "历史项目，保留 v3，作为版本方向对照",
       "runtimeRegistry": true,
       "entries": [
         {
@@ -132,12 +132,6 @@
     }
   ],
   "excluded": [
-    {
-      "pathPrefix": "E:/fs-agent-worktrees/",
-      "mutable": true,
-      "reason": "fs-agent 的 git worktree 分身（2026-10-02 实测 7 个：098-claude-sidecar-validation／bug-sweep-backend／bug-sweep-frontend／bug-sweep-verify／fabao-real／fsa-task-card-grouping／lingmai-oauth，版本停在 v23 与 v25）。它们是同一份工作内容的另一份检出，不是独立下游：刷它们等于替别人的在途分支改文件，且 main 一 merge 就自然跟着走。",
-      "note": "7 个分身全部没有 .vibe-runtime.json——worktree 检出只带被 git 跟踪的入口文件，运行时登记本就不入库。 这一面随 owner 开关分身而增减（同日复核实测 7→6 个根），故不参与闭合等式，只进读数；反过来，它里面只要出现 .vibe-runtime.json，盘上档就判红——那说明它已经是活现场，不再是检出。"
-    },
     {
       "pathPrefix": "G:/历史项目/vibe/examples/golden-path/",
       "mutable": false,

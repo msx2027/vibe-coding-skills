@@ -52,7 +52,7 @@ disable-model-invocation: true
     安装策略：
     - 缺少 UI root 且本轮需要正式前端页面治理时，先执行 UI root 决策协议；只有证明没有可复用 UI root 后，才在目标 app 内创建最小 `src/shared/ui`
     - 缺少 token 或组件文档时，先补目标项目四字中文文档和 `.vibe-docs.json` 映射
-    - 缺少 UI 复用门禁时：本分发包不随发该脚本（源项目旧代工具未过本包准入），不得从包里取用或声称包内有；先在目标项目按 `references/audit-rules.md` 清单人工核对并留证据，确需自动化时由项目自建一套并登记为项目自有门禁，不另造第二套重复口径
+    - 缺少 UI 复用门禁时：本分发包不随发该脚本（源项目旧代工具未过本包准入），不得从包里取用或声称包内有；先在目标项目按 `references/audit-rules.md` 清单人工核对并留证据，确需自动化时沿用项目规则入口，按下文补齐检查
     - 缺少设计源时，不阻塞技术治理，但必须标记为“无设计源降级模式”
 
 [本包治理继承]
@@ -152,7 +152,7 @@ disable-model-invocation: true
     - 缺组件 / variant → 先补 UI 包和 `组件盘点.md`
     - 缺复审证据 → 先补 `复审报告.md` 或 `界面治理.md`
     - 缺 UI root → 先执行 UI root 决策协议
-    - 缺门禁 → 先接入 `check-ui-reuse`
+    - 缺门禁 → 按 `skills/product/dev-builder/references/project-checks.md` 核对母件和页面映射，补齐适用检查并验证
 
     **债务分级治理**：
     - P0：门禁失效、页面层大面积绕过 UI 包、基础组件重复实现

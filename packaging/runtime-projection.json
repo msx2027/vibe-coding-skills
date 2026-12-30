@@ -148,8 +148,22 @@
   "hookAdapters": {
     "vibe": {
       "contract": "adapters/vibe-hooks/contract.json",
-      "status": "enabled-experience-sedimentation-v1 (capture scope: SessionStart read-only reminder + UserPromptSubmit correction capture + runner -Mode Digest digestion markers; the digestion/consumption skills trio is NOT yet admitted - do not claim full sedimentation closure; governance gate events intentionally disabled, control-plane-owned)",
-      "include": [],
+      "status": "仅分发项目接入工具。会话事件按 contract 与所选宿主单独注册，实际触发需新会话核实。",
+      "include": [
+        "scripts/check-project-startup.mjs",
+        "scripts/install-vibe-hooks.ps1",
+        "scripts/invoke-vibe-hook-adapter.ps1",
+        "adapters/vibe-hooks/contract.json",
+        "adapters/vibe-hooks/experience-recorder.mjs",
+        "scripts/init-doc-governance.mjs",
+        "scripts/check-doc-governance.mjs",
+        "scripts/doc-gov-shared.mjs",
+        "scripts/doc-gov-archive.mjs",
+        "scripts/init-caliber-ledger.mjs",
+        "scripts/check-caliber-ledger.mjs",
+        "scripts/caliber-ledger-core.mjs",
+        "scripts/caliber-ledger.example.json"
+      ],
       "exclude": [
         "sources/vibe-coding-skills/codex-hooks",
         "sources/vibe-coding-skills/codex-hooks.json"

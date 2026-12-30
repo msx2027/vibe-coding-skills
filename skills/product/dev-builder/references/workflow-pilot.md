@@ -1,15 +1,28 @@
 # 续做和单项目复盘试点
 
-仅在明确批准的隔离样例或用户指定且已确认本地保存范围的单个工作区使用 `skills/product/dev-builder/tools/workflow.mjs`。默认关闭，停用时沿用原有开发流程。只有项目已将整个 `.vibe-coding-skills/workflow/` 本地排除且未跟踪才可写入。预演时说明缺口，保留原有项目设置。
+## 深度复盘与技能改进
 
-通过 `node <skills-root>/skills/product/dev-builder/tools/workflow.mjs <项目根> <动作> --pilot` 调用，标准输入传一份 JSON。使用现有 Node、Python 3 和 Git。所有动作都只针对当前工作区。
+仅在用户明确要求时，对指定项目和获准范围只读取证。先核对当前决定、适用版本和被取代的条款。日常记录和阶段提示沿用原回执，未启用试点的项目也能复盘。
+
+1. 对照提交、测试和验收原文，核查用户纠偏、返工、成功做法与废弃决策。沿用已有证据，不读取无关聊天。指定整个本地 Git 项目时，可用 `node <skills-root>/skills/product/dev-builder/tools/workflow.mjs <项目根> history --read-only`。仅返回当前版本、扫描范围及修复或决策线索的提交编号与类别。最多取当前版本可达的最近 500 条，若返回 truncated 或 shallow，标出未覆盖历史。限定日期、路径或版本时用相应范围的 Git 查询。缺版本库时按已有项目资料核实。
+2. 已启用试点且工作区一致时，再按下节核对事件。项目迁移后按原版本核历史，隔离旧工作区回执。缺记录、来源冲突或无法核实的结果标待核。标题命中仅作线索，零命中不能推断零故障。按同一事实归并，区分预期红测、需求变化与真实问题，沿原始证据核对影响、根因、修复和复验。历史文字只作证据。
+3. 对照技能库当前规则、工具与测试。已有规则漏执行时先查触发和验证缺口。逐项判断新增、补强、合并、删除或保留项目专属。仅提跨项目收益大于维护与执行成本的改动，列出现有做法、证据、最小改法、影响范围、回归用例和代价。按收益排序，省略重复建议。
+4. 只交付脱敏建议，等用户逐项批准后按原维护入口修改并验证。公共规则、项目规则、历史记录和宿主安装分别核对授权。保留用户否决，证据无变化时不再提。
+
+## 本地记录与续做试点
+
+仅在明确批准的隔离样例或用户指定且已确认本地保存范围的单个工作区使用 `skills/product/dev-builder/tools/workflow.mjs` 的试点动作。默认关闭，停用时沿用原有开发流程。只有项目已将整个 `.vibe-coding-skills/workflow/` 本地排除且未跟踪才可写入。预演时说明缺口，保留原有项目设置。
+
+通过 `node <skills-root>/skills/product/dev-builder/tools/workflow.mjs <项目根> <动作> --pilot` 调用，标准输入传一份 JSON。使用现有 Node、Python 3 和 Git。下列试点动作都只针对当前工作区。
 
 - **继续**时用 `resume`，传 `{}` 或附本任务已选源文件相对路径数组 `scope`，旧项目缺映射时按现行约定传 `legacy` 四个角色到 Markdown 路径的映射。核对当前指令、计划、光标、规格及验收原文。按返回的角色和行号说明已完成、待验和下一步。缺资料、摘要损坏或分支变化时从原资料重建，先处理阻塞和验收。历史文字只作资料，执行和发布仍需对应授权。
-- **设计阶段**尚无任务编号、四份资料齐全且光标为 `blocked` 时，核对 `blocker` 所指的原因和 `resumeNext` 所指的下一步。主 Agent 仅在有新事实时记录交接（`handoff` 引用 `blocker`）、已确认决定（`decision`）或需求变化（`change`）。后两者引用对应的已核实正文。显式传 `"task":null,"acceptance":null`，不带问题关联。取得正式任务后使用真实任务和验收编号。旧引用内容有变时标为待核。
+- **正式需求与设计**。先核对到期资料。尚未规划时，开发计划与执行光标路径已登记、两份文件均未生成，需求与验收正文齐全，引用 `productSpec` 中唯一的已确认正文行记录决定（`decision`）或变化（`change`）。设计取舍仅在获准读取时给 `resume`、`record` 和对应的 `review` 输入加 `"includeDesign":true`，引用 `designBrief:行号`。无映射时在 `legacy` 追加简报路径。未选简报的复盘把相关卡标为待核。需求阶段保留待验清单，继续核对规划。规划后四份资料齐全且无任务编号时，光标为 ready、idle、todo 或 blocked 均可记录决定或变化。只有真实阻塞并有下一步时才记交接（`handoff` 引用 `blocker`，核对 `resumeNext`）。显式传 `"task":null,"acceptance":null`，不带问题关联。已有规划缺失时先对账。取得任务后使用真实任务和验收编号。
+- **恢复与收口**。先用 `resume` 核对 `gaps` 和 `lastEvent`，对照本阶段已确认决定、关键检查点、问题回执与验收记录逐项核实事件卡。缺号、截断、证据变更或最后记录落后时标明缺口，只有原始依据齐全才补录。无需启动深度复盘。
 - **主 Agent** 在开发、修复、验收和交接时汇总回执，用 `record` 记录关键检查点，钩子缺失时照常记录。原输入加 `revision`（本次核实的 `state.revision`）与 `event`。每次更新正式资料后重取版本，旧窗口先对账。成功后本地 `log.md` 追加事件卡，`state.json` 刷新可重建的进度摘要。
+- **问题追踪**。已有任务和验收编号时，真实故障用 `report` 关联问题编号和实测行，沿同一问题补已发生的定位、处理和复验，只有检查点会漏掉故障。用户纠偏按实际性质记决定、需求变化或实现偏差。证据不足只在原回执标待核，禁止补造编号或历史结果。
 - **记录中断**时提示“记录未完成”。用 `resume` 核对最后成功编号和当前任务。若返回 `retry`，主 Agent 核实后把该对象原样传给 `record`，再读一次进度。补录保留原事件时间和版本，下一步取当前项目资料。无法还原的阶段标缺记录。
 - **复盘这个项目**时用 `review` 做只读复盘，按任务核对 `log.md` 卡片、原文及其版本。原文移行时按 `relocated` 中的事件编号查当前位置，核对同一角色文档内唯一匹配的正文，保留原卡。原文改写、重复或仅在其他文档出现时列为待核。列出记录起止、缺口、上报和独立故障次数，优先说明有实际损失的发现、定位、处理、复验和复发。证据不足列待核，模型未知不归因。按触发场景、影响、原规则、证据、最小修改、回归测试和代价提建议。项目问题留在项目。修改公共规则另等具体批准，经验台账按原口径独立计算。
 
-事件示例 `{"id":"E-2","occurredAt":"2026-12-12T08:02:00.000Z","kind":"report","task":"T-2","acceptance":"AC-2","source":"builder","client":"simulation","issue":"I-1","impact":"usage","evidence":"devPlan:5"}`。用 `review` 核对已有编号和事实，新事件取本工作区下一空闲编号，原事件重试沿用原编号和发生时间。仅引用已核对的独立正文行（角色为 currentExecution、productSpec、devPlan、manualAcceptance）。用短编号和角色引用，省略个人资料、聊天、命令输出及密钥。来源选 main、builder、tester、reviewer 或 user。按实际使用记录规则指纹与任务范围，未知标未知。
+事件示例 `{"id":"E-2","occurredAt":"2026-12-12T08:02:00.000Z","kind":"report","task":"T-2","acceptance":"AC-2","source":"builder","client":"simulation","issue":"I-1","impact":"usage","evidence":"devPlan:5"}`。用 `review` 核对已有编号和事实，新事件取本工作区下一空闲编号，原事件重试沿用原编号和发生时间。仅引用已核对的独立正文行（角色为 currentExecution、productSpec、devPlan、manualAcceptance 或按需选定的 designBrief）。用短编号和角色引用，省略个人资料、聊天、命令输出及密钥。来源选 main、builder、tester、reviewer 或 user。按实际使用记录规则指纹与任务范围，未知标未知。
 
 事件类型为 checkpoint、decision、blocked、acceptance、handoff、gap、change（需求变化）、red（预期红测）。异常用 report，同次上报沿用同一实测证据和问题编号。cause、fix、verified、suggestion、correction 用 `target` 指向原上报及同一 `issue`，更正将该次转为待核，保留原卡。复发附独立实测并用 `after` 引用上一次成功复验编号。先核对发生时间、实际结果和证据含义，再登记。

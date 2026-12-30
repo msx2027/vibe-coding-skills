@@ -1,4 +1,8 @@
 node_modules
 .next
 dist
-.env.local
+.env
+.env.*
+!.env.example
+/.claude/feedback/
+/.vibe-coding-skills/vibe-hook-state/

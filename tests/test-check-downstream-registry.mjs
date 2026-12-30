@@ -175,7 +175,7 @@ test('真实登记结构档绿，读数写明「未做盘上对账」', () => {
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /本次=结构档（未做盘上对账/);
   assert.match(r.out, new RegExp(`生成器 v${TARGET_RUNTIME_BLOCK_VERSION}`));
-  assert.match(r.out, /登记 4 根、排除前缀 2 个/);
+  assert.match(r.out, /登记 4 根、排除前缀 1 个/);
 });
 
 test('盘上路径不存在也不影响结构档（两档分工，CI 无 E:/ 与 G:/）', () => {

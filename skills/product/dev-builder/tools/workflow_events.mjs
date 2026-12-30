@@ -1,5 +1,6 @@
 // 事件只存枚举、受限编号和已选资料的行引用，原文由项目保留。
 import { sha256 } from "../../../event/experience-elevator/tools/target-doc-transaction.mjs";
+import { execTrustedGit, spawnTrustedGit, splitNullUtf8 } from "../../../event/experience-elevator/tools/trusted-git.mjs";
 
 const labels = {
   checkpoint: "检查点", decision: "决定", change: "需求变化", blocked: "阻塞", handoff: "交接",
@@ -8,7 +9,7 @@ const labels = {
 };
 const header = "# 工作流记录 v1\n";
 const idPattern = /^E-\d{1,9}$/u;
-const refPattern = /^(devPlan|manualAcceptance|currentExecution|productSpec):[1-9]\d{0,5}$/u;
+const refPattern = /^(devPlan|manualAcceptance|currentExecution|productSpec|designBrief):[1-9]\d{0,5}$/u;
 const matches = (value, pattern) => typeof value === "string" && pattern.test(value);
 
 export function normalizeEvent(item) {
@@ -186,4 +187,33 @@ export function review(records, evidence, current) {
       sources: [...new Set(events.map(event => event.source))],
     },
   };
+}
+
+// 对照提交寻找漏记线索。标题留在进程内，不能直接认定故障或授权。
+export function reviewHistory(root, options) {
+  const head = spawnTrustedGit(root, ["rev-parse", "--verify", "-q", "HEAD"], options);
+  if (head.status === 1) return { status: "preview", reason: "no-commits" };
+  if (head.status !== 0) throw new Error("unverified");
+  const revision = head.stdout.trim();
+  const limit = 500;
+  const shallow = execTrustedGit(root, ["rev-parse", "--is-shallow-repository"], options).trim() === "true";
+  const fields = splitNullUtf8(execTrustedGit(root, [
+    "log", "-z", "--no-notes", "--no-show-signature", "--no-decorate", "--no-color",
+    "--format=%H%x00%s", "-n", String(limit + 1), revision, "--",
+  ], options));
+  if (fields.length % 2 || fields[0] !== revision) throw new Error("unverified");
+  const scanned = Math.min(limit, fields.length / 2);
+  const leads = [];
+  for (let index = 0; index < scanned; index++) {
+    const commit = fields[2 * index];
+    const subject = fields[2 * index + 1];
+    if (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(commit)) throw new Error("unverified");
+    const decision = /退役|废弃|取代|否决|纠偏|决议|(?:撤销|撤回|取消).{0,32}(?:要求|规则|方案|流程)|^(?:revert|rollback|deprecate)\b/iu;
+    if (decision.test(subject)) {
+      leads.push({ commit, kind: "decision" });
+    } else if (/修复|修正|返工|漏计|误报|误拦|\b(?:fix|fixes|hotfix|bugfix)\b/iu.test(subject)) {
+      leads.push({ commit, kind: "fix" });
+    }
+  }
+  return { status: "read-only", head: revision, scanned, truncated: fields.length > limit * 2, shallow, leads };
 }

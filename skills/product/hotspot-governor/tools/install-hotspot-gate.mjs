@@ -1,30 +1,16 @@
 #!/usr/bin/env node
-// 结构棘轮门禁自动装配器（2026-09-17，owner 预授权：入口技能启动动作调用）。
-// 用途：对目标项目一次性装齐 check-hotspots 门禁——拷模块、按项目布局扩扫描根、
-// 接 pre-commit 棘轮、跑首检基线。宿主加载 vibe-coding-skills 后由启动动作执行，
-// 用户无需逐次开口；重复调用幂等（已装齐 = 零改动退出）。
-//
-// 密钥泄漏护栏加购（2026-09-19 批 C，guardrail-addon.mjs）：默认随装配一同装上——
-// gitleaks/Semgrep 官方模板投放（templates/，零自研）+ 密钥首检基线棘轮 +
-// pre-commit 两档接线（2026-09-25 起：高置信命中阻断提交，低置信警告进基线）。
-// 降级矩阵与卸载语义见 guardrail-addon.mjs 文件头。
-//
-// 安全边界（fail-safe）：
-//   - 已存在但与本 bundle 不一致的模块一律跳过不覆盖（本地适配神圣，如 fs-agent 的 SCAN_ROOTS）；
-//   - pre-commit 只追加带标记的自包含段，不动既有内容；
-//   - 拒绝装回本分发包自身；
-//   - 首检基线允许存量超标（棘轮语义：只减不增），装配成功 ≠ 零热点；
-//   - 密钥护栏两档分治（2026-09-25 owner 拍板，取代 9-18「恒警告级」决议；fs-agent
-//     2026-09-21 起实弹运行零误伤）：高置信命中提交期阻断且不进基线，低置信警告进基线；
-//     分档口径见 secret-scan.mjs 头注释与 BLOCKING_RULES 集合。
-// 用法：node install-hotspot-gate.mjs <目标项目根> [--guardrails-only] [--uninstall]
-//   --guardrails-only  只装密钥护栏加购，不动 hotspot 主门禁（非 Node 栈等场景）
-//   --uninstall        只卸载密钥护栏加购写入段（hotspot 主门禁与用户自有 hook 不动）
+// node install-hotspot-gate.mjs <项目根> [--check] [--guardrails-only] [--local-only] [--uninstall]
+// --check 只读盘点；--local-only 限制新建线上工作流；写入项目和 Git 配置均需授权。
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { provisionGuardrails, uninstallGuardrails } from './guardrail-addon.mjs';
+import { isGitRoot, inspectCi, inspectHook, projectFile, provisionCi, uninstallGuardrails, wireHook } from './guardrail-addon.mjs';
+import { assertSafeTargetRoot } from './safe-target-fs.mjs';
+import { SCAN_ROOTS } from './hotspot-policy.mjs';
+import { parseBaseline } from './secret-scan.mjs';
+import { resolveTrustedExecutable } from './trusted-git.mjs';
 
 const TOOL_DIR = path.dirname(fileURLToPath(import.meta.url));
 const MODULES = [
@@ -43,14 +29,11 @@ const GENERIC_SKIP = new Set(['docs', 'doc', 'experiments', 'experiment', 'fixtu
 const SRC_MARKERS = ['src', 'lib', 'app', 'tests', 'test'];
 const SRC_DIR_NAME = /^(src|app|apps|lib|libs|packages|components|pages|server|client|frontend|backend|worker|workers|services?|api|ui|web|mobile|tests?|tools)$/;
 const PKG_MARKERS = ['package.json', 'Cargo.toml', 'go.mod', 'pyproject.toml'];
-const WIRE_MARKER = 'hotspot-gate-wired';
-
-const say = (msg) => console.log(`[install-hotspot-gate] ${msg}`);
-
-function git(root, args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  return r.status === 0 ? String(r.stdout || '').trim() : null;
-}
+const say = msg => console.log(`[install-hotspot-gate] ${msg}`);
+const SECRET_MODULES = ['trusted-git.mjs', 'secret-scan.mjs', 'gitleaks.toml'];
+const OLD_SCANNER = '23c768a9b812c9315b6389db3cd4bb3e9dd4326ec3cc35f734f76e15567020fd';
+const ROOTS = /export const SCAN_ROOTS = Object\.freeze\(\[([\s\S]*?)\]\);/;
+const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
 function hasCodeFile(dir, depth, budget) {
   if (depth > 3 || budget.value <= 0 || !existsSync(dir)) return false;
@@ -76,113 +59,137 @@ function inspectTopDirs(target) {
     if (!hasCodeFile(dir, 0, budget)) continue;
     const hasSrcMarker = SRC_MARKERS.some((m) => existsSync(path.join(dir, m)));
     const hasPkg = PKG_MARKERS.some((m) => existsSync(path.join(dir, m)));
-    if (SRC_DIR_NAME.test(e.name) || hasSrcMarker || hasPkg) candidates.push(e.name);
+    if (SCAN_ROOTS.includes(e.name) || SRC_DIR_NAME.test(e.name) || hasSrcMarker || hasPkg) candidates.push(e.name);
     else uncovered.push(e.name);
   }
   return { candidates: candidates.sort(), uncovered: uncovered.sort() };
 }
 
-function mergeScanRoots(policyFile, candidates) {
-  const text = readFileSync(policyFile, 'utf8');
-  const block = text.match(/export const SCAN_ROOTS = Object\.freeze\(\[([\s\S]*?)\]\);/);
-  if (!block) return { changed: false, added: [] };
-  const existing = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  const additions = candidates.filter((name) => !existing.includes(name));
-  if (additions.length === 0) return { changed: false, added: [] };
-  const items = [...existing, ...additions].map((n) => `  "${n}",`).join('\n');
-  writeFileSync(policyFile, text.replace(block[0], `export const SCAN_ROOTS = Object.freeze([\n${items}\n]);`));
-  return { changed: true, added: additions };
-}
-
-function hookWired(hookFile) {
-  // 已含标记段或任何形式的 check-hotspots 调用都算已接线（兼容手工接线，避免重复追加）。
-  if (!existsSync(hookFile)) return false;
-  const text = readFileSync(hookFile, 'utf8');
-  return text.includes(WIRE_MARKER) || text.includes('check-hotspots.mjs');
-}
-
-const WIRE_BLOCK = `# --- 结构热区棘轮（install-hotspot-gate 接线，标记：${WIRE_MARKER}）---
-hsroot="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
-if command -v node >/dev/null 2>&1; then
-  node "$hsroot/tools/check-hotspots.mjs" "$hsroot" --strict --staged || exit 1
-fi
-`;
-
-function wirePreCommit(target) {
-  let hooksDir = git(target, ['config', '--get', 'core.hooksPath']);
-  if (!hooksDir) {
-    hooksDir = 'tools/githooks';
-    git(target, ['config', 'core.hooksPath', hooksDir]) ?? say(`已设置 core.hooksPath=${hooksDir}`);
+// 只允许安装器在原模板上追加过的扫描根，拒绝执行同名的本地脚本。
+function scanPolicy(source, body, candidates) {
+  const block = source.match(ROOTS);
+  const existing = body?.match(ROOTS);
+  const defaults = SCAN_ROOTS;
+  let names = defaults;
+  if (existing) {
+    try {
+      const parsed = JSON.parse('[' + existing[1].trim().replace(/,$/, '') + ']');
+      if (parsed.every(name => typeof name === 'string' && name && !name.startsWith('.') && !/[\\/]/.test(name))) names = parsed;
+    } catch { /* 自有策略由项目核对，不执行 */ }
   }
-  const hookFile = path.join(target, hooksDir, 'pre-commit');
-  if (hookWired(hookFile)) return { wired: false, file: hookFile };
-  const header = existsSync(hookFile) ? '' : '#!/bin/sh\n';
-  mkdirSync(path.dirname(hookFile), { recursive: true });
-  writeFileSync(hookFile, (existsSync(hookFile) ? readFileSync(hookFile, 'utf8') : header) + WIRE_BLOCK);
-  return { wired: true, file: hookFile };
+  const render = items => source.replace(block[1], () => '\n' + items.map(n => '  ' + JSON.stringify(n) + ',').join('\n') + '\n');
+  const current = defaults.every((item, index) => names[index] === item) && body === render(names);
+  const added = candidates.filter(name => !names.includes(name));
+  return { current, added, source: render([...names, ...added]) };
 }
 
-function inventory(target) {
-  const rows = [];
-  rows.push(['AGENTS.md 运行时承诺', existsSync(path.join(target, 'AGENTS.md')), '']);
-  rows.push(['.vibe-runtime.json（AGENTS/CLAUDE 块）', existsSync(path.join(target, '.vibe-runtime.json')), '']);
-  rows.push(['vibe-hooks 纠错信号（.vibe-coding-skills）', existsSync(path.join(target, '.vibe-coding-skills', 'vibe-hooks', 'install-manifest.json')),
-    '可用分发包 scripts/install-vibe-hooks.ps1 安装']);
-  return rows;
+function moduleInfo(target, name, secret, candidates) {
+  const prefix = secret ? 'tools/guardrails/' : 'tools/';
+  const file = projectFile(target, prefix + name);
+  const source = read(path.join(TOOL_DIR, name === 'gitleaks.toml' ? 'templates' : '', name));
+  const exists = existsSync(file);
+  const body = exists ? read(file) : null;
+  const info = { path: file, name: prefix + name, exists, source, current: body === source };
+  if (name === 'hotspot-policy.mjs') return { ...info, ...scanPolicy(source, body, candidates) };
+  if (name === 'secret-scan.mjs' && body) info.legacy = createHash('sha256').update(body).digest('hex') === OLD_SCANNER;
+  return info;
 }
 
-function installHotspotGate(target) {
-  const targetTools = path.join(target, 'tools');
-  mkdirSync(targetTools, { recursive: true });
-  let copied = 0, skippedLocal = 0, identical = 0;
-  for (const name of MODULES) {
-    const src = path.join(TOOL_DIR, name), dst = path.join(targetTools, name);
-    if (!existsSync(dst)) { writeFileSync(dst, readFileSync(src)); copied += 1; continue; }
-    if (readFileSync(dst, 'utf8') === readFileSync(src, 'utf8')) { identical += 1; continue; }
-    skippedLocal += 1; say(`跳过覆盖（本地适配）：tools/${name}`);
+function readBaseline(file) {
+  if (!existsSync(file)) return '缺少密钥首检基线';
+  try {
+    parseBaseline(readFileSync(file, 'utf8'));
+    return '';
+  } catch { /* 留给项目核对，禁止覆盖 */ }
+  return '密钥首检基线格式无效';
+}
+
+function inspectProject(target, { guardrailsOnly, check, uninstall }) {
+  if (!isGitRoot(target)) throw new Error('未找到可读的 Git 工作树根目录');
+  const main = !guardrailsOnly && !uninstall;
+  const ci = inspectCi(target, TOOL_DIR);
+  let hook;
+  try {
+    hook = inspectHook(target, main && !check);
+  } catch (error) {
+    if (!check) throw error;
+    hook = { issue: error.message };
   }
-  say(`模块：新装 ${copied}，一致 ${identical}，本地适配保留 ${skippedLocal}`);
-
-  const layout = inspectTopDirs(target);
-  const roots = mergeScanRoots(path.join(targetTools, 'hotspot-policy.mjs'), layout.candidates);
-  say(roots.changed ? `扫描根扩展：+${roots.added.join(', ')}` : '扫描根：已覆盖，无需扩展');
-  if (layout.uncovered.length > 0) {
-    say(`警告：以下目录含代码但非约定源码布局，未自动纳入扫描（如需纳入请手动加 SCAN_ROOTS）：${layout.uncovered.join(', ')}`);
-  }
-
-  const hook = wirePreCommit(target);
-  say(hook.wired ? `pre-commit 棘轮已接线：${path.relative(target, hook.file)}` : 'pre-commit：已接线，跳过');
-
-  say('—— 首检基线（存量超标只减不增，不阻断装配）——');
-  const scan = spawnSync(process.execPath, [path.join(targetTools, 'check-hotspots.mjs'), target], { stdio: 'inherit' });
-  if (scan.status === 2) throw new Error('首检无法完成：扫描器对部分代码不可读（fail-closed），请人工排查');
+  const layout = main ? inspectTopDirs(target) : { candidates: [], uncovered: [] };
+  const structure = main ? MODULES.map(name => moduleInfo(target, name, false, layout.candidates)) : [];
+  const secret = SECRET_MODULES.map(name => moduleInfo(target, name, true));
+  const baseline = projectFile(target, 'tools/guardrails/secret-baseline.json');
+  const node = resolveTrustedExecutable({ targetRoot: target, pathNames: [process.platform === 'win32' ? 'node.exe' : 'node'] });
+  return { target, hook, ci, layout, structure, secret, baseline, node };
 }
 
+function reportWiring(label, files, wired, project, additional = []) {
+  const gaps = [...additional];
+  if (!wired || project.hook.legacy) gaps.push('缺少有效的 pre-commit 接线');
+  if (!project.node) gaps.push('缺少 Node');
+  for (const file of files) {
+    if (!file.current) gaps.push((file.exists ? '待核对或升级 ' : '缺少 ') + file.name);
+    if (file.added?.length) gaps.push('缺少扫描根 ' + file.added.join(', '));
+  }
+  say(label + '：' + (gaps.length ? gaps.join('，') : '静态核对通过，实际提交待实测'));
+  return gaps.length === 0;
+}
+
+function checkProject(project) {
+  const { target, hook, ci, structure, secret, baseline, layout } = project;
+  say('Git 工作树根目录：' + target + '，生效钩子：' + (hook.issue || path.relative(target, hook.file)));
+  const extra = layout.uncovered.map(name => '扫描范围待核对 ' + name);
+  const structureOk = !structure.length || reportWiring('结构接线', structure, hook.structure, project, extra);
+  const secretOk = reportWiring('密钥接线', secret, hook.secret, project, [readBaseline(baseline)].filter(Boolean));
+  say('Semgrep CI：' + ci.message);
+  if (!structureOk || !secretOk || !ci.ok) process.exitCode = 1;
+}
+
+function runScan(target, name, label) {
+  const scan = spawnSync(process.execPath, [path.join(target, name), target], { cwd: target, stdio: 'inherit' });
+  if (scan.status !== 0) throw new Error(label + '首检未通过，请核对后重跑');
+}
+
+function install(project, { guardrailsOnly, localOnly }) {
+  const { target, structure, secret, hook, ci, baseline, node, layout } = project;
+  if (!node) throw new Error('缺少可供 Git 钩子使用的 Node');
+  const files = [...structure, ...secret];
+  const local = files.find(item => item.exists && !item.current && !item.legacy);
+  if (local) throw new Error('保留本地适配，请先核对：' + local.name);
+  if (existsSync(baseline) && readBaseline(baseline)) throw new Error('首检基线无效，已保留原文件');
+  wireHook(target, hook, { structure: hook.structure || !guardrailsOnly, secret: true });
+  for (const item of files) {
+    if (item.current && !item.added?.length) continue;
+    mkdirSync(path.dirname(item.path), { recursive: true });
+    writeFileSync(item.path, item.source, { flag: item.exists ? 'w' : 'wx' });
+    say('已写入 ' + item.name);
+  }
+  if (layout.uncovered.length) say('扫描范围待核对：' + layout.uncovered.join(', '));
+  if (!guardrailsOnly) runScan(target, 'tools/check-hotspots.mjs', '结构');
+  runScan(target, 'tools/guardrails/secret-scan.mjs', '密钥');
+  if (readBaseline(baseline)) throw new Error(readBaseline(baseline));
+  provisionCi(ci, localOnly);
+  say('Semgrep CI：' + inspectCi(target, TOOL_DIR).message);
+  say('本地装配完成，实际提交待实测：' + path.relative(target, hook.file));
+}
+
+const flags = new Set(process.argv.slice(2).filter(arg => arg.startsWith('--')));
+const check = flags.has('--check');
 try {
-  const target = path.resolve(process.argv[2] ?? '.');
-  const flags = new Set(process.argv.slice(3));
-  if (!existsSync(target) || !statSync(target).isDirectory()) throw new Error(`目标不存在或非目录：${target}`);
-  if (existsSync(path.join(target, 'skills', 'product', 'hotspot-governor', 'tools'))) {
-    throw new Error('拒绝装回分发包自身：请指向目标项目根');
-  }
-  if (flags.has('--uninstall')) {
-    uninstallGuardrails({ target, say });
-    say('卸载完成。');
-  } else {
-    if (git(target, ['rev-parse', '--show-toplevel']) === null) throw new Error('目标不是 git 仓库（棘轮依赖 git 基线）');
-    say(`目标：${target}`);
-    if (flags.has('--guardrails-only')) {
-      provisionGuardrails({ target, say, toolDir: TOOL_DIR });
-      say('装配完成（仅护栏加购；hotspot 主门禁未装，需要时去掉 --guardrails-only 重跑）。');
-    } else {
-      installHotspotGate(target);
-      provisionGuardrails({ target, say, toolDir: TOOL_DIR });
-      say('—— 运行件盘点（超出本装配器职责的只报告）——');
-      for (const [name, ok, hint] of inventory(target)) say(`${ok ? '✓' : '○'} ${name}${ok || !hint ? '' : `（缺失；${hint}）`}`);
-      say('装配完成。');
-    }
-  }
+  const params = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+  const options = { check, guardrailsOnly: flags.has('--guardrails-only'), uninstall: flags.has('--uninstall'), localOnly: flags.has('--local-only') };
+  if (params.length !== 1 || [...flags].some(arg => !['--check', '--guardrails-only', '--uninstall', '--local-only'].includes(arg))
+    || (options.uninstall && flags.size > 1)) throw new Error('请指定目标目录并核对操作参数');
+  const { realRoot: target } = assertSafeTargetRoot(params[0]);
+  if (!check && existsSync(path.join(target, 'skills/product/hotspot-governor/tools'))) throw new Error('拒绝装回分发包自身');
+  const project = inspectProject(target, options);
+  if (check) checkProject(project);
+  else if (options.uninstall) uninstallGuardrails(project.hook, project.ci, project.secret, say);
+  else install(project, options);
 } catch (error) {
-  say(`装配失败：${error.message}`);
+  if (check) {
+    say('Git 盘点异常：' + error.message);
+    for (const item of ['结构接线', '密钥接线', 'Semgrep CI']) say(item + '：待核实');
+  } else say('装配失败：' + error.message);
   process.exitCode = 1;
 }

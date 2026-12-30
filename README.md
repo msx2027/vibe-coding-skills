@@ -61,15 +61,15 @@ User goal → one main route → conditional lens / one or more internal capabil
 ### 当前状态（2026-09-11 闭环后受控运行）
 
 - 三个源项目已完成快照与全量校验并删除本体；仓库内 `sources/` 快照是**唯一内容真源**，逐文件 sha256 自证。
-- **82 条**来源技能全量登记定编：**49 条进入 runtime**（446 文件）、**26 条退役**（快照保留、可重走准入）、**7 条排除/兼容**。
+- **82 条**来源技能全量登记定编：**49 条进入 runtime**（450 文件）、**26 条退役**（快照保留、可重走准入）、**7 条排除/兼容**。
 - 纯中文自然语言触发（D2）与全链路路由（D3）已在真实宿主会话实测转绿。
-- Hook 适配器契约 v2：**纠错信号采集面已启用**（SessionStart 只读提醒 / UserPromptSubmit 采集 / `-Mode Digest` 消化标记）；治理门禁事件仍禁用归控制面。
+- 确认项目根、恢复开发、生成骨架或变更远端时先盘点。会话钩子按授权和实际宿主注册。Codex 使用 `SessionStart`、`UserPromptSubmit`，Claude 与 ZCode 另加 `Stop`。实际加载和触发以新会话为准。
 - **GitHub Actions CI 全绿**（`ubuntu-latest`：`verify.ps1` 静态门禁 + 发布候选包装配）。
 
 | 指标 | 数值 |
 |---|---|
 | 来源技能登记 / runtime / 退役 / 排除 | 82 / **49** / 26 / 7 |
-| Runtime bundle | 446 文件（catalog 逐文件 sha256 实测；安装态 448 = +根入口 +manifest。此数由 `verify.ps1` 数字对账步重算强制，改内容后忘记刷新即红） |
+| Runtime bundle | 450 文件（catalog 逐文件 sha256 实测；安装态 465 = +根入口 +manifest +13 件项目接入工具及配套文件。此数由 `verify.ps1` 数字对账步重算强制，改内容后忘记刷新即红） |
 | 主路由 / Operation / Lens | 22 / 31 / 8 |
 | 静态门禁 | `verify.ps1` 默认 38 步，含开发流程规则、四类场景模拟、提交快照回归（`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` 各 +1）；本表计数由「文档数字与实测一致」步重算、步数由末步自计，增删门禁不必再手抄 |
 | 本地提交关卡 | pre-commit 四项（密钥两档扫描 + 清单自检 + 口径账本断言 + 暂存快照核对）。受管文件变更时，提交前用 `pwsh` 核对正文、登记和生成物，提交后复读新版本。复读失败时提交已经生成，先修复再推送。本机一次性接线 `git config core.hooksPath scripts/githooks`，fresh clone 需重跑（未接线时 `verify.ps1` 的提交关卡清单自检会判红并打印该修复命令）；宿主 hook 接线与重挂手册见 `evidence/20260925-gate-hardening.md` |
@@ -145,6 +145,9 @@ vibe-coding-skills/
 ### 常用命令
 
 ```powershell
+# 新项目只读盘点，按实际宿主选择 codex、claude、zcode 或 none
+node scripts/check-project-startup.mjs "<项目根>" --host codex
+
 # 全套静态门禁（提交后必须重跑）
 pwsh -NoProfile -File scripts/verify.ps1 -RepositoryRoot <repo>
 
@@ -208,15 +211,15 @@ A unified AI collaboration runtime package for software projects. Externally the
 ### Current status (controlled run since 2026-09-11 closure)
 
 - The three source projects were snapshotted, fully verified, and deleted; the in-repo `sources/` snapshots are the **single source of content truth**, self-attested by per-file sha256.
-- **82** source skills fully registered and classified: **49 in runtime** (446 files), **26 retired** (snapshots kept; re-admission restarts the full gate), **7 excluded/compat**.
+- **82** source skills fully registered and classified: **49 in runtime** (450 files), **26 retired** (snapshots kept; re-admission restarts the full gate), **7 excluded/compat**.
 - Pure-Chinese natural-language triggering (D2) and end-to-end routing (D3) verified green in real host sessions.
-- Hook adapter contract v2: the **correction-signal collection surface is enabled** (SessionStart read-only reminder / UserPromptSubmit collection / `-Mode Digest` markers); governance gate events remain disabled and belong to the control plane.
+- Check project setup when choosing a root, resuming work, scaffolding or changing remotes. Register authorized events per host. Codex uses `SessionStart` and `UserPromptSubmit`. Claude and ZCode also use `Stop`. Verify activation in a fresh session.
 - **GitHub Actions CI is green** (`ubuntu-latest`: `verify.ps1` static gates + release-candidate packaging).
 
 | Metric | Value |
 |---|---|
 | Registered / runtime / retired / excluded | 82 / **49** / 26 / 7 |
-| Runtime bundle | 446 files (per-file sha256 measured in the catalog; installed projection 448 = + root entry + manifest. Recomputed by the `verify.ps1` number-reconciliation gate, so a stale figure fails the run) |
+| Runtime bundle | 450 files (per-file sha256 measured in the catalog; installed projection 465 = + root entry + manifest + 13 project setup files. Recomputed by the `verify.ps1` number-reconciliation gate, so a stale figure fails the run) |
 | Main routes / operations / lenses | 22 / 31 / 8 |
 | Static gates | `verify.ps1`, 38 steps by default (`-IncludeHostEvidence` / `-IncludeDownstreamDisk` / `-IncludePackage` add 1 each); the step count and the catalog-derived figures in this table are re-checked by those gates |
 | CI | GitHub Actions · `ubuntu-latest` · green |

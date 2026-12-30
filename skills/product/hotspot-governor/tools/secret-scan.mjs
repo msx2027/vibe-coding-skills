@@ -1,31 +1,17 @@
 #!/usr/bin/env node
-// 密钥泄漏护栏加购 · 目标项目侧扫描器（2026-09-19 批 C，install-hotspot-gate 投放；
-//   2026-09-25 由「恒不阻断」升级为「两档分治」，owner 拍板；分档设计自 fs-agent
-//   2026-09-21 起的实弹运行回流——零误伤记录，证明 9-18 的顾虑可用分档解决）。
-// 执行语义（两档，2026-09-25 起）：
-//   高置信命中（AWS key / GitHub token / Slack token / 私钥头；gitleaks 官方引擎的发现全部）
-//     → 提交期阻断（退出码 1），且**不**吸收进基线。
-//     不吸收是必须的：一旦吸收，第二次提交即被当作存量放行，阻断形同虚设。
-//   低置信命中（通用赋值型，误报面大）→ stdout 警告一次并吸收进基线，不阻断（棘轮）。
-//   9-18 原决议「不做提交期硬阻断」的顾虑是**误报**而非「不该拦」，故不取消阻断，
-//   只把易误报的一类留在警告档；该决议自本版起被分档取代（owner 2026-09-25 拍板）。
-//   阻断只在提交期（--staged）生效：安装期首检的用途是把存量吸收进基线，
-//   历史密钥无法靠「拒绝这次提交」消除。
-// 未验证 ≠ 干净（fail-closed）：列不出暂存区/全仓（git 失败）或扫描器异常时一律阻断，
-//   不得静默当作「无发现」放行——原实现的 `|| exit 0` 与恒 0 退出正是该漏洞。
-// 基线：<root>/tools/guardrails/secret-baseline.json（自动生成，随项目提交可审查）。
-//   棘轮不变量：吸收必先警告；已修条目从基线剔除；修复后再犯 = 新警告（不得无警告回归）。
-//   本运行未覆盖到的文件不动其基线条目（--staged 只扫暂存区，不能误剔全仓条目）。
-// 扫描器级联（fail-open）：PATH 有 gitleaks → 官方二进制（v8.19+ 命令，
-//   挂 tools/guardrails/gitleaks.toml 官方模板）；不可用或报错 → 内置轻量正则兜底（保守 5 类）。
-// 用法：node tools/guardrails/secret-scan.mjs <项目根> [--staged]
-//   --staged  只扫 git 暂存区将提交的文件（pre-commit 用）；缺省扫全仓（安装期首检基线用）。
+// node tools/guardrails/secret-scan.mjs <项目根> [--staged]
+// 首检同时检查工作区和暂存版本，提交只查暂存版本。高置信或未验证均退出 1。
+// 高置信例外只认已提交基线与同路径历史正文共同证实的存量，不自动新增。
+// 通用赋值型保持警告档。首检只记历史，提交先警告再记，覆盖过的已修项剔除。
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execTrustedGit, spawnTrustedGit, splitNullUtf8 } from './trusted-git.mjs';
 
+const BASELINE = 'tools/guardrails/secret-baseline.json';
 const MAX_FILE_BYTES = 512 * 1024;
 const SKIP_PATH = /(?:^|\/)(?:\.git|node_modules|dist|build|vendor|coverage|target|tools\/guardrails)\//i;
 
@@ -48,10 +34,6 @@ const FALLBACK_RULES = [
   },
 ];
 
-// 阻断分档（2026-09-25 owner 裁决）：下列规则命中即阻断提交，且不进基线。
-// 收紧/放宽只需在本集合增删 id——例如把 FALLBACK-GENERIC-SECRET-ASSIGNMENT 也列入
-// 即为「全部命中都拦」；反之移除某条即降回警告档。gitleaks 引擎的发现不受本表约束
-// （官方规则集整体计为高置信），见主流程 blocking 判定。
 const BLOCKING_RULES = new Set([
   'FALLBACK-AWS-KEY',
   'FALLBACK-GITHUB-TOKEN',
@@ -65,58 +47,88 @@ function isPlaceholder(v) {
   return false;
 }
 
-function git(root, args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  return r.status === 0 ? String(r.stdout || '') : null;
+function gitFiles(root, args) {
+  return splitNullUtf8(execTrustedGit(root, args, { encoding: null }));
 }
 
-// 返回 null = 「列不出来」（git 命令失败）；与「列出来但是空的」（返回 []）必须区分——
-// 前者属于「未验证」，调用方须 fail-closed，不得当作无发现放行。
-function listStaged(root) {
-  // 含 D（删除）：文件整删视为已修复，其基线条目应被棘轮剔除。
-  const out = git(root, ['diff', '--cached', '--name-only', '-z', '--diff-filter=ACMRTD']);
-  return out === null ? null : [...new Set(out.split('\0').filter(Boolean))];
+// 禁用改名折叠，让旧路径按删除处理。初次提交尚无 HEAD，--cached 直接列出整个索引。
+function stagedFiles(root) {
+  const fields = gitFiles(root, ['diff', '--cached', '--raw', '--no-abbrev', '--no-renames', '-z', '--']);
+  const staged = new Map();
+  for (let i = 0; i < fields.length; i += 2) {
+    const [, mode, , hash, status] = fields[i].split(' ');
+    const file = fields[i + 1];
+    if (!file || !['A', 'M', 'D', 'T'].includes(status)) throw Error('暂存区冲突或清单不完整');
+    if (!SKIP_PATH.test(file)) staged.set(file, ['000000', '160000'].includes(mode) ? null : hash);
+  }
+  return staged;
 }
 
-function listAll(root) {
-  const out = git(root, ['ls-files', '-co', '-z', '--exclude-standard']);
-  return out === null ? null : [...new Set(out.split('\0').filter(Boolean))];
+function diskFiles(root) {
+  const files = gitFiles(root, ['ls-files', '-co', '-z', '--exclude-standard']);
+  return new Set(files.filter(file => !SKIP_PATH.test(file)));
 }
 
-function posix(p) {
-  return p.replaceAll('\\', '/');
-}
-
-function readIfScannable(root, relPath) {
-  if (SKIP_PATH.test(posix(relPath))) return null;
-  const abs = path.join(root, relPath);
-  let st;
-  try { st = statSync(abs); } catch { return null; }
-  if (!st.isFile() || st.size === 0 || st.size > MAX_FILE_BYTES) return null;
+function readDisk(root, file) {
+  const abs = path.join(root, file);
   try {
-    const buf = readFileSync(abs);
-    if (buf.subarray(0, 8192).includes(0)) return null; // 二进制不扫
-    return buf.toString('utf8');
-  } catch { return null; }
+    const stat = lstatSync(abs);
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
+    return readFileSync(abs);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
 }
 
-function fallbackScanFiles(root, files) {
+// 沿用提交快照的 cat-file 批读协议。先查大小，避免把超限文件和整个仓库一次装进内存。
+function readBlobs(root, files) {
+  const items = [...files].filter(([, hash]) => hash);
+  const bodies = new Map();
+  if (!items.length) return bodies;
+  const input = items.map(([, hash]) => hash).join('\n') + '\n';
+  const sizes = execTrustedGit(root, ['cat-file', '--batch-check'], { input }).split('\n');
+  const small = items.filter(([, hash], i) => {
+    const [oid, type, size] = sizes[i].split(' ');
+    if (oid !== hash || type !== 'blob' || !/^\d+$/.test(size)) throw Error('Git 对象信息不完整');
+    return Number(size) <= MAX_FILE_BYTES;
+  });
+  for (let i = 0; i < small.length; i += 30) {
+    const batch = small.slice(i, i + 30);
+    const data = execTrustedGit(root, ['cat-file', '--batch'], {
+      encoding: null, input: batch.map(([, hash]) => hash).join('\n') + '\n',
+    });
+    let cursor = 0;
+    for (const [file, hash] of batch) {
+      const newline = data.indexOf(10, cursor);
+      const [id, type, size] = data.toString('ascii', cursor, newline).split(' ');
+      cursor = newline + 1 + Number(size);
+      if (newline < 0 || id !== hash || type !== 'blob' || data[cursor] !== 10) throw Error('Git 对象读取不完整');
+      bodies.set(file, data.subarray(newline + 1, cursor));
+      cursor++;
+    }
+  }
+  return bodies;
+}
+
+function fallbackScanFiles(files, read) {
   const findings = [];
-  for (const relPath of files) {
-    const content = readIfScannable(root, relPath);
-    if (content === null) continue;
-    const lines = content.split('\n');
+  for (const file of files) {
+    const body = read(file);
+    if (!body || body.subarray(0, 8192).includes(0)) continue;
+    const lines = body.toString('utf8').split('\n');
     for (let i = 0; i < lines.length; i += 1) {
-      const lineValues = new Set(); // 同一行同一密钥值只报最具体的一条，避免多规则双报
+      const lineValues = new Set(); // 同一位置的多条规则只报最具体的一条
       for (const rule of FALLBACK_RULES) {
         rule.re.lastIndex = 0;
         let m;
         while ((m = rule.re.exec(lines[i])) !== null) {
           const value = rule.value ? rule.value(m) : m[0];
           if (rule.plausible && !rule.plausible(value)) continue;
-          if (lineValues.has(value)) continue;
-          lineValues.add(value);
-          findings.push({ rule: rule.id, file: posix(relPath), line: i + 1, secret: value });
+          const position = m.index + m[0].indexOf(value);
+          if (lineValues.has(position)) continue;
+          lineValues.add(position);
+          findings.push({ rule: rule.id, file, line: i + 1, secret: value });
         }
       }
     }
@@ -126,32 +138,29 @@ function fallbackScanFiles(root, files) {
 
 function gitleaksAvailable() {
   const r = spawnSync('gitleaks', ['version'], { encoding: 'utf8' });
-  return r.status === 0 && !r.error;
+  if (r.error?.code === 'ENOENT') return false;
+  if (r.error || r.status !== 0) throw Error('gitleaks 版本检查失败');
+  return true;
 }
 
-// gitleaks 官方级联：命令取自上游 v8.19.0 命令对照（作者 zricethezav 官方 gist）：
-//   提交期暂存区 → gitleaks git --pre-commit --staged；全仓 → gitleaks directory <root>。
-//   配置挂 tools/guardrails/gitleaks.toml（官方 [extend] useDefault 模板）。
 function gitleaksScan(root, staged) {
   const work = mkdtempSync(path.join(tmpdir(), 'secret-scan-'));
   const report = path.join(work, 'report.json');
   try {
-    const args = staged
-      ? ['git', '--pre-commit', '--staged', '--exit-code', '0', '--config',
-        path.join(root, 'tools', 'guardrails', 'gitleaks.toml'),
-        '--report-format', 'json', '--report-path', report]
-      : ['directory', root, '--exit-code', '0', '--config',
-        path.join(root, 'tools', 'guardrails', 'gitleaks.toml'),
-        '--report-format', 'json', '--report-path', report];
+    const args = staged ? ['git', '--pre-commit', '--staged'] : ['directory', root];
+    args.push('--exit-code', '0', '--config', path.join(root, 'tools/guardrails/gitleaks.toml'),
+      '--report-format', 'json', '--report-path', report);
     const r = spawnSync('gitleaks', args, { cwd: root, encoding: 'utf8' });
-    if (r.error || !existsSync(report)) return { ok: false, findings: [] };
+    if (r.error || r.status !== 0) throw Error();
     const raw = JSON.parse(readFileSync(report, 'utf8'));
-    const findings = (Array.isArray(raw) ? raw : []).filter((f) => f && f.RuleID).map((f) => ({
-      rule: f.RuleID, file: posix(f.File || ''), line: f.StartLine || 0, secret: f.Secret || f.Match || '',
-    }));
-    return { ok: true, findings };
+    return raw.map(f => {
+      const secret = f.Secret || f.Match;
+      if (!f.RuleID || !f.File || !secret) throw Error();
+      const file = path.isAbsolute(f.File) ? path.relative(root, f.File) : f.File;
+      return { rule: f.RuleID, file: file.replaceAll('\\', '/'), line: f.StartLine || 0, secret };
+    });
   } catch {
-    return { ok: false, findings: [] };
+    throw Error('gitleaks 扫描失败或报告无效');
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
@@ -161,77 +170,125 @@ function fingerprint(f) {
   return `${f.rule}|${f.file}|${createHash('sha256').update(f.secret).digest('hex').slice(0, 16)}`;
 }
 
-function loadBaseline(baselinePath) {
+export function parseBaseline(text) {
   try {
-    const parsed = JSON.parse(readFileSync(baselinePath, 'utf8'));
-    if (parsed && parsed.version === 1 && parsed.entries) return parsed;
-  } catch { /* 首检或损坏：按空基线重建 */ }
-  return { version: 1, entries: {} };
+    const data = JSON.parse(text);
+    if (data.version === 1 && data.entries && typeof data.entries === 'object' && !Array.isArray(data.entries)) {
+      const valid = Object.entries(data.entries).every(([key, entry]) =>
+        typeof entry?.rule === 'string' && typeof entry.file === 'string'
+        && key.startsWith(entry.rule + '|' + entry.file + '|') && /\|[a-f0-9]{16}$/.test(key));
+      if (valid) return data;
+    }
+  } catch { /* 错误中可能有原文，统一脱敏 */ }
+  throw Error('基线格式错误，请复核后重试');
+}
+
+function history(root, findings) {
+  const files = new Set(findings.map(f => f.file));
+  if (!files.size) return { entries: {}, bodies: new Map() };
+  const result = spawnTrustedGit(root, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+  if (result.status === 1) return { entries: {}, bodies: new Map() };
+  if (result.status !== 0) throw Error('无法核对历史版本');
+  const hashes = new Map();
+  let entries = {};
+  for (const row of gitFiles(root, ['ls-tree', '-rz', result.stdout.trim()])) {
+    const tab = row.indexOf('\t');
+    const [, type, hash] = row.slice(0, tab).split(' ');
+    const file = row.slice(tab + 1);
+    if (type !== 'blob') continue;
+    if (file === BASELINE) entries = parseBaseline(execTrustedGit(root, ['cat-file', 'blob', hash])).entries;
+    if (files.has(file)) hashes.set(file, hash);
+  }
+  return { entries, bodies: readBlobs(root, hashes) };
+}
+
+function counts(findings) {
+  const result = new Map();
+  for (const finding of findings) {
+    const key = fingerprint(finding);
+    result.set(key, (result.get(key) || 0) + 1);
+  }
+  return result;
+}
+
+function scan() {
+  const root = path.resolve(process.argv[2] ?? '.');
+  const staged = process.argv.includes('--staged');
+  if (execTrustedGit(root, ['rev-parse', '--show-prefix']).trim()) throw Error('请指定 Git 工作树根目录');
+  const baselinePath = path.join(root, BASELINE);
+  const baseline = existsSync(baselinePath)
+    ? parseBaseline(readFileSync(baselinePath, 'utf8')) : { version: 1, entries: {} };
+  const pending = stagedFiles(root);
+  const disk = staged ? new Set() : diskFiles(root);
+  const external = gitleaksAvailable();
+  const blobs = external ? null : readBlobs(root, pending);
+  const indexHits = external ? gitleaksScan(root, true) : fallbackScanFiles(pending.keys(), file => blobs.get(file));
+  const findings = [...indexHits];
+  if (!staged) {
+    const workHits = external ? gitleaksScan(root, false) : fallbackScanFiles(disk, file => readDisk(root, file));
+    // 同一项在两版都出现时只计一次，单版内多次出现仍按实际次数核对。
+    const indexed = counts(indexHits);
+    for (const f of workHits) {
+      const key = fingerprint(f);
+      const left = indexed.get(key) || 0;
+      if (left) indexed.set(key, left - 1);
+      else findings.push(f);
+    }
+  }
+  const prior = history(root, findings);
+  const old = external ? new Map() : counts(fallbackScanFiles(prior.bodies.keys(), file => prior.bodies.get(file)));
+  let blockers = 0;
+  let warned = 0;
+  let added = 0;
+  for (const f of findings) {
+    const key = fingerprint(f);
+    const known = baseline.entries[key];
+    // gitleaks 暂存报告只含增量；全仓报告才允许抵扣已登记的历史出现次数。
+    if (external && !old.has(key)) {
+      const body = prior.bodies.get(f.file)?.toString('utf8') ?? '';
+      old.set(key, body.split(f.secret).length - 1);
+    }
+    const historical = old.get(key) > 0 && !(external && indexHits.includes(f));
+    if (historical) old.set(key, old.get(key) - 1);
+    if (external || BLOCKING_RULES.has(f.rule)) {
+      if (known && prior.entries[key] && historical) continue;
+      blockers++;
+      console.log('ERROR [' + f.rule + '] ' + f.file + ':' + f.line + ' 高置信命中，请修复或单独复核历史记录。');
+    } else if (!known) {
+      warned++;
+      console.log('WARNING [' + f.rule + '] ' + f.file + ':' + f.line + ' 疑似凭据，请复核。');
+      if (staged || historical) {
+        added++;
+        baseline.entries[key] = { rule: f.rule, file: f.file, line: f.line, absorbedAt: new Date().toISOString() };
+      }
+    }
+  }
+
+  const seen = counts(findings);
+  let dropped = 0;
+  for (const [key, entry] of Object.entries(baseline.entries)) {
+    // 外部引擎的暂存报告只有增量，无法证明未报告的历史项已经消失。
+    const deleted = pending.get(entry.file) === null;
+    const covered = (!external && pending.has(entry.file)) || disk.has(entry.file);
+    const sameEngine = external !== entry.rule.startsWith('FALLBACK-');
+    if (!seen.has(key) && (deleted || (covered && sameEngine))) {
+      delete baseline.entries[key];
+      dropped++;
+    }
+  }
+  if (!blockers && (added || dropped || !existsSync(baselinePath))) {
+    mkdirSync(path.dirname(baselinePath), { recursive: true });
+    writeFileSync(baselinePath, JSON.stringify(baseline, null, 2) + '\n');
+  }
+  console.log('[secret-scan] ' + (staged ? '暂存区' : '全仓') + '扫描（引擎：' + (external ? 'gitleaks' : 'fallback')
+    + '），新增疑似 ' + warned + '，阻断 ' + blockers + '，修复剔除 ' + dropped + '，基线存量 '
+    + Object.keys(baseline.entries).length + '。');
+  process.exitCode = blockers ? 1 : 0;
 }
 
 try {
-  const root = path.resolve(process.argv[2] ?? '.');
-  const staged = process.argv.includes('--staged');
-  const grDir = path.join(root, 'tools', 'guardrails');
-  mkdirSync(grDir, { recursive: true });
-  const baselinePath = path.join(grDir, 'secret-baseline.json');
-  const baseline = loadBaseline(baselinePath);
-
-  // 本运行覆盖的文件集合（非「有发现的文件」）——棘轮剔除的判定边界。
-  const listed = staged ? listStaged(root) : listAll(root);
-  if (listed === null) {
-    console.log(`[secret-scan] 无法列出${staged ? '暂存区' : '全仓'}文件（git 命令失败）——`
-      + '未验证不等于干净，按 fail-closed 阻断提交。修复 git 环境后重试；'
-      + '确需跳过用 git commit --no-verify 并在提交说明注明原因。');
-    process.exit(1);
-  }
-  const files = listed.map(posix).filter((f) => !SKIP_PATH.test(f));
-  const scope = new Set(files);
-
-  let findings = [];
-  let engine = 'fallback';
-  if (gitleaksAvailable()) {
-    const r = gitleaksScan(root, staged);
-    if (r.ok) { engine = 'gitleaks'; findings = r.findings; }
-    else console.log('[secret-scan] gitleaks 可用但扫描未产出报告（fail-open），改用内置正则兜底');
-  }
-  if (engine === 'fallback') findings = fallbackScanFiles(root, files);
-
-  // 阻断只在提交期（--staged）生效。gitleaks 官方规则集整体计为高置信。
-  const isBlockingRule = engine === 'gitleaks' ? () => true : (f) => BLOCKING_RULES.has(f.rule);
-  const fresh = findings.filter((f) => !baseline.entries[fingerprint(f)]);
-  const blockers = staged ? fresh.filter(isBlockingRule) : [];
-  const blockerSet = new Set(blockers);
-  const warned = fresh.filter((f) => !blockerSet.has(f));
-
-  for (const f of blockers) {
-    console.log(`ERROR [${f.rule}] ${f.file}:${f.line} 疑似高置信密钥/凭据——阻断提交。`
-      + '请修掉来源后重新提交（本项不吸收进基线，不存在「再提交一次即放行」）。');
-  }
-  for (const f of warned) {
-    console.log(`WARNING [${f.rule}] ${f.file}:${f.line} 疑似新增密钥/凭据（警告级：已吸收进基线，不阻断提交）`);
-    baseline.entries[fingerprint(f)] = {
-      rule: f.rule, file: f.file, line: f.line, absorbedAt: new Date().toISOString(),
-    };
-  }
-
-  // 棘轮只减不增：剔除本运行覆盖文件中已消失的条目（未覆盖文件一律不动）。
-  const seen = new Set(findings.map(fingerprint));
-  let dropped = 0;
-  for (const [key, entry] of Object.entries(baseline.entries)) {
-    if (scope.has(entry.file) && !seen.has(key)) { delete baseline.entries[key]; dropped += 1; }
-  }
-
-  if (warned.length > 0 || dropped > 0 || !existsSync(baselinePath)) {
-    writeFileSync(baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
-  }
-  console.log(`[secret-scan] ${staged ? '暂存区' : '全仓'}扫描（引擎：${engine}）：`
-    + `新增疑似 ${warned.length}（已警告并进基线），阻断 ${blockers.length}，修复剔除 ${dropped}，`
-    + `基线存量 ${Object.keys(baseline.entries).length}。`
-    + (blockers.length ? '退出码 1（高置信命中，阻断提交）。' : '退出码 0（无高置信命中）。'));
-  process.exitCode = blockers.length ? 1 : 0;
+  if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) scan();
 } catch (error) {
-  // 未验证不等于干净：扫描器自身异常同样阻断（原实现此处 fail-open 放行）。
-  console.log(`[secret-scan] 扫描器异常，未验证不等于干净，按 fail-closed 阻断提交：${error.message}`);
+  console.log('[secret-scan] 扫描器异常，检查未通过。' + (error.result ? 'Git 读取失败' : error.message));
   process.exitCode = 1;
 }

@@ -1,6 +1,6 @@
 {
   "schema": "feisheng-canonical-skill-catalog/v1",
-  "generatedAt": "2026-12-15T09:49:42.4316616Z",
+  "generatedAt": "2026-12-30T19:16:05.8621885Z",
   "owner": "skill-catalog",
   "projectEntry": "SKILL.md",
   "routeOwner": "governance/sliver-core/references/routes-index.md",
@@ -509,7 +509,7 @@
         "files": [
           {
             "path": "skills/product/design-brief-builder/SKILL.md",
-            "sha256": "ac96302b7054cd3ae0663dd694dc03b74dca93d7bb789d4986f5fe21a366fc52"
+            "sha256": "a56128b229630f2c6c195fd711e2662017f690466a552dfc9a74a1ebf83ddd95"
           },
           {
             "path": "skills/product/design-brief-builder/templates/design-brief-template.md",
@@ -639,7 +639,7 @@
         "files": [
           {
             "path": "skills/product/dev-builder/SKILL.md",
-            "sha256": "a3b536a6f85a4d33683111302931d14fd8d1732a6d7e41a63bd4f9764bd7c66b"
+            "sha256": "65d421129d40d7f6cabef6bf33e64034742fd96cb14b3f2453d4e5ee8a2457a6"
           },
           {
             "path": "skills/product/dev-builder/references/anti-rationalization.md",
@@ -647,7 +647,7 @@
           },
           {
             "path": "skills/product/dev-builder/references/development-rules.md",
-            "sha256": "9590b7609ecdf5cae0cff267d971ab414cdb6b8abf6b01daed5523ba6de1de48"
+            "sha256": "3c0a4b217774b2d0141521e790f87cb8a9d48fdb92840642ebd1528756c45502"
           },
           {
             "path": "skills/product/dev-builder/references/development-strategy.md",
@@ -667,23 +667,27 @@
           },
           {
             "path": "skills/product/dev-builder/references/phase-completion.md",
-            "sha256": "9fb4332a5e2980498d4e756a66a6e9f1deaa5ffdf6e08811c0857173baa78768"
+            "sha256": "71c7c7b6951f335ab915f3e39e95e040f71ec0e7ee703cf41702ea3ba9f87a16"
+          },
+          {
+            "path": "skills/product/dev-builder/references/project-checks.md",
+            "sha256": "cea249cb66f850fe0c4e322383209e6202e9d602da5448270b50682ada25f275"
           },
           {
             "path": "skills/product/dev-builder/references/ui-token-component-reuse.md",
-            "sha256": "87467fb6e69fa06895d28f0cca12096bc28923d4d11e0afe1809ebf6928e7116"
+            "sha256": "b2a8b845488ca5b6656c9210c73108528af52d9bebb8177ed74d2752bf81bf6f"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-continuous-development.md",
-            "sha256": "d37da7c6dffc2bb63538c86b401f98c3f252a156b46a1f04b723a686462129a0"
+            "sha256": "06695d9086a0cf3e63f637b28786837653c8e44128fa40f47a50c2dfedd6cbfe"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-initialization.md",
-            "sha256": "2a867f9b5b9ddc5c921e4600f6b30ce0e82a5d99e6ef311580190a7fb9e87e78"
+            "sha256": "cec21a94ce1a31f54bb6d166fbe7fb56aee8e50020cfce378f8293042f4045a4"
           },
           {
             "path": "skills/product/dev-builder/references/workflow-pilot.md",
-            "sha256": "9e9ea0cfa4f49533b1f3277775d556e7c918f61d89006ae444b1e1cfbfdae112"
+            "sha256": "12588a1ff680d68cdc41f9dde1a008df87854cd4d840d46eb5797e8ce288c5a4"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/_shared-ui/src/shared/ui/button.tsx.template",
@@ -747,7 +751,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/_gitignore.template",
-            "sha256": "bead60c938bbb7159cb8fd2b301c7ffa6f7328d80d1cd98ce9910f6c20bca8af"
+            "sha256": "05cce3211ac0fdadc7e0497c0fd4f6c541a6ec9ee98dba19f5799832fea106c7"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/package-lock.json.template",
@@ -755,7 +759,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/package.json.template",
-            "sha256": "acc386c34ae876c9d0585d34946d09107b318a438bfbbc76c92d9e7ae92a9fe1"
+            "sha256": "454807011b3ae71a853255c9644ad84596e144facdc728e75cc9dbdc8d9c8d9d"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/cli-feature-first/src/index.mjs.template",
@@ -763,7 +767,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/_gitignore.template",
-            "sha256": "905a13d449edae19be24dff2dfd48ad0bed9c711413c3c0d4b43be3da15b8bbb"
+            "sha256": "19debc64b0ca26d022b9f1b5acbb7841e5e7915e4531f77eca3fc3b4eb2318b3"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/electron/main.ts.template",
@@ -779,7 +783,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/package.json.template",
-            "sha256": "12241bea5fd554244d33e2845d666f6d286de065db68570903f71c5c4c006803"
+            "sha256": "d99f4c2f53acaa70f32f60aee4b76be67355d87eb623c01d4177d74f53029ef5"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/electron-next-feature-first/scripts/dev-electron.mjs.template",
@@ -819,7 +823,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/_gitignore.template",
-            "sha256": "905a13d449edae19be24dff2dfd48ad0bed9c711413c3c0d4b43be3da15b8bbb"
+            "sha256": "19debc64b0ca26d022b9f1b5acbb7841e5e7915e4531f77eca3fc3b4eb2318b3"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/package-lock.json.template",
@@ -827,7 +831,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/package.json.template",
-            "sha256": "67d867da27e3f8e6722bbd9b85fe8b005083c1739ec5ae2b9654dbc39fa6511c"
+            "sha256": "1d9aaf8df3163c71c9a96538dab17d7d9dcfb178cafd152144536e87f878fad0"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/next-feature-first/src/app/layout.tsx.template",
@@ -859,7 +863,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/_gitignore.template",
-            "sha256": "e50b9195e8f67d8a5eb2221637b604487c861cbb83b6b6b1c06e104001bcdb11"
+            "sha256": "dc7935951cbc79c97f705bb4285db9642de7ccde96fee1f98d66a1c51bdc5c6a"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/index.html.template",
@@ -871,7 +875,7 @@
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/package.json.template",
-            "sha256": "2446b6857d2017ba9113c5e5640c12af71162c94aa171c8884b7ae1fe03dd25f"
+            "sha256": "0405dd204bcfedcc8acc77e8e753767711d123f6932e8ef1837b3bd2a79e82e2"
           },
           {
             "path": "skills/product/dev-builder/templates/project-scaffolds/vite-feature-first/src/core/config/app-config.ts.template",
@@ -906,16 +910,28 @@
             "sha256": "c3667a1f1b18309e75e17a81a9393fa486daa2fc03549c643c4d472960c8c7eb"
           },
           {
+            "path": "skills/product/dev-builder/tools/check-project-rules.mjs",
+            "sha256": "6a79546ef4c0367a8b4b92bfe6ca958eeefde938f3be6fc622a7d6a648022de0"
+          },
+          {
+            "path": "skills/product/dev-builder/tools/project-modules.mjs",
+            "sha256": "a22ec2fe07a929fb940c44dc8db5008fbc6e533e711b9f854e3997dd75086570"
+          },
+          {
+            "path": "skills/product/dev-builder/tools/project-rules.mjs",
+            "sha256": "b929ee0e3ea94e952791d4588fad44e7c59398e495b22a0be2fd923f73839efc"
+          },
+          {
             "path": "skills/product/dev-builder/tools/workflow.mjs",
-            "sha256": "814be340fae59345b2623a1368d91eff9d984a842d763f0d8c9ff62f20013089"
+            "sha256": "ece084ecacbbb0b1be5f4a6eff023f24a00b759b1bc01c8667814b7b44e3f1b6"
           },
           {
             "path": "skills/product/dev-builder/tools/workflow_events.mjs",
-            "sha256": "5393f279d3c71fca6ff13e8b7c5b8f758924f3436271462d13ae8a75cfca5c3c"
+            "sha256": "79f11b7f0fab8e70321cd3a165b3f530c0ac9ba450e17c100701dccb41669af4"
           },
           {
             "path": "skills/product/dev-builder/tools/workflow_truth.py",
-            "sha256": "e39b05bf61f69f8346c1632a1fbc5c02ac8e3b0669efbccaf290d171a27b5e7d"
+            "sha256": "17182a6c20db88853837c852cb5cbc86410b0d55305c0ec23ecdba5278e27a6a"
           }
         ],
         "excluded": []
@@ -941,7 +957,7 @@
         "files": [
           {
             "path": "skills/product/dev-planner/SKILL.md",
-            "sha256": "def2cb52fe9fa17319f7047765dc69dc898275213c2eac3c274e9b7a98b96664"
+            "sha256": "82f54e6582af97991beeec3fc9ccf3c0e58033d8c6f7aaebb64eee6ded19da5d"
           },
           {
             "path": "skills/product/dev-planner/references/analysis-dimensions.md",
@@ -1203,7 +1219,7 @@
           },
           {
             "path": "skills/event/experience-elevator/tools/init-target-runtime.mjs",
-            "sha256": "e7288f533dfafd91281c067b3ebee710fca652686d9afb8239cd190f4b6725a6"
+            "sha256": "76cd98a4e9be0a051094a5cf34a8da34e31fea3a3f63915bd31929b749b76411"
           },
           {
             "path": "skills/event/experience-elevator/tools/safe-target-fs.mjs",
@@ -1394,7 +1410,7 @@
           },
           {
             "path": "skills/product/hotspot-governor/tools/guardrail-addon.mjs",
-            "sha256": "bc04023083248e02ee761b224c270abe3528b43a5ad6112a2ccc6315a71c10b6"
+            "sha256": "685626a3bd529f799448c65d6fe47af6aaa2d4c681e11a86ed9c986041ea0c6d"
           },
           {
             "path": "skills/product/hotspot-governor/tools/hotspot-files.mjs",
@@ -1430,7 +1446,7 @@
           },
           {
             "path": "skills/product/hotspot-governor/tools/install-hotspot-gate.mjs",
-            "sha256": "924b1495c35beb3e80b74bc932ede26036058c7a586a78d0a7683481edc56634"
+            "sha256": "eb3b694c52e617989c3e16f06ba72f60f1b4e64830fabb1d104e7e4aa2cb00a3"
           },
           {
             "path": "skills/product/hotspot-governor/tools/safe-target-fs.mjs",
@@ -1438,7 +1454,7 @@
           },
           {
             "path": "skills/product/hotspot-governor/tools/secret-scan.mjs",
-            "sha256": "23c768a9b812c9315b6389db3cd4bb3e9dd4326ec3cc35f734f76e15567020fd"
+            "sha256": "251411be3262ad7cbba2c2a68ef1cf4fc1bbc9c3cbccd6a4564e33188a6f4d75"
           },
           {
             "path": "skills/product/hotspot-governor/tools/templates/gitleaks.toml",
@@ -1715,7 +1731,7 @@
         "files": [
           {
             "path": "skills/product/product-spec-builder/SKILL.md",
-            "sha256": "cb4d670cf043e1f78ce37227e58a375f0c76d3d30d8a47159caa490a935efb9c"
+            "sha256": "1bb7f0fff00b1600e352f176c509a6e5ebe1c7613b342dccefef3080c65dbb11"
           },
           {
             "path": "skills/product/product-spec-builder/references/conversation-strategy.md",
@@ -1747,7 +1763,7 @@
           },
           {
             "path": "skills/product/product-spec-builder/references/workflow-zero-to-one.md",
-            "sha256": "5452523428c899b53b734e8a8857680bccac17cb99004a55c7aceb533b927f31"
+            "sha256": "d376b5357a5134ebd042d7562cc65e873af12fae7d1dca10d53c81c8eeeab092"
           },
           {
             "path": "skills/product/product-spec-builder/templates/changelog-template.md",
@@ -1850,7 +1866,7 @@
         "files": [
           {
             "path": "skills/product/release-builder/SKILL.md",
-            "sha256": "adae2cc111239c72b774a96cf7478085dcd55c37994440825d4e1d80e66413cc"
+            "sha256": "a2436f2a3498c74628ecc1bbd279262b5c1144de52557d3538b26666bee13690"
           }
         ],
         "excluded": []
@@ -1876,7 +1892,7 @@
         "files": [
           {
             "path": "skills/product/requirements-test-designer/SKILL.md",
-            "sha256": "b2045dec4c14e859f938ed6779261954806fb776a9a767126900f759af09824c"
+            "sha256": "543deffbb7708ea8ec359324707a33d5f41c44798d0e6bd104b57c0407308676"
           },
           {
             "path": "skills/product/requirements-test-designer/references/api-contract-checklist.md",
@@ -1892,7 +1908,7 @@
           },
           {
             "path": "skills/product/requirements-test-designer/references/domain-risk-catalog.md",
-            "sha256": "635fa67f453ee1fceb7443a9ee584b332d04290dae2015268679737d005d6c0e"
+            "sha256": "34f4b92a002d1e8efe957a81662e9e8a9b243309db417e59b0307228ce156c81"
           },
           {
             "path": "skills/product/requirements-test-designer/references/id-and-traceability.md",
@@ -1924,7 +1940,7 @@
           },
           {
             "path": "skills/product/requirements-test-designer/scripts/simulate-production-suite.mjs",
-            "sha256": "477461083404c6dcf6f74a0a45e70ba5e2f7e3a92975f335851de82b03825981"
+            "sha256": "90c1852eacd6d8912ccaccb8273ad8798f2d2d5728024fec967e17f85de44346"
           },
           {
             "path": "skills/product/requirements-test-designer/scripts/validate-test-suite.mjs",
@@ -3045,7 +3061,7 @@
         "files": [
           {
             "path": "skills/product/ui-system-guardian/SKILL.md",
-            "sha256": "48fe648053f4107dd9dae1aa93023f7444089a1d97967de64e9c8ff5fa442e26"
+            "sha256": "3552bccd8df04879c8116abcfd5ff8a83a798ce37dc12dc2a60c35c6648c1435"
           },
           {
             "path": "skills/product/ui-system-guardian/references/audit-rules.md",

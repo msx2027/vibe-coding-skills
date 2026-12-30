@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import "./test-workflow.mjs";
+import { booking, project, event, records, dir, tool, env } from "./test-workflow.mjs";
 
 // 检查真正给宿主读取的规则，防止模板或恢复入口把旧指令带回来。
 const root = new URL("../", import.meta.url);
@@ -13,6 +13,30 @@ const planner = "skills/product/dev-planner/";
 const builder = "skills/product/dev-builder/";
 const execution = read(builder + "references/workflow-continuous-development.md");
 const closure = read(builder + "references/phase-completion.md");
+
+test("工程决策和证据复用在统一入口与两个生成入口一致", async () => {
+  const { renderBody } = await import("../skills/event/experience-elevator/tools/init-target-runtime.mjs");
+  const entries = ["AGENTS.md", "CLAUDE.md"].map(file =>
+    renderBody({ file, runtime: file === "AGENTS.md" ? "Codex" : "Claude", entry: file }, import.meta.dirname + "/.."));
+  for (const body of [read("SKILL.md"), ...entries]) {
+    assert.match(body, /授权内.*可逆.*模块边界.*成本.*权限.*数据.*用户决定/);
+    assert.doesNotMatch(body, /模块边界、(?:是否)?全量上线.*由人拍板/);
+    const evidence = /同版、同范围、强度足够且可追溯的证据可复用.*变化时复验受影响项，影响不明重验全部适用项/;
+    assert.match(body, evidence);
+    assert.doesNotMatch(body.replace("强度足够且可追溯", "有记录"), evidence);
+    const regression = /行为变更须有本轮失败、通过与回归证据，阶段交付在最终版本做集成验证和完整回归/;
+    assert.match(body, regression);
+    assert.doesNotMatch(body.replace("做集成验证和完整回归", "免除完整回归"), regression);
+  }
+});
+
+test("危险边界按实际路径升级并保留不确定性保护", () => {
+  const rule = read(builder + "SKILL.md");
+  const trigger = /可信失败与实际影响路径，单凭文件名、关键词或只读查阅不升级。实际改动下列边界直接升级/;
+  assert.match(rule, trigger);
+  assert.doesNotMatch(rule.replace("单凭文件名、关键词或只读查阅不升级", "只要出现关键词就升级"), trigger);
+  assert.match(rule, /规则.*影响面无法可靠判断.*Hazard Task Packet/);
+});
 
 test("代码检索顺序由统一入口约定，六个技能沿用同一规则", () => {
   const entry = read("SKILL.md");
@@ -453,6 +477,77 @@ test("项目导航只要求本阶段到期项，旧项目沿用已确认路径",
   assert.ok(!read(spec + "references/startup-check.md").includes("必须迁移"));
 });
 
+test("启动盘点只查开发日志保护与文件状态，不能推断授权或读取正文", t => {
+  const b = booking(t, false);
+  function inspect() {
+    const result = spawnSync(process.execPath, [
+      join(import.meta.dirname, "../scripts/check-project-startup.mjs"),
+      b.cwd, "--host", "none",
+    ], { env, encoding: "utf8" });
+    assert.equal(result.status, 1, result.stderr);
+    assert.doesNotMatch(result.stdout, /预约范围/);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.workflow.authorization, "UNVERIFIED");
+    return report;
+  }
+  assert.equal(inspect().workflow.reason, "not-ignored");
+  assert.ok(!existsSync(b.file(dir)));
+  b.put(".gitignore", "/" + dir + "/\n");
+  assert.equal(inspect().workflow.status, "EMPTY");
+  b.put(dir + "/state.json", "{}");
+  assert.equal(inspect().workflow.reason, "missing-log");
+  b.put(dir + "/log.md", "预约范围");
+  assert.equal(inspect().workflow.status, "PRESENT");
+  b.put(dir + "/transaction.json", "预约范围");
+  assert.equal(inspect().workflow.status, "INTERRUPTED");
+  b.git("add", "-f", dir + "/log.md");
+  assert.equal(inspect().workflow.reason, "tracked");
+});
+
+test("开发日志从需求确认接入，持续开发与收口核对缺口", () => {
+  const init = read(builder + "references/workflow-initialization.md");
+  const spec = read("skills/product/product-spec-builder/references/workflow-zero-to-one.md");
+  const pilot = read(builder + "references/workflow-pilot.md");
+  assert.ok(init.split("## 新建骨架")[0].includes("开发日志"));
+  assert.match(read("skills/product/design-brief-builder/SKILL.md"), /开发日志.*includeDesign.*designBrief/);
+  assert.match(spec.split("读回到期项和索引")[1], /开发日志.*decision/);
+  assert.match(pilot.split("## 本地记录与续做试点")[1], /正式需求.*productSpec.*decision.*change/);
+  assert.match(execution.split("首次执行或恢复时")[1].slice(0, 500), /开发日志.*resume/);
+  assert.match(execution.split("每完成一个关键 checkpoint")[1].slice(0, 450), /record.*report.*handoff/);
+  assert.match(closure.split("[Phase 完成度判断]").at(-1), /开发日志.*缺口.*验收/);
+});
+
+test("所有适用平台在首个业务功能前验证运行日志，接管与交付有复验", () => {
+  const init = read(builder + "references/workflow-initialization.md");
+  const plan = read(planner + "SKILL.md");
+  assert.match(read("SKILL.md").split("\n").find(line => line.includes("运行日志")) ?? "", /骨架.*首个业务功能前/);
+  assert.match(plan.split("[旧项目接手]").at(-1).slice(0, 900), /运行日志.*定位/);
+  assert.match(plan, /技术选型.*运行日志.*脱敏/);
+  const gate = init.split("## 新建骨架")[1].split("[Phase 1 开发]")[0];
+  assert.match(gate, /运行日志.*所有适用平台.*首个业务功能前/);
+  assert.match(gate, /正常.*可控失败.*脱敏.*未验证/);
+  assert.match(gate, /Web.*Desktop.*CLI.*Backend/);
+  assert.match(execution, /运行日志.*复验/);
+  assert.match(closure, /运行日志.*定位/);
+  assert.match(read("skills/product/release-builder/SKILL.md"), /运行日志.*容量.*脱敏/);
+});
+
+test("项目接入盘点早于需求写入和骨架，续做与远端变化再查", () => {
+  const entry = read("SKILL.md");
+  assert.match(entry, /项目根.*需求.*恢复开发.*check-project-startup\.mjs/);
+  const init = read(builder + "references/workflow-initialization.md");
+  const spec = read("skills/product/product-spec-builder/references/workflow-zero-to-one.md");
+  assert.ok(spec.includes("项目接入盘点") && spec.indexOf("项目接入盘点") < spec.indexOf("首次建立"));
+  assert.match(execution, /恢复开发.*项目接入盘点/);
+  assert.match(read(builder + "SKILL.md"), /依赖检测前.*项目接入盘点/);
+  assert.ok(init.includes("--local-only") && init.indexOf("--local-only") < init.indexOf("[项目搭建阶段]"));
+  assert.match(init, /脚手架生成后.*复查/);
+  assert.match(init, /关联或变更远端后.*首次推送前.*Semgrep/);
+  assert.match(init, /-HostAdapter.*-Check/);
+  assert.match(init, /experienceGovernance.*台账/);
+  assert.doesNotMatch(init + read(builder + "references/development-rules.md"), /git config core\.hooksPath \.githooks|首次 commit \+ push/);
+});
+
 test("共享包的实际初始化入口先预演再授权写入并核对", () => {
   const tool = "skills/event/experience-elevator/tools/init-target-runtime.mjs";
   assert.ok(read(tool).includes("validateSkillsRoot"));
@@ -594,4 +689,187 @@ test("仅替换名称的需求与设计示例仍须填写项目内容", () => {
     const text = read(dir + role + ".md.template").replaceAll("__PROJECT_TITLE__", "预约");
     assert.ok(text.includes("待填写"), role);
   }
+});
+
+test("项目反向进化仅在用户要求时深查，轻量记录和阶段提示沿用现有权限", () => {
+  const entry = read("SKILL.md");
+  const guide = read(builder + "references/workflow-pilot.md");
+  assert.match(entry, /日常.*已有.*真实故障.*用户纠偏.*返工/);
+  assert.match(entry, /用户明确要求.*深度复盘.*workflow-pilot\.md/);
+  assert.match(closure, /阶段提示.*本阶段.*证据.*一句.*继续/);
+  assert.match(closure, /预期红测.*需求变化.*重复/);
+  assert.match(guide, /history --read-only/);
+  assert.match(guide, /提交.*验收.*用户纠偏.*废弃决策/);
+  assert.match(guide, /新增.*补强.*合并.*删除.*项目专属/);
+  assert.match(guide, /逐项批准.*验证/);
+});
+
+function historyOf(b, ...flags) {
+  const result = spawnSync(process.execPath, [tool, b.cwd, "history", ...flags], {
+    cwd: b.cwd, env, input: "{}", encoding: "utf8",
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+}
+
+test("深度复盘只读检索未开试点的历史，线索不含标题、不计为故障", t => {
+  const b = booking(t, false);
+  assert.equal(historyOf(b).reason, "disabled");
+  assert.equal(historyOf(b, "--pilot").reason, "disabled");
+  assert.equal(historyOf(b, "--read-only").reason, "no-commits");
+  const commit = title => {
+    b.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+      "-c", "commit.gpgSign=false", "commit", "--allow-empty", "-qm", title);
+    return b.git("rev-parse", "HEAD");
+  };
+  const fix = commit("修复重开后漏计用量并复验回退，内部备注不可带出");
+  commit("新增预约入口");
+  commit("允许用户取消预约或撤回消息");
+  const revert = commit("Revert \"撤回旧流程\"");
+  const latest = commit("fix(ui): align cards");
+  const result = historyOf(b, "--read-only");
+  assert.deepEqual(result, {
+    status: "read-only", head: latest, scanned: 5, truncated: false, shallow: false,
+    leads: [{ commit: latest, kind: "fix" }, { commit: revert, kind: "decision" }, { commit: fix, kind: "fix" }],
+  });
+  assert.ok(!existsSync(b.file(dir)));
+  assert.equal(b.run("record").reason, "not-ignored");
+});
+
+test("深度复盘在搬迁后独立读取提交，不认领旧工作区回执", t => {
+  const b = project(t);
+  const { record, read } = records(b);
+  record(event(1, "checkpoint", "devPlan:2"));
+  const archive = booking(t);
+  archive.put(dir + "/log.md", read("log.md"));
+  archive.put(dir + "/state.json", read("state.json"));
+  archive.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+    "-c", "commit.gpgSign=false", "commit", "--allow-empty", "-qm", "退役旧调度");
+  const result = historyOf(archive, "--read-only");
+  assert.deepEqual(result.leads, [{ commit: archive.git("rev-parse", "HEAD"), kind: "decision" }]);
+  const current = archive.run("review");
+  assert.ok(current.state.gaps.includes("workspace-mismatch"));
+  assert.deepEqual(current.review.events, []);
+  for (const file of ["state.json", "log.md"]) {
+    assert.equal(readFileSync(archive.file(dir + "/" + file), "utf8"), read(file));
+  }
+});
+
+test("多人分工从新用户首个任务核对接手人，单人场景跳过", () => {
+  const spec = read("skills/product/product-spec-builder/SKILL.md");
+  const gate = spec.split("**需求澄清门**")[1].split("**开工前架构地基路由**")[0];
+  assert.match(gate, /产品.*多人分工.*新用户.*第一件任务/);
+  assert.match(gate, /初始.*谁.*谁执行.*没人接手.*怎么办/);
+  assert.match(gate, /不得默认.*用户接手/);
+  assert.match(gate, /已有答案只核对.*单人场景跳过/);
+});
+
+test("局部撤销只影响对应条款，交接沿用有效决定", () => {
+  const consent = read("SKILL.md").split("## 一页纸与授权")[1].split("## 开发纪律")[0];
+  assert.match(consent, /沿用.*前.*逐条核对.*确认依据.*适用范围/);
+  assert.match(consent, /后续.*已确认.*撤销或替代.*具体条款/);
+  assert.match(consent, /只更新.*受影响.*保留.*仍有效/);
+  assert.match(consent, /交接.*沿用.*核实.*有效/);
+  assert.doesNotMatch(consent, /换阶段沿用原决定/);
+});
+
+test("自动检查启用前通过实际入口核验拦截、放行与历史误判", () => {
+  assert.match(read(builder + "SKILL.md"), /development-rules\.md.*配置门禁/);
+  const rules = read(builder + "references/development-rules.md");
+  const gate = rules.split("[最小自动门禁]")[1].split("以下检查在 commit 前")[0];
+  assert.match(gate, /新增或变更.*启用前.*同一版本.*实际入口/);
+  assert.match(gate, /违规样本.*拦截.*合规样本.*放行/);
+  assert.match(gate, /历史误判样本.*按.*预期.*复验.*没有.*不适用/);
+  assert.match(gate, /记录.*预期.*实际结果/);
+  assert.match(gate, /未验证.*不符.*暂停启用.*保留原有保护/);
+});
+
+function riskScenario(topic) {
+  const designer = "skills/product/requirements-test-designer/";
+  const route = read("SKILL.md").split("\n").find(line => line.includes(designer + "SKILL.md"));
+  assert.ok(route?.includes(topic) && route.includes("仅在"), topic + " 缺少按需入口");
+  const skill = read(designer + "SKILL.md");
+  const table = skill.split("[按需加载 references]\n")[1];
+  const rule = table.split("\n").find(line => line.includes("| `references/domain-risk-catalog.md` |"));
+  assert.ok(rule?.includes(topic), topic + " 未列入按需加载表");
+  assert.match(skill, /按需加载 references.*读取 `references\/domain-risk-catalog\.md`/);
+  assert.match(skill, /隔离环境.*模拟数据.*真实扣费或生产操作.*明确授权/);
+  const catalog = read(designer + "references/domain-risk-catalog.md");
+  const section = catalog.split("[首个可体验节点]")[1].split("[高风险模糊输入兜底]")[0];
+  return section.split("\n").find(line => line.includes(topic)) ?? "";
+}
+
+test("模型重试逐次核账", () => {
+  const scenario = riskScenario("AI 用量与费用核账");
+  assert.match(scenario, /操作.*每次请求.*原始用量.*重试.*计入/);
+  assert.match(scenario, /重复上报.*只计一次.*其他任务/);
+  assert.match(scenario, /实扣.*估算.*缺报.*未知.*零/);
+});
+
+test("重启切换任务后隔离迟到回复", () => {
+  const scenario = riskScenario("异步任务恢复");
+  assert.match(scenario, /已执行.*确认.*重启.*原任务.*执行轮次.*未知.*不重发/);
+  assert.match(scenario, /切换任务.*迟到.*重复.*乱序/);
+  assert.match(scenario, /只生效一次.*终态.*不回退.*新任务.*不受影响/);
+});
+
+test("隔离恢复后能继续办理业务", () => {
+  const scenario = riskScenario("备份恢复");
+  assert.match(scenario, /隔离.*恢复点.*记录.*附件.*历史.*继续/);
+  assert.match(scenario, /损坏.*缺件.*中断.*原数据.*残缺.*不触发/);
+  assert.match(scenario, /重复恢复.*不重复/);
+});
+
+test("增加开发项前自查职责缺口与替代方案", () => {
+  const entry = read("SKILL.md");
+  assert.match(entry, /新增开发项前.*自查.*谁负责.*缺什么.*换.*工具.*验收/);
+  assert.match(entry, /已有能力.*满足.*直接复用.*只补.*缺口/);
+  assert.match(entry, /指定工具.*授权.*接口.*限制.*相关环节/);
+  assert.match(read(planner + "SKILL.md"), /依赖正序原则.*职责三问.*用户路径.*验收/);
+});
+
+test("重开任务按证据增量复查调研", () => {
+  const research = read("SKILL.md").split("\n").find(line => line.includes("调研复查")) ?? "";
+  assert.match(research, /重开.*换人.*同一任务.*范围.*来源.*版本.*证据/);
+  assert.match(research, /仍适用.*沿用.*出处.*只补查.*受影响/);
+  assert.match(research, /接口.*实现.*测试.*许可.*不明.*补查/);
+  assert.match(research, /首次.*强制.*调研.*项目要求/);
+});
+
+test("新增防护需要风险依据并验证正常路径", () => {
+  const rules = read(builder + "references/development-rules.md");
+  const checks = rules.split("[扩展性与可维护性]")[1].split("[质量门槛]")[0];
+  assert.match(checks, /新增.*限制.*已确认.*风险.*损失.*已有保护.*缺口/);
+  assert.match(checks, /最小.*正常路径.*合法.*误拦.*失败.*恢复/);
+  assert.match(checks, /必要.*保护.*保留/);
+  assert.match(read(builder + "SKILL.md"), /development-rules\.md.*扩展性与可维护性/);
+});
+
+test("多平台按约定阶段逐端验收并限制交付结论", () => {
+  const plan = read(planner + "SKILL.md");
+  assert.match(plan, /多平台.*约定.*节点.*目标平台.*后续.*待验/);
+  assert.match(closure, /多平台.*逐平台.*版本.*环境.*真实入口.*失败恢复.*证据/);
+  assert.match(closure, /未实测.*未验证.*单端.*其他平台/);
+  const release = read("skills/product/release-builder/SKILL.md");
+  const decision = release.split("第六步：交付判定]")[1].split("第七步：")[0];
+  assert.match(decision, /本次.*目标平台.*逐项.*未验证.*暂缓/);
+  assert.match(decision, /共同交付.*全部.*分批.*已通过.*获授权/);
+  assert.match(decision, /同批.*共同交付.*全部.*禁止自行拆批/);
+});
+
+test("项目专项检查按约定启用，初始化和开发入口均按实际能力报告", () => {
+  for (const file of ["SKILL.md", builder + "references/development-rules.md",
+    builder + "references/ui-token-component-reuse.md", "skills/product/ui-system-guardian/SKILL.md"]) {
+    assert.ok(read(file).includes("project-checks.md"), file);
+  }
+  const guide = read(builder + "references/project-checks.md");
+  assert.match(guide, /--suggest/);
+  assert.match(guide, /--staged --new-only/);
+  assert.match(guide, /同版.*违规.*合规.*误判/);
+  assert.match(guide, /授权.*启用/);
+  assert.match(guide, /其他技术栈.*已有.*未验证/);
+  const generator = read("skills/event/experience-elevator/tools/init-target-runtime.mjs");
+  assert.doesNotMatch(generator, /循环依赖以热点扫描器为准/);
+  assert.match(generator, /循环依赖.*项目.*未验证/);
 });

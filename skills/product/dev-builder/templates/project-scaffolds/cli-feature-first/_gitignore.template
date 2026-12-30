@@ -4,3 +4,5 @@ dist/
 .env.*
 !.env.example
 npm-debug.log*
+/.claude/feedback/
+/.vibe-coding-skills/vibe-hook-state/

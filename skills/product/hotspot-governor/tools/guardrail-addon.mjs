@@ -1,34 +1,19 @@
-// 密钥泄漏护栏加购 · 安装器侧供给/卸载模块（2026-09-19 批 C）。
-// 由 install-hotspot-gate.mjs import 调用：同一入口、同一 owner、幂等标记段内追加，
-// 不新增第二个安装器。上游模板在 ./templates/（零自研，来源与锁定值见模板文件头）。
-//
-// 降级矩阵（tasks/20260919-v2-hardening-implementation.md 批 C「C2 降级矩阵」）：
-//   非 git 仓库       → 沿 hotspot 先例拒绝安装（主入口已挡，本模块不重复）；
-//   git 仓库无远端    → 本地 pre-commit 层足够；CI 模板仍写入但不激活（semgrep-ci.yml.disabled）；
-//   非 Node 栈        → 裸 .git/hooks 受控标记段接线，不走 Husky（本模块永不设置 core.hooksPath；
-//                       若项目已有 core.hooksPath——hotspot 的 tools/githooks、Husky 或用户自设——
-//                       则写入实际生效的钩子文件，绝不写入 git 不会执行的死钩子文件）；
-//   已装 hotspot 门禁 → 合并装配路径下 core.hooksPath 已由主门禁指到 tools/githooks，
-//                       加购追加到同一钩子文件的同一标记段风格内；重跑幂等零改动跳过。
-//
-// 卸载（--uninstall）：只移除本加购写入段（钩子标记段 / tools/guardrails/ 内本加购点名文件 /
-//   本加购激活的 CI 工作流）；目录内有用户自有文件时保留目录不整删（本地适配神圣）。
-//   不动 hotspot 主门禁（模块、棘轮段、core.hooksPath 配置）与用户自有 hook/CI。
-import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+// 安装、盘点与卸载共用 Git 实际生效路径。只接管本安装器生成的完整钩子。
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { assertSafeTargetRoot, inspectTargetFile } from './safe-target-fs.mjs';
+import { stagedFiles } from './hotspot-git.mjs';
+import { resolveTrustedExecutable, spawnTrustedGit } from './trusted-git.mjs';
 
-export const HOOK_MARKER = 'guardrail-secret-wired';
-const CI_MARKER = 'guardrail-semgrep-ci';
-const RUNNER_FILES = ['secret-scan.mjs'];
-// 常驻投放：执行器 + gitleaks 官方模板。semgrep-ci.yml 只落一处：激活态在
-// .github/workflows/semgrep.yml，未激活态在 tools/guardrails/semgrep-ci.yml.disabled。
-const TEMPLATE_FILES = ['gitleaks.toml'];
-// tools/guardrails/ 内本加购可能写入的全部文件（点名卸载用，不整删目录）：执行器、官方模板、
-// 未激活 CI 副本、首检基线。
-const GUARDRAIL_DIR_FILES = [...RUNNER_FILES, ...TEMPLATE_FILES, 'semgrep-ci.yml.disabled', 'secret-baseline.json'];
+// 兼容旧安装器的完整段，用户修改过的内容留给项目自行整合。
+const OLD_STRUCTURE = `# --- 结构热区棘轮（install-hotspot-gate 接线，标记：hotspot-gate-wired）---
+hsroot="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 1
+if command -v node >/dev/null 2>&1; then
+  node "$hsroot/tools/check-hotspots.mjs" "$hsroot" --strict --staged || exit 1
+fi
+`;
 
-const HOOK_SEGMENT = `# --- 密钥泄漏护栏加购（install-hotspot-gate 接线，标记：${HOOK_MARKER}）---
+const OLD_SECRET = `# --- 密钥泄漏护栏加购（install-hotspot-gate 接线，标记：guardrail-secret-wired）---
 grroot="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 if command -v node >/dev/null 2>&1; then
   node "$grroot/tools/guardrails/secret-scan.mjs" "$grroot" --staged || {
@@ -39,181 +24,226 @@ if command -v node >/dev/null 2>&1; then
 fi
 `;
 
-// 2026-09-19 批 C 首发的恒警告段（`|| true`，fail-open）。marker 与新版相同——只按
-// 「已含 marker 就跳过」会让存量安装永远停在旧语义，故 wireHook 识别到此整段时原位
-// 重写为新段（用户手改过的旧段不含此整段文本，自然保留，符合本地适配神圣）。
-const HOOK_SEGMENT_LEGACY = `# --- 密钥泄漏护栏加购（install-hotspot-gate 接线，标记：${HOOK_MARKER}）---
+const INITIAL_SECRET = `# --- 密钥泄漏护栏加购（install-hotspot-gate 接线，标记：guardrail-secret-wired）---
 grroot="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 if command -v node >/dev/null 2>&1; then
   node "$grroot/tools/guardrails/secret-scan.mjs" "$grroot" --staged || true
 fi
 `;
 
-function git(target, args) {
-  const r = spawnSync('git', args, { cwd: target, encoding: 'utf8' });
-  return r.status === 0 ? String(r.stdout || '').trim() : null;
+const OLD_DOC = `
+# 文档命名与归位治理（vibe-coding-skills init-doc-governance 接线）
+if command -v node >/dev/null 2>&1; then
+  doc_root="$(git rev-parse --show-toplevel 2>/dev/null)" && \\
+    node "$doc_root/tools/check-doc-governance.mjs" --root "$doc_root" || exit 1
+else
+  echo "警告：未找到 node，跳过文档命名与归位治理检查。" >&2
+fi
+`;
+const OLD_CALIBER = `
+# 口径账本断言（vibe-coding-skills init-caliber-ledger 接线）
+if ! command -v node >/dev/null 2>&1; then
+  echo "错误：未找到 node（Node.js），口径账本门禁无法运行，已阻断本次提交。" >&2
+  echo "例外：确需跳过门禁时用 git commit --no-verify，并在提交说明中注明原因。" >&2
+  exit 1
+fi
+caliber_root="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "错误：无法确定仓库根目录，口径账本门禁已阻断本次提交。" >&2
+  exit 1
 }
+node "$caliber_root/tools/check-caliber-ledger.mjs" --root "$caliber_root" --staged || exit 1
+`;
+const LEGACY_BLOCKS = [
+  ['structure', OLD_STRUCTURE], ['secret', OLD_SECRET], ['secret', INITIAL_SECRET],
+  ['doc', OLD_DOC], ['caliber', OLD_CALIBER],
+];
 
-function activeHookFile(target) {
-  // 实际生效的钩子文件优先：core.hooksPath 已设（hotspot 主门禁 / Husky / 用户自设）→ 用它；
-  // 未设 → 裸 .git/hooks/pre-commit（降级矩阵「非 Node 栈」行；不走 Husky、不动 hooksPath）。
-  const hooksPath = git(target, ['config', '--get', 'core.hooksPath']);
-  return hooksPath
-    ? path.join(target, hooksPath, 'pre-commit')
-    : path.join(target, '.git', 'hooks', 'pre-commit');
-}
+export const HOOK_MARKER = 'guardrail-secret-wired';
+const HEADER = `#!/bin/sh
+command -v node >/dev/null 2>&1 || { echo "缺少 Node，无法执行提交检查" >&2; exit 1; }
+root="$(git rev-parse --show-toplevel)" || exit 1
+`;
+const STRUCTURE = `# hotspot-gate-wired
+node "$root/tools/check-hotspots.mjs" "$root" --strict --staged || exit 1
+`;
+const SECRET = `# ${HOOK_MARKER}
+node "$root/tools/guardrails/secret-scan.mjs" "$root" --staged || exit 1
+`;
 
-function hookWired(hookFile) {
-  return existsSync(hookFile) && readFileSync(hookFile, 'utf8').includes(HOOK_MARKER);
-}
+const DOC = 'node "$root/tools/check-doc-governance.mjs" --root "$root" || exit 1\n';
+const CALIBER = 'node "$root/tools/check-caliber-ledger.mjs" --root "$root" --staged || exit 1\n';
 
-function wireHook(target) {
-  const hookFile = activeHookFile(target);
-  if (hookWired(hookFile)) {
-    const current = readFileSync(hookFile, 'utf8');
-    if (current.includes(HOOK_SEGMENT_LEGACY)) {
-      // 2026-09-25 两档分治升级：识别批 C 首发的恒警告整段，原位重写为新 fail-closed 段。
-      writeFileSync(hookFile, current.replace(HOOK_SEGMENT_LEGACY, HOOK_SEGMENT));
-      return { wired: true, upgraded: true, file: hookFile };
+export function isGitRoot(target) {
+  const overrides = ['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_CONFIG'];
+  if (overrides.some(name => process.env[name])) throw new Error('Git 环境指定了仓库、索引或临时配置，请在项目的独立终端核对');
+  const top = spawnTrustedGit(target, ['rev-parse', '--show-toplevel'], { env: { ...process.env, PATH: process.env.PATH, LC_ALL: 'C' } });
+  if (top.status === 128 && /not a git repository/i.test(top.stderr)) {
+    for (let dir = target; ; dir = path.dirname(dir)) {
+      if (existsSync(path.join(dir, '.git'))) throw new Error('Git 仓库不可读，请核对根目录');
+      if (dir === path.dirname(dir)) return false;
     }
-    return { wired: false, file: hookFile };
   }
-  const fresh = !existsSync(hookFile);
-  mkdirSync(path.dirname(hookFile), { recursive: true });
-  const base = fresh ? '#!/bin/sh\n' : readFileSync(hookFile, 'utf8');
-  writeFileSync(hookFile, base + HOOK_SEGMENT);
-  if (fresh && process.platform !== 'win32') chmodSync(hookFile, 0o755);
-  return { wired: true, file: hookFile };
-}
-
-function stripSegment(hookFile, say) {
-  if (!existsSync(hookFile)) return false;
-  const lines = readFileSync(hookFile, 'utf8').split('\n');
-  const start = lines.findIndex((line) => line.includes(HOOK_MARKER));
-  if (start === -1) return false;
-  let end = start;
-  while (end < lines.length && lines[end].trim() !== 'fi') end += 1;
-  const kept = [...lines.slice(0, start), ...lines.slice(end + 1)].join('\n').replace(/^\n+/, '');
-  writeFileSync(hookFile, kept.startsWith('#!/bin/sh') || kept === '' ? kept : `${kept}\n`);
-  say(`已摘除钩子标记段：${hookFile}`);
+  if (top.status !== 0 || stagedFiles(target) === null) throw new Error('目标须为可读的 Git 工作树根目录，禁止借用父仓库');
   return true;
 }
 
-function provisionFiles(target, toolDir, say) {
-  const grDir = path.join(target, 'tools', 'guardrails');
-  mkdirSync(grDir, { recursive: true });
-  let copied = 0, identical = 0, kept = 0;
-  const sources = [
-    ...RUNNER_FILES.map((name) => [path.join(toolDir, name), path.join(grDir, name), name]),
-    ...TEMPLATE_FILES.map((name) => [path.join(toolDir, 'templates', name), path.join(grDir, name), name]),
-  ];
-  for (const [src, dst, name] of sources) {
-    if (!existsSync(dst)) { writeFileSync(dst, readFileSync(src)); copied += 1; continue; }
-    if (readFileSync(dst, 'utf8') === readFileSync(src, 'utf8')) { identical += 1; continue; }
-    kept += 1; say(`跳过覆盖（本地适配）：tools/guardrails/${name}`);
-  }
-  say(`护栏加购文件：新装 ${copied}，一致 ${identical}，本地适配保留 ${kept}`);
-  return grDir;
+export function projectFile(target, name) {
+  const info = inspectTargetFile(target, name);
+  if (info.stat?.nlink > 1) throw new Error('目标文件存在硬链接：' + name);
+  return info.path;
 }
 
-function githubRemote(target) {
-  const names = (git(target, ['remote']) || '').split('\n').map((s) => s.trim()).filter(Boolean);
-  for (const name of names) {
-    const url = git(target, ['config', '--get', `remote.${name}.url`]) || '';
-    if (/github\.com/i.test(url)) return url;
-  }
-  return null;
+function git(target, args, optional = false) {
+  const result = spawnTrustedGit(target, args);
+  if (optional && result.status === 1 && !result.stderr) return null;
+  if (result.status !== 0) throw new Error('Git 调用失败：' + args[0] + '，请核查本地配置与 core.hooksPath');
+  return result.stdout.trimEnd();
 }
 
-function provisionCi(target, grDir, toolDir, say) {
-  const template = readFileSync(path.join(toolDir, 'templates', 'semgrep-ci.yml'), 'utf8');
-  const active = path.join(target, '.github', 'workflows', 'semgrep.yml');
-  const disabled = path.join(grDir, 'semgrep-ci.yml.disabled');
-  if (githubRemote(target)) {
-    if (existsSync(active)) {
-      say(readFileSync(active, 'utf8').includes(CI_MARKER)
-        ? 'Semgrep CI：已激活，跳过'
-        : 'Semgrep CI：检测到用户自有 .github/workflows/semgrep.yml，跳过不覆盖');
-    } else {
-      mkdirSync(path.dirname(active), { recursive: true });
-      writeFileSync(active, template);
-      say('Semgrep CI：检测到 GitHub 远端，已激活 .github/workflows/semgrep.yml');
+function activeHook(target) {
+  const file = git(target, ['rev-parse', '--path-format=absolute', '--git-path', 'hooks/pre-commit']);
+  if (!path.isAbsolute(file)) throw new Error('无法核对 Git 生效钩子路径');
+  const rel = path.relative(target, file);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error('工作树使用外部或共享钩子路径，请先确认项目边界');
+  if (rel.split(path.sep).includes('.husky')) throw new Error('检测到 Husky 管理的钩子，请由项目整合');
+  return projectFile(target, rel);
+}
+
+function renderHook({ structure, secret, doc, caliber }) {
+  const commands = (structure ? STRUCTURE : '') + (secret ? SECRET : '') + (doc ? DOC : '') + (caliber ? CALIBER : '');
+  return commands ? HEADER + commands : '';
+}
+
+function hookContents(file) {
+  if (!existsSync(file)) return { body: '', structure: false, secret: false };
+  const body = readFileSync(file, 'utf8');
+  const gates = {
+    structure: body.includes(STRUCTURE), secret: body.includes(SECRET),
+    doc: body.includes(DOC), caliber: body.includes(CALIBER),
+  };
+  if (body && body === renderHook(gates)) return { body, ...gates };
+  const legacy = { legacy: true, body };
+  let rest = body.startsWith('#!/bin/sh\n') ? body.slice('#!/bin/sh\n'.length) : '';
+  while (rest) {
+    const match = LEGACY_BLOCKS.find(([name, block]) => !legacy[name] && rest.startsWith(block));
+    if (!match) break;
+    const [name, block] = match;
+    legacy[name] = true;
+    rest = rest.slice(block.length);
+    if (!rest) return legacy;
+  }
+  throw new Error('已有自有钩子或脚本内容不完整，保留原文件，请核对 pre-commit 接线');
+}
+
+export function inspectHook(target, installStructure = false) {
+  let file = activeHook(target);
+  const current = hookContents(file);
+  const configured = git(target, ['config', '--show-scope', '--get', 'core.hooksPath'], true);
+  if (configured?.startsWith('command')) throw new Error('Git 环境临时覆盖 core.hooksPath，请先核对项目配置');
+  // 默认目录和共用的绝对路径会影响别的工作树，所有入口都须先核准。
+  const hooksPath = git(target, ['config', '--path', '--get', 'core.hooksPath'], true);
+  if (!hooksPath || path.isAbsolute(hooksPath) || path.relative(target, file).split(path.sep)[0] === '.git') {
+    const trees = git(target, ['worktree', 'list', '--porcelain', '-z']).split('\0').filter(s => s.startsWith('worktree '));
+    if (trees.length !== 1) throw new Error('多个工作树共享钩子路径，请先确认独立目录');
+  }
+  let configure = false;
+  if (installStructure && configured === null && !current.body) {
+    // 改 hooksPath 会同时绕开其它钩子，也会影响共享本地配置的关联工作树。
+    const dir = path.dirname(file);
+    if (existsSync(dir) && readdirSync(dir).some(name => !name.endsWith('.sample'))) {
+      throw new Error('已有其他默认钩子，请先核对 core.hooksPath');
     }
-    if (existsSync(disabled)) { rmSync(disabled); say('已清理旧的不激活 CI 模板副本'); }
-  } else {
-    // 降级矩阵「无远端」行：本地 pre-commit 层足够；CI 模板仍写入但不激活。
-    if (!existsSync(disabled)) {
-      writeFileSync(disabled, template);
-      say('Semgrep CI：无 GitHub 远端，模板写入但不激活（tools/guardrails/semgrep-ci.yml.disabled）；'
-        + '加 GitHub 远端后重跑本安装器即激活');
-    } else {
-      say('Semgrep CI：模板已写入（未激活态），跳过');
-    }
+    projectFile(target, '.git/config');
+    file = projectFile(target, 'tools/githooks/pre-commit');
+    configure = true;
   }
+  const hook = configure ? hookContents(file) : current;
+  if (hook.body && process.platform !== 'win32') {
+    try { accessSync(file, constants.X_OK); } catch { throw new Error('pre-commit 钩子缺少执行权限'); }
+  }
+  return { ...hook, file, configure };
 }
 
-function firstBaseline(target, grDir, say) {
-  const baseline = path.join(grDir, 'secret-baseline.json');
-  if (existsSync(baseline)) {
-    try {
-      const parsed = JSON.parse(readFileSync(baseline, 'utf8'));
-      say(`首检基线：已存在（存量 ${Object.keys(parsed.entries || {}).length} 条，只减不增），跳过`);
-    } catch { say('首检基线：已存在（无法解析，保留原样），跳过'); }
-    return;
+export function wireHook(target, hook, additions) {
+  if (hook.configure) git(target, ['config', '--local', 'core.hooksPath', 'tools/githooks']);
+  if (activeHook(target) !== hook.file) throw new Error('core.hooksPath 生效路径与预期不一致');
+  const body = renderHook({ ...hook, ...additions });
+  if (body !== hook.body) {
+    mkdirSync(path.dirname(hook.file), { recursive: true });
+    if (hookContents(hook.file).body !== hook.body) throw new Error('钩子内容已改变，请重新核对');
+    writeFileSync(hook.file, body, { flag: hook.body ? 'w' : 'wx', mode: 0o755 });
   }
-  say('—— 密钥首检基线（存量违规吸收进基线；阻断只在提交期生效，安装期不拦历史存量）——');
-  const scan = spawnSync(process.execPath, [path.join(grDir, 'secret-scan.mjs'), target], { stdio: 'inherit' });
-  if (scan.status !== 0) say(`警告：首检基线脚本异常退出（${scan.status}），已按 fail-open 处理，不阻断装配`);
+  const after = inspectHook(target);
+  if (after.file !== hook.file || after.body !== body) throw new Error('Git 实际钩子接线验证失败');
 }
 
-export function provisionGuardrails({ target, say, toolDir }) {
-  say('—— 密钥泄漏护栏加购（gitleaks/Semgrep 官方模板 + 基线棘轮 + 两档分治）——');
-  const grDir = provisionFiles(target, toolDir, say);
-  const hook = wireHook(target);
-  say(hook.wired
-    ? `密钥护栏已接线（两档：高置信命中阻断提交，低置信警告进基线）${hook.upgraded ? '——检测到恒警告旧段，已原位升级' : ''}：${path.relative(target, hook.file)}`
-    : `密钥护栏：已接线，跳过（${path.relative(target, hook.file)}）`);
-  provisionCi(target, grDir, toolDir, say);
-  firstBaseline(target, grDir, say);
+export function wireOptionalGate(root, type, { checkOnly = true } = {}) {
+  const { realRoot: target } = assertSafeTargetRoot(root);
+  if (!['doc', 'caliber'].includes(type)) throw new Error('未知的可选门禁');
+  if (!isGitRoot(target)) return { file: null, wired: false };
+  const hook = inspectHook(target);
+  const name = type === 'doc' ? 'tools/check-doc-governance.mjs' : 'tools/check-caliber-ledger.mjs';
+  const script = projectFile(target, name);
+  const node = resolveTrustedExecutable({ targetRoot: target, pathNames: [process.platform === 'win32' ? 'node.exe' : 'node'] });
+  if (!node) throw new Error('缺少可供 Git 钩子使用的 Node');
+  if (checkOnly) return { file: hook.file, wired: Boolean(hook[type]) };
+  if (!existsSync(script)) throw new Error('缺少门禁脚本：' + name);
+  wireHook(target, hook, { [type]: true });
+  return { file: hook.file, wired: true };
 }
 
-export function uninstallGuardrails({ target, say }) {
-  say('—— 密钥泄漏护栏加购卸载（只移除本加购写入段）——');
-  const hooksPath = git(target, ['config', '--get', 'core.hooksPath']);
-  const candidates = [
-    hooksPath ? path.join(target, hooksPath, 'pre-commit') : null,
-    path.join(target, '.git', 'hooks', 'pre-commit'),
-  ].filter(Boolean);
-  let stripped = false;
-  for (const file of [...new Set(candidates)]) {
-    if (stripSegment(file, say)) stripped = true;
-  }
-  if (!stripped) say('钩子标记段：未发现，跳过');
-  const grDir = path.join(target, 'tools', 'guardrails');
-  if (existsSync(grDir)) {
-    // 按加购清单点名删除（本地适配过的同名文件也随之移除——卸载即移除整个加购能力），
-    // 用户自有的其他文件一律保留；目录因此变空才整体移除。
-    let removed = 0;
-    for (const name of GUARDRAIL_DIR_FILES) {
-      const filePath = path.join(grDir, name);
-      if (existsSync(filePath)) { rmSync(filePath); removed += 1; }
+function hasGithub(target) {
+  const remotes = git(target, ['remote']).split('\n').filter(Boolean);
+  for (const remote of remotes) {
+    const urls = git(target, ['remote', 'get-url', '--push', '--all', '--', remote]);
+    for (const url of urls.split('\n')) {
+      if (/^(?:[^/@:]+@)?github\.com:[^/]/i.test(url)) return true;
+      if (!/^(?:https?|git|ssh):\/\//i.test(url)) continue;
+      try { if (new URL(url).hostname.toLowerCase() === 'github.com') return true; } catch { /* 非标准远端 */ }
     }
-    const rest = readdirSync(grDir);
-    if (rest.length === 0) {
-      rmSync(grDir, { recursive: true, force: true });
-      say(`已移除加购目录：${path.relative(target, grDir)}（模板 + 扫描器 + 首检基线，点名删除 ${removed} 个文件）`);
-    } else {
-      say(`加购文件已点名移除（${removed} 个）；目录内有非本加购文件，保留目录与这些文件：${rest.join('、')}`);
-    }
-  } else {
-    say('加购目录：不存在，跳过');
   }
-  const active = path.join(target, '.github', 'workflows', 'semgrep.yml');
-  if (existsSync(active) && readFileSync(active, 'utf8').includes(CI_MARKER)) {
-    rmSync(active);
-    say('已移除本加购激活的 CI 工作流：.github/workflows/semgrep.yml');
-  } else {
-    say('激活态 CI 工作流：未由本加购写入，跳过（用户自有 CI 不动）');
+  return false;
+}
+
+export function inspectCi(target, toolDir) {
+  const active = projectFile(target, '.github/workflows/semgrep.yml');
+  const disabled = projectFile(target, 'tools/guardrails/semgrep-ci.yml.disabled');
+  const template = readFileSync(path.join(toolDir, 'templates/semgrep-ci.yml'), 'utf8');
+  const owned = file => existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === template.replaceAll('\r\n', '\n');
+  const github = hasGithub(target);
+  const custom = existsSync(projectFile(target, '.github/workflows/semgrep.yaml')) || (existsSync(active) && !owned(active));
+  const state = { active, disabled, template, owned, github, custom };
+  if (custom) return { ...state, ok: false, message: '用户自有工作流，保留并待核实' };
+  if (github) return owned(active)
+    ? { ...state, ok: true, message: 'GitHub 工作流文件已就位，线上运行未验证' }
+    : { ...state, ok: false, message: 'GitHub 远端缺工作流，获授权后重跑安装器' };
+  if (owned(active)) return { ...state, ok: false, message: '无 GitHub 远端，仍存在 Semgrep 工作流，请确认是否保留' };
+  return owned(disabled)
+    ? { ...state, ok: true, message: '无 GitHub 远端，停用模板已就位' }
+    : { ...state, ok: false, message: '无 GitHub 远端，停用模板缺失或待核实' };
+}
+
+export function provisionCi(ci, localOnly) {
+  if (ci.custom || (!ci.github && ci.owned(ci.active))) return;
+  const activate = ci.github && !localOnly;
+  const file = activate ? ci.active : ci.disabled;
+  if (!existsSync(file) && !(localOnly && ci.owned(ci.active))) {
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, ci.template, { flag: 'wx' });
   }
-  say('未动：hotspot 主门禁（模块/棘轮段/core.hooksPath）与用户自有 hook、用户自有 CI。');
+  if (activate && ci.owned(ci.active) && ci.owned(ci.disabled)) rmSync(ci.disabled);
+}
+
+export function uninstallGuardrails(hook, ci, files, say) {
+  if (hook.secret) {
+    const kept = renderHook({ ...hook, secret: false });
+    if (kept) writeFileSync(hook.file, kept);
+    else rmSync(hook.file);
+  }
+  for (const file of files) {
+    if (file.current || file.legacy) rmSync(file.path);
+    else if (file.exists) say('保留本地适配：' + file.name);
+  }
+  for (const file of [ci.active, ci.disabled]) if (ci.owned(file)) rmSync(file);
+  say('卸载完成，已有首检基线保留供复核。');
 }

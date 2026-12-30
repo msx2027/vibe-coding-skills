@@ -532,6 +532,33 @@ function Invoke-RuntimeProjection {
     $outputRootFull = Get-FullPath -Path $OutputRoot
 
     $plan = Get-ProjectionPlan -Root $repositoryRootFull
+    # 项目接入工具由同一份分发清单控制；分发本身不注册事件。退役的 OMP 专用包保留原契约。
+    if ($OverlayTargetName -ne 'omp') {
+        $policyPath = Join-ContainedPath -Root $repositoryRootFull -RelativePath 'packaging/runtime-projection.json'
+        $policy = Get-Content -Raw -Encoding UTF8 -LiteralPath $policyPath | ConvertFrom-Json
+        $resources = @($policy.hookAdapters.vibe.include)
+        if (-not $resources.Count) { throw '项目接入工具清单为空。' }
+        foreach ($resource in $resources) {
+            $relative = ConvertTo-SafeRelativePath -Path $resource -Label '项目接入工具'
+            if ($relative -cnotmatch '^(scripts|adapters/vibe-hooks)/[a-z0-9.-]+\.(mjs|ps1|json)$' -or
+                $plan.files.relativePath -contains $relative) {
+                throw "项目接入路径未获准或重复: $relative"
+            }
+            $source = Join-ContainedPath -Root $repositoryRootFull -RelativePath $relative
+            $item = Get-Item -LiteralPath $source
+            if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "项目接入工具必须是普通文件: $relative"
+            }
+            $plan.files += [pscustomobject]@{
+                id = 'project-startup'
+                kind = 'host-tools'
+                source = 'vibe-coding-skills'
+                sourceRevision = $null
+                relativePath = $relative
+                sourcePath = $source
+            }
+        }
+    }
     if ([string]::IsNullOrWhiteSpace($OverlayTargetName)) {
         $hostFactFiles = @(@($plan.files) | Where-Object { [string]$_.kind -eq 'host-facts' })
         if ($hostFactFiles.Count -gt 0) {

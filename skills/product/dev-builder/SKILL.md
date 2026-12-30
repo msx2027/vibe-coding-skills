@@ -10,7 +10,7 @@ disable-model-invocation: true
     **持续开发模式**：有代码 + 有目标项目开发计划 → 按 Phase 逐步开发。每个 Phase：规划实现 → 读执行语境与设计稿 → 编码 → 按 review profile 收口 Task → Phase 集成验证与审查 → 在授权内续做或到产品验收节点暂停。
 
 [依赖检测]
-    Skill 启动时第一步自动执行。
+    依赖检测前先按 `references/workflow-initialization.md` 的「项目接入盘点」检查。新建、接管和恢复均适用。随后执行依赖检测。
 
     必需：
     - 按控制面已确认的路径定位 `productSpec`（新项目默认 `docs/需求文档.md`），确认无规格时请统一入口补齐本次需求。
@@ -19,7 +19,7 @@ disable-model-invocation: true
 
     可选：
     - 设计简报：优先 `.vibe-docs.json.designBrief`，新项目默认 `docs/设计简报.md`；确无设计约定才标记“无设计规范模式”，已依赖的依据缺失时暂停所涉部分。
-    - 目标项目任务胶囊：优先读取 `.vibe-docs.json.taskContext`；启用后当前任务目录为 `taskContext.currentTaskCapsule`，新项目默认根目录 `docs/plans/任务`。非快车道 T2/T3 Task 先创建或读取当前任务胶囊：`init-target-task-context` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时按其用法运行，未自备时在 `.vibe-docs.json.taskContext.currentTaskCapsule` 指向的目录里手工建齐 `任务状态.json` 与 `实现上下文.jsonl` 两件（字段按本技能「任务胶囊按需启用」与「目标状态写入协议」所列，不另造第三套结构）；编码前必读这两件。
+    - 目标项目任务胶囊：优先读取 `.vibe-docs.json.taskContext`；启用后当前任务目录为 `taskContext.currentTaskCapsule`，新项目默认根目录 `docs/plans/任务`。仅启用时，非快车道 T2/T3 Task 先创建或读取当前任务胶囊：`init-target-task-context` 属源项目旧代工具，未随本包分发——目标项目自备等价脚本时按其用法运行，未自备时在 `.vibe-docs.json.taskContext.currentTaskCapsule` 指向的目录里手工建齐 `任务状态.json` 与 `实现上下文.jsonl` 两件（字段按本技能「任务胶囊按需启用」与「目标状态写入协议」所列，不另造第三套结构）；编码前必读这两件。
     - 设计工具 MCP、Playwright、gh CLI：可用则增强交付。缺失时核对等效证据，必需证据无法取得时只暂停依赖项。
     - 影响面侦察：已有项目 T2/T3、跨模块、入口不明、调用链不清或影响面不清时，按总入口的“代码检索”核对入口、调用链和相关测试。
 
@@ -35,7 +35,7 @@ disable-model-invocation: true
 
     **执行语境优先**：先读需求和计划里的执行语境、术语、测试策略和当前 Phase，再决定实现粒度；`vibe` 模式按单人短反馈推进，但不降低 Plan、验证、review、doc-sync 标准。
 
-    **任务胶囊按需启用**：任务胶囊不替代 `.vibe-docs.json` 和生命周期文档，只作为“单个任务”的上下文容器。目标项目未启用 `taskContext` 时不要提前创建空胶囊；非快车道 T2/T3 开始真实任务时再按需创建或读取当前胶囊。编码前必须检查 `实现上下文.jsonl`：每行是需要读的项目相对路径、读取原因、来源和是否必需；必需项缺失先修正上下文或说明阻塞，不用口头记忆替代。
+    **任务胶囊按需启用**：任务胶囊不替代 `.vibe-docs.json` 和生命周期文档，只作为“单个任务”的上下文容器。目标项目未启用 `taskContext` 时沿用已有任务记录。启用后非快车道 T2/T3 开始真实任务时按需创建或读取当前胶囊，编码前必须检查 `实现上下文.jsonl`：每行是需要读的项目相对路径、读取原因、来源和是否必需；必需项缺失先修正上下文或说明阻塞，不用口头记忆替代。
 
     **会话记录轻量恢复**：启用 `taskContext.sessionJournal` 后，可用 `会话记录.md` 记录“本轮做了什么、为什么这么做、下步是什么”。它只用于恢复和交接，不升级为需求、计划或验收真源。
 
@@ -45,7 +45,7 @@ disable-model-invocation: true
     - T0 低风险纯文字回读对照。T1 低风险局部呈现微调用微计划和定向验证。代码语义、命令、规则或安全变化至少按 T2 处理。
     - T2 普通功能或修复写短计划，列目标、影响面、测试分支、验证路径与升级条件。T3 复杂或高风险变更另列成功标准、风险、回归计划，完成独立双审、必要文档同步和收尾检查。触及下列危险边界直接执行 T3+。
 
-    **T3+ hazard mode**：命中 auth、permission、security、token、secret、payment、database、migration、data loss、filesystem、shell、network、eval、hook、agent routing、Skill/Hook/Tool 规则、release/deploy/publish、删除/重命名/迁移行为文件，或影响面无法可靠判断时，先写 Hazard Task Packet：目标/非目标、风险类型、影响面、允许/禁止修改文件、改前证据（行为变更须有正确 RED，纯重构须有通过基线，获批例外须有事前批准和替代验证方案）、验证命令、rollback、finish checklist。
+    **T3+ hazard mode**：沿用控制面的风险判定，核对可信失败与实际影响路径，单凭文件名、关键词或只读查阅不升级。实际改动下列边界直接升级：auth、permission、security、token、secret、payment、database、migration、data loss、filesystem、shell、network、eval、hook、agent routing、Skill/Hook/Tool 规则、release/deploy/publish、删除/重命名/迁移行为文件，或影响面无法可靠判断时，先写 Hazard Task Packet：目标/非目标、风险类型、影响面、允许/禁止修改文件、改前证据（行为变更须有正确 RED，纯重构须有通过基线，获批例外须有事前批准和替代验证方案）、验证命令、rollback、finish checklist。
 
     **UI 与设计边界**：正式前端页面优先复用目标项目 UI 包、design tokens、组件盘点和复审证据；UI 债务、组件库初始化、补 token、修 `check-ui-reuse` 交给 `ui-system-guardian`。UI 精修、复刻、image-to-code、截图/设计稿还原只做呈现层和必要纯 UI 状态；没有明确功能开发指令，不新增真实业务逻辑、接口、持久化、权限、支付、删除或后台任务。
 
@@ -82,7 +82,7 @@ disable-model-invocation: true
     2. 加入所选模板树。清点文件，与实际项目逐项比对，重试复用相同内容，冲突先核实归属。
     3. 去掉 `.template` 后缀，文件名起始的 `_` 换为 `.`（如 `_gitignore.template` → `.gitignore`）。
     4. 替换 `__PROJECT_NAME__`、`__PROJECT_TITLE__`、`__NPM_PACKAGE_NAME__`。包名取项目名小写，非字母数字换成 `-`，合并连续短横线并去首尾。核对最终路径后只将确认缺失的文件写入项目根。
-    5. 由宿主适配层预演 `node "<skills-root>/skills/event/experience-elevator/tools/init-target-runtime.mjs" "<target-root>" --skills-root "<skills-root>" --dry-run`。装配获授权后改用 `--write`，再用 `--check` 核对。另行核对项目规则、索引和提交护栏，按初始化流程分别取授权。
+    5. 骨架生成后复查扫描目录、索引和项目规则。需补规则时用 `node "<skills-root>/skills/event/experience-elevator/tools/init-target-runtime.mjs" "<target-root>" --dry-run` 预演，按已有授权用 `--write` 后 `--check`。
     6. 依赖按安装策略处理。逐项验证实际的文档、健康、接口、运行时和 UI 复用检查。旧代项目工具未随包附送，按项目已有脚本或等价人工核对留证，空脚本和跳过项记未验证。
 
     **源码纪律**：人工维护生产文件超过 300 行、React 组件超过 180 行、函数与 class method 超过 100 行时由 staged 结构门禁硬拦；历史超标只减不增，测试文件 300 行开始提醒、超过 800 行进入同一棘轮，生成文件与第三方资源排除。优先复用项目与平台能力。按 `references/development-rules.md` 的“扩展性与可维护性”核对防御、重试和抽象的实际依据。涉及外部库/API 时查当前官方资料。source change gate 以 behavior path 或 protected source doc 为对象；T2/T3 必须有匹配当前改动的验证、review/doc-sync 证据。
@@ -99,7 +99,7 @@ disable-model-invocation: true
     | `references/ui-token-component-reuse.md` | 正式前端页面、UI 包、组件库、design token、theme、Tailwind config 或页面层视觉样式改动前。 |
     | `references/anti-rationalization.md` | 判断是否能跳过计划、验证、review、doc-sync 或完成证据时。 |
     | `references/phase-completion.md` | 开工与恢复读“审查分级”和“续做与暂停”，按需取内部审查包，Phase 收口及用户验收前读四步走。 |
-    | `references/workflow-initialization.md` | 无代码新项目初始化、脚手架渲染、首次 commit/push 前。 |
+    | `references/workflow-initialization.md` | 确认项目根、接管、恢复开发、骨架生成后、首次 commit/push 前及远端变化时盘点。 |
     | `references/workflow-continuous-development.md` | 已有项目继续开发、恢复 doing/blocked 任务、逐 Task 实现时。 |
     | `references/multi-session-git.md` | 多会话（或人 + AI）共享同一仓库/工区时：开工核归属、逐文件 add、路径限定提交、合并预查交叠、绿证据落已提交树。 |
 

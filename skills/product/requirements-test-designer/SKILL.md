@@ -57,6 +57,7 @@ disable-model-invocation: true
     **覆盖风险驱动**：必须逐项判断 happy path、negative path、boundary value、permission、role、state transition、workflow、data persistence、API contract、error handling、security、accessibility、performance / reliability、compatibility、regression；不适用也要标记原因。
 
     **按业务损失选用例**：逐个核对核心承诺，先为高损失反例设计能验证业务最终状态的用例，关联需求、正常场景和首个可体验节点。按已确认假设覆盖并发、重复、断线和恢复，用户能继续操作且数据正确才通过。用例设计与实测结论分开记录。
+    - 按下方加载表选取「首个可体验节点」中与本轮相关的专项场景。优先使用隔离环境和模拟数据，真实扣费或生产操作须另有明确授权。
     **领域风险触发**：小白输入命中支付、退款、库存、租户、权限、审计、导入导出、批处理、API key、Webhook、移动端、离线同步、AI / RAG、内容审核、隐私合规、GDPR / DSAR、KYC / AML、FHIR / PHI、数据平台、SRE / 发布、物流 / 预约 / 通知等高风险词时，必须读取 `domain-risk-catalog.md` 并补领域专项断言。
 
     **不脑补需求**：PRD 信息不足时先列 assumptions 和 clarifying questions；可以给测试设计占位，但覆盖状态必须标为 `blocked` 或 `needs clarification`。
@@ -100,7 +101,7 @@ disable-model-invocation: true
     | 实际生成、审查或增量更新测试用例体系 | `references/workflow.md` |
     | 需要设计稳定 REQ-ID / TC-ID、PRD 变更影响分析或追溯矩阵 | `references/id-and-traceability.md` |
     | 需要判断正反用例、边界、权限、状态、API、安全、可访问性、性能等覆盖维度 | `references/test-design-taxonomy.md` |
-    | 小白自然语言输入、需求模糊 / 冲突，或命中高风险业务领域 | `references/domain-risk-catalog.md` |
+    | 小白自然语言输入、需求模糊 / 冲突、命中高风险业务领域，或本轮涉及 AI 用量与费用核账、异步任务恢复或备份恢复 | `references/domain-risk-catalog.md` |
     | 需要输出 Markdown、CSV / Excel、TestRail / Qase / qTest / Zephyr 友好格式 | `references/output-formats.md` |
     | 需要判断自动化候选、识别技术栈或转交 `test-automation` | `references/automation-handoff.md` |
     | 收口前需要做工程级质量门禁或运行 CSV 校验脚本 | `references/quality-gate.md` |
@@ -177,7 +178,7 @@ disable-model-invocation: true
         生成、审查或增量更新时读取 `references/workflow.md`。
         需要 ID 稳定或变更分析时读取 `references/id-and-traceability.md`。
         需要覆盖维度设计时读取 `references/test-design-taxonomy.md`。
-        命中小白模糊输入、冲突输入或高风险业务触发词时读取 `references/domain-risk-catalog.md`。
+        命中 [按需加载 references] 表中领域风险或专项场景条件时，读取 `references/domain-risk-catalog.md`。
         需要导出格式时读取 `references/output-formats.md`。
         需要自动化衔接时读取 `references/automation-handoff.md`。
         收口前读取 `references/quality-gate.md`。

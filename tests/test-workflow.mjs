@@ -89,6 +89,89 @@ const designCursor = [
   "## 当前任务", "- **状态**：blocked", "- **阻塞原因**：预约范围待确认", "- **下一步**：讨论是否开放周末",
 ].join("\n");
 
+test("规划前设计简报按需留痕，遵守读取禁令和版本边界", t => {
+  const b = booking(t);
+  const designBrief = "计划/设计.md";
+  const docs = { ...manifest, designBrief, documents: [...manifest.documents, { role: "designBrief", path: designBrief }] };
+  b.put(".vibe-docs.json", JSON.stringify(docs));
+  b.put(paths.productSpec, "确认免费预约。");
+  b.put(paths.manualAcceptance, "待验证。");
+  b.put(designBrief, "确认采用日历选择。");
+  const item = event(1, "decision", "designBrief:1", { task: null, acceptance: null });
+  assert.equal(records(b).record(item, 1).reason, "invalid-event");
+  const request = { includeDesign: true };
+  const draft = () => ({ ...request, revision: b.run("resume", request).state.revision, event: item });
+  const old = draft();
+  b.put(designBrief, "确认日历采用周视图。");
+  assert.equal(b.run("record", old, true, 1).reason, "stale");
+  assert.equal(b.run("record", draft()).status, "recorded");
+  assert.deepEqual(b.run("review", request).review.unconfirmed, []);
+  assert.deepEqual(b.run("review").review.unconfirmed, ["E-1"]);
+  b.put(".vibe-docs.json", JSON.stringify({ ...docs, loadPolicy: { never: ["designBrief"] } }));
+  assert.equal(b.run("resume", request).state.stop, "unknown");
+  assert.ok(b.run("resume").state.revision);
+});
+
+test("首次启用时已跟踪的规划双缺必须对账，暂存删除仍以当前提交核实", t => {
+  const b = project(t);
+  fs.unlinkSync(b.file(paths.devPlan));
+  fs.unlinkSync(b.file(paths.currentExecution));
+  const check = () => {
+    const { resume, record } = records(b);
+    assert.ok(resume().state.gaps.includes("devPlan"));
+    const item = event(1, "decision", "productSpec:1", { task: null, acceptance: null });
+    assert.equal(record(item, 1).reason, "invalid-event");
+  };
+  check();
+  b.git("add", "-u");
+  check();
+});
+
+test("从正式需求到无阻塞设计、开工与验收连续记录，计划丢失不得退回需求阶段", t => {
+  const b = booking(t);
+  const template = new URL("../skills/product/dev-builder/templates/project-scaffolds/" +
+    "_target-docs/_vibe-docs.json.template", import.meta.url);
+  const docs = JSON.parse(fs.readFileSync(template, "utf8"));
+  b.put(".vibe-docs.json", JSON.stringify(docs));
+  b.put(docs.productSpec, "确认免费预约。\n改期后保留原备注。\n待确认");
+  b.put(docs.manualAcceptance, "## 待验收记录\n- AC-2 改期保留备注。");
+  b.put(docs.interfaceContracts, "暂无业务接口。");
+  b.put(docs.documentIndex, docs.documents.map(item => item.path).join("\n"));
+  const early = { task: null, acceptance: null };
+  const decision = event(1, "decision", "productSpec:1", early);
+  const spec = records(b);
+  assert.equal(spec.record(decision).status, "recorded");
+  const earlyState = spec.resume().state;
+  assert.deepEqual(earlyState.gaps, []);
+  assert.equal(earlyState.stop, "reconcile");
+  assert.deepEqual(earlyState.pending, ["manualAcceptance:2"]);
+  assert.equal(spec.record(event(2, "change", "productSpec:3", early), 1).reason, "invalid-event");
+  assert.equal(spec.record(event(2, "handoff", "productSpec:1", early), 1).reason, "invalid-event");
+  assert.equal(spec.record(event(2, "change", "productSpec:2", early)).status, "recorded");
+  b.put(docs.devPlan, "预约页面采用日历选择。");
+  const design = event(3, "decision", "devPlan:1", early);
+  assert.equal(records(b).record(design, 1).reason, "invalid-event");
+  b.put(docs.currentExecution, "- 状态：ready\n- 下一步：验证改期");
+  assert.equal(records(b).record(design).status, "recorded");
+  b.put(docs.currentExecution, cursor);
+  assert.equal(spec.record(decision, 1).reason, "stale");
+  const task = records(b);
+  task.record(event(4, "checkpoint", "currentExecution:3"));
+  b.put(docs.manualAcceptance, "## 已确认记录\n- AC-2 用户已确认改期后原备注保留。");
+  const accepted = event(5, "acceptance", "manualAcceptance:2");
+  assert.equal(task.record(accepted, 1).reason, "stale");
+  records(b).record(accepted);
+  const audit = b.run("review").review;
+  assert.deepEqual(audit.events.map(item => item.kind), ["decision", "change", "decision", "checkpoint", "acceptance"]);
+  assert.deepEqual(audit.unconfirmed, []);
+  assert.doesNotMatch(task.read("log.md"), /免费预约|保留原备注/);
+  fs.unlinkSync(b.file(docs.devPlan));
+  fs.unlinkSync(b.file(docs.currentExecution));
+  const lost = records(b);
+  assert.ok(lost.resume().state.gaps.includes("devPlan"));
+  assert.equal(lost.record({ ...decision, id: "E-6" }, 1).reason, "invalid-event");
+});
+
 test("设计交接保留阻塞和下一步，决定与需求变化可追溯，进入正式任务后旧窗口失效", t => {
   const b = project(t);
   b.put(paths.currentExecution, designCursor);
@@ -189,6 +272,92 @@ test("复盘按同一文档中唯一的原文定位移行证据，保留原卡�
     assert.deepEqual(report.relocated, {});
   }
   assert.deepEqual([read("state.json"), read("log.md")], before);
+});
+
+function splitSpec(t, original) {
+  const b = project(t);
+  b.put(paths.currentExecution, designCursor);
+  b.put(paths.productSpec, original);
+  const { record, read } = records(b);
+  record(event(1, "decision", "productSpec:1", { task: null, acceptance: null }));
+  const before = [read("state.json"), read("log.md")];
+  const index = [
+    "<!-- vibe-markdown-facade: 计划/规格 -->", "# 规格",
+    "[预约](规格/001-预约.md) · [改期](规格/002-改期.md#改期)",
+    "[重复导航](规格/001-预约.md#预约)", "## 验收标准",
+  ].join("\n");
+  b.put(paths.productSpec, index);
+  const first = "计划/规格/001-预约.md";
+  const second = "计划/规格/002-改期.md";
+  const putFirst = line => b.put(first, "<!-- vibe-section:SPEC-001 -->\n# 预约\n" + line);
+  const putSecond = line => b.put(second, "<!-- vibe-section:SPEC-002 -->\n# 改期\n" + line);
+  putSecond("允许改期。");
+  function check(matched) {
+    const report = b.run("review").review;
+    assert.deepEqual(report.unconfirmed, matched ? [] : ["E-1"]);
+    assert.deepEqual(report.relocated, matched ? { "E-1": "productSpec:SPEC-001:3" } : {});
+    assert.equal(report.events[0].evidence, "productSpec:1");
+    assert.deepEqual([read("state.json"), read("log.md")], before);
+  }
+  return { b, index, putFirst, putSecond, second, check };
+}
+
+test("分卷复盘只定位目录内唯一有效正文，重号、缺卷与跨角色引用待核", t => {
+  const line = "预约成功后可以改期。";
+  const { b, index, putFirst, putSecond, second, check } = splitSpec(t, line);
+  putFirst(line);
+  putSecond("~~~\n" + line + "\n~~~");
+  check(true);
+  putSecond(line);
+  check(false);
+  putSecond("已改写。");
+  putFirst("<!-- " + line + " -->");
+  check(false);
+  putFirst(line);
+  b.put(second, "<!-- vibe-section:SPEC-001 -->\n# 改期");
+  check(false);
+  fs.unlinkSync(b.file(second));
+  check(false);
+  putSecond("仅供参考。");
+  b.put(paths.productSpec, index.replace("[预约](规格/001-预约.md)", "").replace("[重复导航](规格/001-预约.md#预约)", ""));
+  check(false);
+  b.put(paths.productSpec, index);
+  b.put(".vibe-docs.json", JSON.stringify({ ...manifest, documents: [...manifest.documents,
+    { role: "privateNotes", path: "计划/规格/001-预约.md", loadPolicy: "never" }] }));
+  check(false);
+});
+
+test("分卷复盘拒绝原样照搬却已指向其他位置的页内链接", t => {
+  const original = "申请[改期](#改期)。";
+  const { b, putFirst } = splitSpec(t, original);
+  putFirst(original);
+  assert.deepEqual(b.run("review").review.unconfirmed, ["E-1"]);
+});
+
+test("分卷复盘拒绝原样照搬却已指向其他位置的图片", t => {
+  const original = "查看[图示](原型/图.png)。";
+  const { b, putFirst } = splitSpec(t, original);
+  putFirst(original);
+  assert.deepEqual(b.run("review").review.unconfirmed, ["E-1"]);
+});
+
+test("分卷复盘还原同一目标的相对链接，改写、错卷、重复和改指其他目标仍待核", t => {
+  const original = "按[改期](#改期)、[图示](原型/图.png)和[验收](#验收标准)办理。";
+  const { putFirst, putSecond, check } = splitSpec(t, original);
+  const moved = "按[改期](002-改期.md#改期)、[图示](../原型/图.png)和[验收](../规格.md#验收标准)办理。";
+  putFirst(moved);
+  check(true);
+  for (const changed of [
+    moved.replace("办理", "撤回"), moved.replace("图.png", "另图.png"),
+    moved.replace("002-改期", "001-预约"), moved.replace("#改期", "#取消"),
+    moved.replace("../规格.md", "../其他.md"),
+  ]) {
+    putFirst(changed);
+    check(false);
+  }
+  putFirst(moved);
+  putSecond(moved.replace("002-改期.md", ""));
+  check(false);
 });
 
 test("开发证据移行后仍能追溯复验和复发，原位置出现重复正文时不能误认", t => {
@@ -687,6 +856,8 @@ test("统一入口连接续做、检查点与只读复盘，默认校验覆盖�
   assert.match(pilot, /触发场景.*原规则.*证据.*回归测试.*代价/);
   assert.match(pilot, /本地排除.*未跟踪/);
   assert.match(pilot, /记录未完成.*retry/);
-  assert.ok(read("tests/test-development-flow.mjs").includes('import "./test-workflow.mjs"'));
+  assert.match(read("tests/test-development-flow.mjs"), /import .*from "\.\/test-workflow\.mjs";/);
   assert.match(read("scripts/verify.ps1"), /test-development-flow\.mjs'; Minimum = 64\b/);
 });
+
+export { booking, project, event, records, dir, tool, env };

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   commitTargetTransaction, readTargetText, recoverTargetTransaction, sha256,
 } from "../../../event/experience-elevator/tools/target-doc-transaction.mjs";
-import { append, normalizeEvent, parseLog, review } from "./workflow_events.mjs";
+import { append, normalizeEvent, parseLog, review, reviewHistory } from "./workflow_events.mjs";
 import { assertSafeTargetRoot, inspectTargetDirectory, inspectTargetFile } from "../../../event/experience-elevator/tools/safe-target-fs.mjs";
 import {
   execTrustedGit, resolveTrustedExecutable, spawnTrustedGit, splitNullUtf8,
@@ -25,16 +25,17 @@ const gitOptions = {
 };
 
 // 确认目录本身已排除，单独排除两个文件不能保护事务及原子写临时文件。
-function previewReason(root) {
+function previewReason(root, historyOnly = false) {
   try {
     const { realRoot } = assertSafeTargetRoot(root);
     if (path.relative(realRoot, path.resolve(root)) || realRoot.startsWith("\\\\")) return "unsafe-path";
+    const git = (...args) => execTrustedGit(root, args, gitOptions).trim();
+    if (path.relative(realRoot, git("rev-parse", "--show-toplevel"))) return "not-root";
+    if (historyOnly) return null;
     inspectTargetDirectory(root, dir);
     for (const file of [log, state, journal]) {
       if (inspectTargetFile(root, file).stat?.nlink > 1) return "unsafe-path";
     }
-    const git = (...args) => execTrustedGit(root, args, gitOptions).trim();
-    if (path.relative(realRoot, git("rev-parse", "--show-toplevel"))) return "not-root";
     if (git("ls-files", "-z", "--", dir)) return "tracked";
     const paths = [dir + "/", log, state, journal];
     const ignored = spawnTrustedGit(root, ["check-ignore", "-v", "-z", "--no-index", "--stdin"], {
@@ -87,7 +88,7 @@ function snapshot(root, request, evidence, lookup = []) {
   const helper = fileURLToPath(new URL("./workflow_truth.py", import.meta.url));
   const result = spawnSync(python, ["-I", "-B", "-X", "utf8", helper, root], {
     ...gitOptions, cwd: path.dirname(helper), encoding: "utf8", windowsHide: true,
-    input: JSON.stringify({ legacy: request.legacy, scope, evidence, lookup }),
+    input: JSON.stringify({ legacy: request.legacy, includeDesign: request.includeDesign, scope, evidence, lookup }),
   });
   if (result.status !== 0) return { stop: "unknown", task: null, gaps: ["truth-unavailable"], evidence: {} };
   const { evidence: proofs, inputs, designBody, ...facts } = JSON.parse(result.stdout);
@@ -101,6 +102,13 @@ function snapshot(root, request, evidence, lookup = []) {
   if (![0, 1].includes(head.status)) throw new Error("unverified");
   const branch = spawnTrustedGit(root, ["symbolic-ref", "-q", "HEAD"], gitOptions);
   if (![0, 1].includes(branch.status) || (branch.status && head.status)) throw new Error("unverified");
+  if (facts.versions.devPlan === null && facts.versions.currentExecution === null) {
+    // 即使删除已暂存，也要核对当前提交；首次启用时本地日志可能完全为空。
+    const tree = head.status === 0 ? ["--with-tree=HEAD"] : [];
+    if (git("--literal-pathspecs", "ls-files", "-z", ...tree, "--", inputs.devPlan, inputs.currentExecution)) {
+      facts.gaps.push("currentExecution", "devPlan");
+    }
+  }
   const current = {
     schemaVersion: 1, workspace: sha256(root), project: sha256(git("rev-parse", "--path-format=absolute", "--git-common-dir")),
     branch: sha256(branch.stdout.trim() || "detached"), head: head.stdout.trim() || null,
@@ -203,6 +211,12 @@ function run(root, action, request) {
   const original = interrupted && retry !== raw ? parseLog(retry).at(-1) : null;
   if (current.workspace && (entries.some(item => item.workspace !== current.workspace)
     || (original && original.workspace !== current.workspace))) gaps.push("workspace-mismatch");
+  // 曾经进入规划或开发时，丢失资料不能让旧项目回到需求阶段。
+  const beforePlan = current.versions?.devPlan === null && current.versions.currentExecution === null;
+  if (beforePlan && !current.gaps.length && (cache?.versions?.devPlan || entries.some(({ event }) =>
+    event.task !== null || event.kind === "handoff" || event.evidence?.startsWith("devPlan:")))) {
+    current.gaps.push("currentExecution", "devPlan");
+  }
   current.gaps.push(...gaps);
   if (action === "resume" || action === "review") {
     if (interrupted) current.gaps.push("interrupted");
@@ -214,6 +228,7 @@ function run(root, action, request) {
     // 新窗口只取已校验的原回执。原任务的事件可补写，但进度以当前项目资料为准。
     if (original && current.revision && !gaps.length) {
       result.retry = { revision: original.revision, event: original.event, scope: request.scope };
+      if (request.includeDesign === true) result.retry.includeDesign = true;
       if (!inputs.mapping) result.retry.legacy = request.legacy;
     }
     return result;
@@ -229,13 +244,18 @@ function run(root, action, request) {
   if (!current.revision || requestedRevision !== request.revision || (!original && event.task !== current.task)) {
     throw new Error("stale");
   }
+  if (!original && event.evidence?.startsWith("designBrief:")
+    && (!["decision", "change"].includes(event.kind) || !designBody.includes(event.evidence))) {
+    throw new Error("invalid-event");
+  }
   // 尚无开发任务时只收有依据的设计记录，旧事务则按原版本补写。
   if (!original && event.task === null) {
     const supported = event.kind === "handoff"
-      ? event.evidence === current.blocker
-      : designBody.includes(event.evidence);
-    if (current.stop !== "blocked" || current.gaps.length || !current.blocker || !current.resumeNext
-      || !evidence[event.evidence] || !supported) {
+      ? current.stop === "blocked" && current.resumeNext && event.evidence === current.blocker
+      : designBody.includes(event.evidence) && (beforePlan
+        ? /^(productSpec|designBrief):/u.test(event.evidence)
+        : ["ready", "idle", "todo", "blocked"].includes(current.status));
+    if (current.gaps.length || !evidence[event.evidence] || !supported) {
       throw new Error("invalid-event");
     }
   }
@@ -245,6 +265,10 @@ function run(root, action, request) {
   if (snapshot(root, request, []).revision !== current.revision || previewReason(root)) throw new Error("stale");
   const preconditions = [];
   for (const [role, file] of Object.entries(inputs)) {
+    if (current.versions[role] === null) {
+      preconditions.push({ file, expectedContent: null });
+      continue;
+    }
     if (!current.versions[role]) continue;
     const expectedContent = readTargetText(root, file);
     if (expectedContent === null || sha256(expectedContent) !== current.versions[role]) throw new Error("stale");
@@ -267,11 +291,25 @@ function run(root, action, request) {
   return { status: found ? "replayed" : "recorded", lastEvent: current.lastEvent };
 }
 
-async function main([target, action, flag, extra]) {
-  if (!target || extra || flag !== "--pilot") return { status: "preview", reason: "disabled" };
+async function main([target, action, flag, ...extra]) {
+  const historyOnly = action === "history";
+  const inspectOnly = action === "inspect";
+  const expectedFlag = historyOnly || inspectOnly ? "--read-only" : "--pilot";
+  if (!target || extra.length || flag !== expectedFlag) {
+    return { status: "preview", reason: "disabled" };
+  }
   const root = path.resolve(target);
-  const reason = previewReason(root);
+  const reason = previewReason(root, historyOnly);
+  if (inspectOnly) {
+    // 盘点只检查保护条件和文件存在性，读取历史另按单项目授权执行。
+    if (reason) return { status: "UNVERIFIED", reason };
+    if (inspectTargetFile(root, journal).exists) return { status: "INTERRUPTED" };
+    if (inspectTargetFile(root, log).exists) return { status: "PRESENT" };
+    if (inspectTargetFile(root, state).exists) return { status: "MISSING", reason: "missing-log" };
+    return { status: "EMPTY" };
+  }
   if (reason) return { status: "preview", reason };
+  if (historyOnly) return reviewHistory(root, gitOptions);
   const request = JSON.parse(fs.readFileSync(0, "utf8").replace(/^\uFEFF/u, "") || "{}");
   const lock = await acquire(root);
   try {

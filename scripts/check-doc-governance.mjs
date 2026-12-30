@@ -12,7 +12,7 @@
 //   node check-doc-governance.mjs --candidates [--root <项目根>]          只列归档候选
 //   node check-doc-governance.mjs --archive <docs/路径/文件.md> [--reason <原因>]
 //         一键归档：git mv ＋ 引用改链 ＋ 归档门面登记行；目标有未提交改动时拒绝执行。
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname, basename, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -25,6 +25,26 @@ export { DEFAULT_CONFIG, findArchiveCandidates, archiveFile, loadConfig };
 
 const toPosixDir = (p) => p.split('\\').join('/').replace(/\/$/, '');
 const posixPath = (root, abs) => relative(root, abs).split('\\').join('/');
+
+// 只认项目角色和文档清单双向一致的相对路径。登记仅作用于归位，不免除标题、重名和导航检查。
+function registeredDocs(root) {
+  const file = join(root, '.vibe-docs.json');
+  const paths = new Set();
+  if (!existsSync(file) || !lstatSync(file).isFile()) return paths;
+  let mapping;
+  try {
+    mapping = JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return paths;
+  }
+  if (!Array.isArray(mapping?.documents)) return paths;
+  for (const item of mapping.documents) {
+    if (typeof item?.role === 'string' && typeof item.path === 'string' && mapping[item.role] === item.path) {
+      paths.add(item.path);
+    }
+  }
+  return paths;
+}
 
 function buildDocContext(root, cfg) {
   const docsRel = toPosixDir(cfg.docsDir);
@@ -47,6 +67,7 @@ function buildDocContext(root, cfg) {
   return {
     root, docsRel, docsAbs, archiveDirRel: toPosixDir(cfg.archive.dir),
     mdAbs, mdRels, dirAbs, dirRels, ownerPairs, ownerMdSet, ownerDirSet,
+    registered: registeredDocs(root),
     exemptFiles: new Set((cfg.exemptions.files || []).map(normKey)),
     exemptDirNames: new Set(cfg.exemptions.dirs || []),
   };
@@ -106,7 +127,7 @@ function checkDuplicateNames(ctx, problems) {
 function checkLooseMarkdown(ctx, problems) {
   const { mdRels, ownerMdSet, ownerDirSet, docsRel, exemptFiles, exemptDirNames } = ctx;
   for (const md of mdRels) {
-    if (exemptFiles.has(normKey(md)) || ownerMdSet.has(md)) continue;
+    if (ctx.registered.has(md) || exemptFiles.has(normKey(md)) || ownerMdSet.has(md)) continue;
     const parent = dirname(md);
     if (parent === docsRel) continue; // docs 顶层单文件门面合法
     if (parent.split('/').some((s) => exemptDirNames.has(s))) continue;
@@ -147,14 +168,14 @@ function checkFacadeNavigation(ctx, problems) {
 }
 
 // E6：孤儿卷目录（含正文却无同名门面承接）
-function dirStructure(absDir) {
+function dirStructure(absDir, ctx) {
   let loose = false;
   let structured = false;
   for (const entry of readdirSync(absDir, { withFileTypes: true })) {
     if (entry.isFile() && entry.name.endsWith('.md')) {
       const sib = join(absDir, entry.name.replace(/\.md$/, ''));
       if (existsSync(sib) && statSync(sib).isDirectory()) structured = true;
-      else loose = true;
+      else if (!ctx.registered.has(posixPath(ctx.root, join(absDir, entry.name)))) loose = true;
     }
   }
   for (const entry of readdirSync(absDir, { withFileTypes: true })) {
@@ -164,7 +185,7 @@ function dirStructure(absDir) {
       structured = true;
       continue;
     }
-    const r = dirStructure(join(absDir, entry.name));
+    const r = dirStructure(join(absDir, entry.name), ctx);
     if (r.structured) structured = true;
     if (r.loose) loose = loose || !r.structured;
   }
@@ -178,7 +199,7 @@ function checkOrphanDirs(ctx, problems) {
     if (ownerDirSet.has(rel)) continue; // 目录本身就是门面文件夹
     const relDocs = rel.slice(docsRel.length + 1);
     if (!relDocs || relDocs.split('/').some((s) => exemptDirNames.has(s))) continue;
-    const { loose, structured } = dirStructure(dirAbs[i]);
+    const { loose, structured } = dirStructure(dirAbs[i], ctx);
     if (loose && !structured) {
       problems.errors.push({ file: rel, message: 'E6 孤儿卷目录：含正文 md 但无同名门面承接（目录名错字或漏建门面）' });
     }

@@ -105,9 +105,11 @@
 
         第八步：审查并输出文件
             按规格审查规则逐项核对用户原意和反例，在需求内标注修订、审查依据及结论。未决项按需求澄清门处理
+            项目根确认后、写入前先按 `skills/product/dev-builder/references/workflow-initialization.md` 的「项目接入盘点」检查基础保护，已有同轮有效结果可复用。
             在确认的项目根按启动检查定位资料。首次建立 `.vibe-docs.json` 时用 `_target-docs` 的角色清单，顶层与 `documents[]` 路径一致，按实际路径生成 `documentIndex`，未来项标待生成。
             把范围、非目标、验收标准和已确认决定写入 `productSpec`。需求阶段到期三份正文，另加索引。重试先读回已有成果，只补缺口。
             缺 `manualAcceptance` 时按 templates/manual-acceptance-template.md 建立验收记录，写明当前状态、待测路径和预期，保留已确认的历史。
             缺 `interfaceContracts` 时建立契约清单，按实际入口登记，第一版暂无接口也写明“暂无业务接口”。
             读回到期项和索引。映射项目运行 `python -B "<sliver-runtime-root>/scripts/check_project_guardrails.py" "<project-root>" --mode bootstrap --docs-phase spec --json`。`<sliver-runtime-root>` 是当前技能包的 `governance/sliver-core` 目录。仅依赖设计简报时加 `--require-role designBrief`。核对实际内容与约定，缺失按角色定位修正后重跑，工具未执行标未验证。
+            已启用开发日志时，正式需求核实后按 dev-builder 的 references/workflow-pilot.md 记录首次决定（decision），后续需求变化和设计取舍随已确认正文记录。
 

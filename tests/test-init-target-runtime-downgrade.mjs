@@ -91,7 +91,7 @@ function runCli(script, target, ...flags) {
 
 const FUTURE_VERSION = String(Number(TARGET_RUNTIME_BLOCK_VERSION) + 99);
 
-// 共享包只投影技能与清单。明确从隔离目录启动，避免误用源码仓库的兼容入口。
+// 明确从隔离目录启动，避免误用源码仓库的兼容入口。
 function sharedFixture() {
   const skills = join(root, '共享 包');
   const target = join(root, '用户 项目');
@@ -110,6 +110,25 @@ function sharedFixture() {
     files: [{ id, path: runtimePath, outputSha256 }],
   }));
   return { skills, target, script, manifest };
+}
+
+for (const host of ['codex', 'claude']) {
+  test(host + ' 专用投影按对应清单核实，错误宿主拒绝', () => {
+    const { skills, target, script, manifest } = sharedFixture();
+    const record = JSON.parse(readFileSync(manifest, 'utf8'));
+    rmSync(manifest);
+    const file = join(skills, host + '-projection-manifest.json');
+    record.host = host;
+    record.schema = 'feisheng-' + host + '-runtime-projection/v1';
+    writeFileSync(file, JSON.stringify(record));
+    const result = runCli(script, target, '--dry-run', '--json');
+    assert.equal(result.code, 0, result.out);
+    assert.equal(result.json.skillsRoot, skills);
+    record.host = 'shared-neutral';
+    writeFileSync(file, JSON.stringify(record));
+    assert.equal(runCli(script, target, '--dry-run', '--json').code, 2);
+    assert.deepEqual(readdirSync(target), []);
+  });
 }
 
 test('共享包独立运行：预览只读，授权写入、升级、复查均可用，用户配置与块外内容保留', () => {
@@ -512,4 +531,28 @@ test('D4 投影登记面（experienceProjection.outputs）同样不得因单文�
   // （实测点名是两条：AGENTS.md 读不到之后，CLAUDE.md 的已装投影自校验也判失败，
   //   「established runtime experience projection missing」——一处故障在计划面扩散成两处，见 evidence §3）
   assert.match(registryPlanOf(out).reason, /沿用上一轮：[^\n]*AGENTS\.md/u, '只照抄投影登记时也必须点名');
+});
+
+test('Codex 整份规则按 UTF-8 字节计，含块外中文、回车和尾部，刚好 32 KiB 可用', () => {
+  const content = docOf(TARGETS[0], TARGET_RUNTIME_BLOCK_VERSION) + '中文\r\n';
+  const exact = content + 'x'.repeat(32768 - Buffer.byteLength(content));
+  install({ 'AGENTS.md': exact, 'CLAUDE.md': '长'.repeat(12000) });
+  assert.equal(cli('--write').code, 0);
+  assert.equal(cli('--check').code, 0);
+  writeFileSync(join(root, 'AGENTS.md'), exact + 'x');
+  assert.equal(cli('--check').code, 1);
+  assert.match(planFor('AGENTS.md').reason, /32769.*32768/);
+});
+
+test('升级后的规则越界时两端入口和登记都不能部分写入', () => {
+  const old = docOf(TARGETS[0], '1', '旧规则');
+  const prompt = docOf(TARGETS[0], TARGET_RUNTIME_BLOCK_VERSION);
+  const original = 'x'.repeat(32769 - Buffer.byteLength(prompt)) + old;
+  install({ 'AGENTS.md': original, 'CLAUDE.md': '自写规则' });
+  const result = cli('--upgrade');
+  assert.equal(result.code, 1);
+  assert.match(result.out, /32769.*32768/);
+  assert.equal(readFileSync(join(root, 'AGENTS.md'), 'utf8'), original);
+  assert.equal(readFileSync(join(root, 'CLAUDE.md'), 'utf8'), '自写规则');
+  assert.equal(existsSync(join(root, '.vibe-runtime.json')), false);
 });

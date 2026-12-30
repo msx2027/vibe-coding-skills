@@ -1035,6 +1035,28 @@ try {
             }
             $validateParsed = ($validate.Output -join "`n") | ConvertFrom-Json
             if ($validateParsed.status -ne 'PASS') { throw ('validate status = ' + $validateParsed.status) }
+            if ($projectionTarget.Builder -eq 'build-shared-runtime-projection.ps1') {
+                # 使用本轮实际产物执行，避免重建时引入另一版文件。
+                $startupSuites = @('project-startup', 'install-hotspot-gate', 'secret-scan', 'host-registration', 'optional-gates', 'template-checks')
+                $startupPaths = @($startupSuites | ForEach-Object { Join-Path $repoRoot ('tests/test-' + $_ + '.mjs') })
+                $previousRoot = $env:VIBE_TEST_SHARED_ROOT
+                try {
+                    $env:VIBE_TEST_SHARED_ROOT = $outputRoot
+                    $startupOutput = @(& node --test @startupPaths)
+                    if ($LASTEXITCODE -ne 0) {
+                        $startupOutput | Where-Object { $_ -match '^✖ |^not ok |^\s*(\w*Error|\[FAIL\])' } | Select-Object -First 8 | Out-Host
+                        throw '新项目接入回归失败'
+                    }
+                    $startupCount = Get-NodeTestCount -Output $startupOutput -Label '新项目接入'
+                    $requiredPasses = if ($env:OS -eq 'Windows_NT') { $startupCount } else { $startupCount - 1 }
+                    if ($startupCount -lt 83 -or ($startupOutput -join "`n") -notmatch ("(?m)^\D*pass " + $requiredPasses + "\s*$")) {
+                        throw '新项目接入用例未完整执行（Windows PowerShell 5.1 专项仅在 Windows 运行）'
+                    }
+                    Write-Host ('新项目接入回归通过 ' + $requiredPasses + '/' + $startupCount)
+                } finally {
+                    $env:VIBE_TEST_SHARED_ROOT = $previousRoot
+                }
+            }
             if ($projectionTarget.Builder -eq 'build-omp-runtime-projection.ps1') {
                 & node --test (Join-Path $repoRoot 'tests/test-omp-runtime-projection.mjs') | Out-Host
                 if ($LASTEXITCODE -ne 0) { throw 'Oh My Pi 安装契约失败' }

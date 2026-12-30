@@ -47,7 +47,12 @@
         - finish checklist 必须确认接口契约状态；如本轮新增或修改真实接口，交付时列出更新的 `能力ID`、契约入口和 `check-api-contracts` 验证证据
 
     [最小自动门禁]
-        以下检查在 commit 前自动执行，失败则直接阻止提交：
+        新增或变更的自动检查启用前，用同一版本的工具和配置，从实际入口逐项验证并记录预期与实际结果。
+        - 违规样本应被目标规则拦截，合规样本应放行。确认该规则实际运行，排除其他检查失败或跳过造成的假象。
+        - 有历史误判样本时，按当前规则的预期复验。没有历史样本时记为不适用，不虚构样本。
+        - 应测项未验证或结果与预期不符时，只暂停启用受影响的变更，保留原有保护。
+
+        以下检查在 commit 前按适用范围逐项核实。默认安装器只接结构与密钥检查。其他项按项目授权接线并实测，已启用的检查失败应阻止提交。缺执行器或跳过记未验证，人工结果单列。
         - 最小自动门禁由当前 platform profile、language adapter 和项目已有脚本决定；优先运行已有 build / typecheck / lint / test 入口
         - TypeScript 项目才检查本地 `tsc --noEmit`、显式 `any`、`@ts-ignore` 与 `@ts-nocheck`；没有 `tsconfig.json` 或本地 CLI 时不得临时下载，标记未验证
         - 非 TypeScript 项目按目标项目自己登记的技术栈 Profile 选验证入口（读取顺序见 `references/development-strategy.md`：platform profile → language adapter → architecture profile）；源项目的 `docs/language-platform-profiles.md` 未随本包分发（只存在于 `sources/` 快照），不得当成必跑依据；目标项目没有该登记项时向用户确认，不把 TypeScript 规则当成通用编译门禁
@@ -61,9 +66,9 @@
         - 这层只管最基础的红线；结构问题由下面的“结构门禁第一版”和 Plan + Review 分工继续处理
 
     [结构门禁第一版]
-        这是 repo-level `pre-commit` 里的单独一层，当前顺序固定是 `最小质量 gate → 结构门禁 → terminology gate → doc sync gate`；它只负责 commit 前第一版最稳、最容易统一判断的结构红线；它不是完整架构审查，不替代 Plan、Review 或前后两层 gate。
+        项目按已有提交入口串联适用的质量、结构、术语和文档同步检查。结构门禁只核对扫描范围内的结构规则，架构与审查另行取证。
 
-        默认硬拦 7 类问题：
+        以下为项目检查目标，按已授权且实测生效的规则拦截。按 `project-checks.md` 适配母件和模块边界，区分自动覆盖、人工核对和未验证项：
         - 人工维护生产文件超过 `300` 行，历史超标只减不增；测试文件超过 `800` 行进入同一棘轮
         - 单个函数超过 `100` 行
         - React 组件超过 `180` 行
@@ -82,7 +87,7 @@
         - 历史超标按 Git HEAD 基线执行“只减不增”；缩小或保持不增长可继续拆分，新文件超标或既有项继续增长时失败
         - 自动生成目录、vendor、字体资源和 minified 产物不参与人工源码门禁
         - 没有可扫描的受支持源码，或当前 staged 没有受支持源码时直接跳过；Shell / Bash / Zsh / PowerShell 仍属于扫描范围
-        - UI 复用检查在目标项目自备门禁脚本时按其扫描 staged 前端文件（常见位置 `tools/check-ui-reuse.mjs`，本包不随发该脚本）；未自备时按 `skills/product/ui-system-guardian/references/audit-rules.md` 清单人工核对并留证据 做全量检查
+        - UI 复用先核项目已有检查，按本节适配待提交版本，未覆盖项按 `skills/product/ui-system-guardian/references/audit-rules.md` 人工核对并留证据
         - 函数门禁覆盖普通函数、箭头函数与 class method；动态 import 和运行时生成代码不作为静态函数边界
 
         继续交给 Plan + Review 的事：
@@ -251,6 +256,7 @@
 
     [扩展性与可维护性]
         - 在外部输入、权限、资金和数据完整性边界执行必要检查。契约已经保证且信任范围未变时，省去内部重复校验
+        - 新增限制或防护前，说明已确认的要求或可信风险、可能造成的损失和已有保护的缺口。省去只为假想情形增加的分支。用最小改动同时验证正常路径上合法操作不被误拦、失败时能按约定拒绝或恢复。必要的权限、资金和数据保护必须保留。
         - 只在能恢复、补充关键上下文或向用户说明失败的地方捕获错误，保留原始原因。禁止用空结果兜底或重试掩盖根因。仅对可恢复的瞬时故障重试，先确认操作幂等或有可靠去重，再设次数或时间上限
         - 不为假想需求提前抽象。已有契约要求、当前存在不同实现或能直接降低复杂度时才提取接口。有真实环境差异或用户可调需求时才加配置，重大取舍先请用户决定
 
@@ -278,10 +284,8 @@
         - Phase 内可以有多次 commit，Phase 完成时不需要额外的汇总 commit
 
         Repo-level hook：
-        - 先确认已获装配和修改 Git 配置的授权。新项目初始化 Git 后，创建 `.githooks/pre-commit`
-        - 立刻执行 `git config core.hooksPath .githooks`
-        - pre-commit 至少串起：未完成 review、最小质量问题、结构门禁、文档同步状态
-        - 目标是让新手在 commit 时自动被兜底，而不是只靠 Agent 口头提醒
+        - 按 `workflow-initialization.md` 的「项目接入盘点」核实 Git 生效目录、授权和已有保护，初始化 Git 后立即接线，复查结构与密钥首检。
+        - 按项目约定逐项核实审查、最小质量、术语与文档同步的阻断效果，记录人工与未验证项。
 
         Commit message 规范：
         - Phase 开发：`phase-N: 功能描述`
